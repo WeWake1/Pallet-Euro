@@ -1,0 +1,33 @@
+---
+// PROTOTYPE (logo round L1): one concept's logo at a given height, drawn from the sprite in logo.astro.
+// Renders the plain lock-up and, when the concept has one, the version with the small PACKAGING line
+// (html.sub-on shows that one instead). icon: the symbol alone (square-ish), for tabs and avatars.
+interface Concept { key: string; w: number; h: number; sub: { extra: number } | null; icon: { w: number; h: number } }
+interface Props { c: Concept; height: number; icon?: boolean; label?: string }
+const { c, height, icon = false, label = 'Pallet Euro' } = Astro.props;
+const w = (vw: number, vh: number) => Math.round((height * vw) / vh * 10) / 10;
+---
+{icon ? (
+  <svg class="lu-icon" viewBox={`0 0 ${c.icon.w} ${c.icon.h}`} style={`height:${height}px;width:${w(c.icon.w, c.icon.h)}px`} role="img" aria-label={label}>
+    <use href={`#ic-${c.key}`} />
+  </svg>
+) : (
+  <span class="lu">
+    <svg class="lu-plain" viewBox={`0 0 ${c.w} ${c.h}`} style={`height:${height}px;width:${w(c.w, c.h)}px`} role="img" aria-label={label}>
+      <use href={`#lg-${c.key}`} />
+    </svg>
+    {c.sub && (
+      <svg class="lu-sub" viewBox={`0 0 ${c.w} ${c.h + c.sub.extra}`} style={`height:${Math.round((height * (c.h + c.sub.extra)) / c.h * 10) / 10}px;width:${w(c.w, c.h)}px`} role="img" aria-label={label + ' Packaging'}>
+        <use href={`#lgs-${c.key}`} />
+      </svg>
+    )}
+  </span>
+)}
+
+<style>
+  .lu { display: inline-flex; align-items: flex-start; line-height: 0; }
+  .lu svg, .lu-icon { display: block; overflow: visible; }
+  .lu .lu-sub { display: none; }
+  :global(html.sub-on) .lu:has(.lu-sub) .lu-plain { display: none; }
+  :global(html.sub-on) .lu .lu-sub { display: block; }
+</style>

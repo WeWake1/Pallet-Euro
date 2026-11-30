@@ -1,0 +1,215 @@
+---
+// PROTOTYPE · logo round L3 (2026-11-28): "The Bridge". After rounds 1 and 2 were rejected, the owner set the brief
+// (#114-#117): pure abstract with a hidden picture, a pallet hidden and seen second, monumental, calm, precise,
+// technical, bars/squares/blocks, no letters, no circles. Geometry: tools/brand/bridge.py -> src/data/logo-r3.json.
+// Photos: tools/render/hero/logo_r3.py (run.py logo-r3). ?variant=A (five bars) | B (six bars), arrow keys too.
+// Earlier rounds: /prototype/logo-r2/, /prototype/logo-r1/.
+import Proto from '../../layouts/Proto.astro';
+import Switcher from '../../components/proto/Switcher.astro';
+import data from '../../data/logo-r3.json';
+
+const variants = data.variants;
+const word = data.word!;
+const wvb = `${word.x0} ${word.y0} ${word.x1 - word.x0} ${word.y1 - word.y0}`;
+const wAspect = (word.x1 - word.x0) / (word.y1 - word.y0);
+const img = (job: string, k: string) => `/dev/logo/r3/${job}-${k}`;
+---
+<Proto title="Logo, round 3 · Pallet Euro (prototype)">
+  <div class="l3">
+    <header class="top">
+      <p class="t">Pallet Euro <span>Logo, round 3</span></p>
+      <nav class="pick" aria-label="Versions">
+        {variants.map((v) => <a href={`?variant=${v.key}`} data-k={v.key}>{v.key === 'A' ? 'Five bars' : 'Six bars'}</a>)}
+      </nav>
+      <button type="button" class="replay">Replay</button>
+    </header>
+
+    {variants.map((v) => (
+      <section class="variant" data-variant={v.key}>
+        <figure class="hero">
+          <img src={`${img('wall', v.key)}.webp`} srcset={`${img('wall', v.key)}-sm.webp 1200w, ${img('wall', v.key)}.webp 2400w`}
+            sizes="(max-width: 1440px) 100vw, 1440px" width="2400" height="1600"
+            alt="The symbol in blue steel bars on a board-formed concrete wall in low sun" />
+        </figure>
+
+        <div class="intro">
+          <div class="paper">
+            <svg class="mk big" viewBox={`0 0 ${v.w} ${v.h}`} style={`aspect-ratio:${v.w}/${v.h}`} role="img" aria-label="The Bridge symbol">
+              {v.bars.map((b) => <path d={b.d} data-row={b.row} />)}
+            </svg>
+            <button type="button" class="reveal">Show the hidden pallet</button>
+          </div>
+          <div class="words">
+            <h1>The Bridge</h1>
+            <p>Abstract first: {v.bars.length === 5 ? 'five' : 'six'} bars, and the openings cut into them rise, step by step, into two arches. A bridge, between Europe's standard and India's making.</p>
+            <p>Then look at the bottom bar. It is an EPAL 1 pallet seen from its long side, at true proportions: three blocks, two fork openings. Every bar above it is a pallet too.</p>
+            <p class="fine">Every measurement is EPAL's: bars 1200 long and 145 deep (a deck board), 42 apart (the gap between deck boards), openings cut 78 high (a block). At the bottom, legs 145 and openings 382.5, exactly as on the pallet.</p>
+          </div>
+        </div>
+
+        <h2 class="sec">With the name</h2>
+        <div class="locks">
+          <div class="lock h">
+            <svg viewBox={`0 0 ${v.w} ${v.h}`} style={`height:72px;aspect-ratio:${v.w}/${v.h}`} aria-hidden="true">{v.bars.map((b) => <path d={b.d} />)}</svg>
+            <svg viewBox={wvb} style={`height:${Math.round(30 * (word.y1 - word.y0) / 1000)}px;aspect-ratio:${wAspect}`} role="img" aria-label="Pallet Euro"><path d={word.d} /></svg>
+          </div>
+          <div class="lock s">
+            <svg viewBox={`0 0 ${v.w} ${v.h}`} style={`height:96px;aspect-ratio:${v.w}/${v.h}`} aria-hidden="true">{v.bars.map((b) => <path d={b.d} />)}</svg>
+            <svg viewBox={wvb} style={`height:${Math.round(26 * (word.y1 - word.y0) / 1000)}px;aspect-ratio:${wAspect}`} role="img" aria-label="Pallet Euro"><path d={word.d} /></svg>
+          </div>
+          <div class="lock h rev">
+            <svg viewBox={`0 0 ${v.w} ${v.h}`} style={`height:72px;aspect-ratio:${v.w}/${v.h}`} aria-hidden="true">{v.bars.map((b) => <path d={b.d} />)}</svg>
+            <svg viewBox={wvb} style={`height:${Math.round(30 * (word.y1 - word.y0) / 1000)}px;aspect-ratio:${wAspect}`} role="img" aria-label="Pallet Euro"><path d={word.d} /></svg>
+          </div>
+        </div>
+        <p class="note">The name is set in Helvetica Neue only as a stand-in; the licensed typeface is the next step.</p>
+
+        <h2 class="sec">Small</h2>
+        <div class="small">
+          {[96, 48].map((h) => (
+            <figure>
+              <svg viewBox={`0 0 ${v.w} ${v.h}`} style={`height:${h}px;aspect-ratio:${v.w}/${v.h}`} aria-hidden="true">{v.bars.map((b) => <path d={b.d} />)}</svg>
+              <figcaption>{h} px</figcaption>
+            </figure>
+          ))}
+          {[32, 16].map((h) => (
+            <figure>
+              <svg viewBox={`0 0 ${v.small.w} ${v.small.h}`} style={`height:${h}px;aspect-ratio:${v.small.w}/${v.small.h}`} aria-hidden="true">{v.small.bars.map((b) => <path d={b.d} />)}</svg>
+              <figcaption>{h} px</figcaption>
+            </figure>
+          ))}
+          <div class="tab" aria-hidden="true">
+            <svg viewBox={`0 0 ${v.small.w} ${v.small.h}`} style={`aspect-ratio:${v.small.w}/${v.small.h}`}>{v.small.bars.map((b) => <path d={b.d} />)}</svg>
+            <span>Pallet Euro</span><i>×</i>
+          </div>
+          <div class="app" aria-hidden="true">
+            <svg viewBox={`0 0 ${v.small.w} ${v.small.h}`} style={`aspect-ratio:${v.small.w}/${v.small.h}`}>{v.small.bars.map((b) => <path d={b.d} />)}</svg>
+          </div>
+        </div>
+        <p class="note">At 32 px and below, a three-bar cut takes over, so the openings still read.</p>
+
+        <h2 class="sec">On every pallet</h2>
+        <figure class="block">
+          <img src={`${img('block', v.key)}.webp`} srcset={`${img('block', v.key)}-sm.webp 1200w, ${img('block', v.key)}.webp 2400w`}
+            sizes="(max-width: 1200px) 100vw, 1200px" width="2400" height="1600" loading="lazy"
+            alt="The symbol burnt into the middle block of an EPAL pallet" />
+          <figcaption>Burnt into the middle block of the long side: the symbol on the product itself.</figcaption>
+        </figure>
+      </section>
+    ))}
+
+    <Switcher variants={variants.map((v) => ({ key: v.key, name: v.key === 'A' ? 'The Bridge, five bars' : 'The Bridge, six bars' }))} round="Logo r3" />
+  </div>
+
+  <script define:vars={{ smalls: Object.fromEntries(variants.map((v) => [v.key, v.small])) }}>
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cur = () => document.querySelector(`.variant[data-variant="${document.documentElement.dataset.variant}"]`);
+    // the pallets are set down one by one, bottom first, as a stack is built
+    function play() {
+      const sec = cur();
+      if (!sec || reduce) return;
+      const paths = [...sec.querySelectorAll('svg.big path')];
+      const n = paths.length;
+      paths.forEach((p) => {
+        const order = n - 1 - +p.dataset.row;
+        p.animate(
+          [{ transform: 'translate(0, -160px)', opacity: 0 }, { transform: 'translate(0, 0)', opacity: 1 }],
+          { duration: 620, delay: 150 + order * 130, easing: 'cubic-bezier(.2,.75,.15,1)', fill: 'backwards' },
+        );
+      });
+    }
+    // the "seen second" moment: everything but the bottom bar steps back for a moment
+    function reveal() {
+      const sec = cur();
+      if (!sec) return;
+      const paths = [...sec.querySelectorAll('svg.big path')];
+      const last = paths.length - 1;
+      paths.forEach((p, i) => {
+        if (i === last) return;
+        p.animate([{ opacity: 1 }, { opacity: 0.12, offset: 0.18 }, { opacity: 0.12, offset: 0.82 }, { opacity: 1 }],
+          { duration: reduce ? 1 : 2600, easing: 'ease-in-out' });
+      });
+    }
+    function favicon() {
+      const s = smalls[document.documentElement.dataset.variant];
+      if (!s) return;
+      const pad = s.w * 0.06, size = s.w + 2 * pad;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${(s.h - size) / 2} ${size} ${size}">${s.bars.map((b) => `<path fill="#0B3A9E" d="${b.d}"/>`).join('')}</svg>`;
+      document.querySelector('link[rel="icon"]').href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+    }
+    function mark() {
+      const k = document.documentElement.dataset.variant;
+      document.querySelectorAll('.pick a').forEach((a) => a.classList.toggle('on', a.dataset.k === k));
+    }
+    const all = () => { mark(); favicon(); play(); };
+    addEventListener('variant:shown', all);
+    document.querySelector('.replay').addEventListener('click', play);
+    document.querySelectorAll('.reveal').forEach((b) => b.addEventListener('click', reveal));
+    all();
+  </script>
+</Proto>
+
+<style is:global>
+  html:has(.l3), html:has(.l3) body { background: #f4f3ef; }
+  .l3 {
+    --blue: #0b3a9e;
+    --ink: #15181d;
+    --muted: #5f656e;
+    --line: #e1dfd9;
+    color: var(--ink);
+    font: 400 17px/1.6 'Albert Sans Variable', system-ui, sans-serif;
+    padding-bottom: 110px;
+  }
+  .l3 .top {
+    position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 20px;
+    padding: 12px clamp(16px, 4vw, 40px); background: rgba(244, 243, 239, 0.95); border-bottom: 1px solid var(--line);
+  }
+  .l3 .t { margin: 0; font-weight: 600; white-space: nowrap; }
+  .l3 .t span { color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .l3 .pick { display: flex; gap: 4px; margin-left: auto; }
+  .l3 .pick a { padding: 7px 12px; border-radius: 6px; color: var(--muted); text-decoration: none; font-size: 14px; border: 1px solid transparent; }
+  .l3 .pick a.on { color: var(--blue); background: #fff; border-color: #c9d3ea; }
+  .l3 .replay, .l3 .reveal {
+    font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--line);
+    background: #fff; color: var(--ink); cursor: pointer;
+  }
+  .l3 .hero { margin: 0 auto; max-width: 1440px; }
+  .l3 .hero img, .l3 .block img { display: block; width: 100%; height: auto; }
+  .l3 .intro {
+    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); align-items: center;
+    max-width: 1200px; margin: clamp(32px, 6vw, 80px) auto 0; padding: 0 clamp(16px, 4vw, 40px);
+  }
+  .l3 .paper { background: #fff; border: 1px solid var(--line); aspect-ratio: 1 / 1; display: grid; place-items: center; padding: 14%; position: relative; }
+  .l3 .big { width: 100%; height: auto; fill: var(--blue); overflow: visible; }
+  .l3 .reveal { position: absolute; left: 16px; bottom: 16px; }
+  .l3 h1 { margin: 0 0 14px; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; font-weight: 600; letter-spacing: -0.01em; }
+  .l3 .words p { margin: 0 0 14px; max-width: 46ch; color: #2b3037; }
+  .l3 .words .fine { font-size: 15px; color: var(--muted); }
+  .l3 .sec {
+    max-width: 1200px; margin: clamp(48px, 7vw, 96px) auto 16px; padding: 0 clamp(16px, 4vw, 40px);
+    font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600;
+  }
+  .l3 .locks { max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); display: grid; grid-template-columns: 1.3fr 1fr 1.3fr; gap: 16px; }
+  .l3 .lock { background: #fff; border: 1px solid var(--line); min-height: 220px; display: flex; align-items: center; justify-content: center; gap: 22px; fill: var(--blue); padding: 24px; }
+  .l3 .lock svg { display: block; width: auto; max-width: 100%; }
+  .l3 .lock.s { flex-direction: column; gap: 18px; }
+  .l3 .lock.rev { background: var(--blue); border-color: var(--blue); fill: #fff; }
+  .l3 .note { max-width: 1200px; margin: 10px auto 0; padding: 0 clamp(16px, 4vw, 40px); font-size: 14px; color: var(--muted); }
+  .l3 .small { max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); display: flex; align-items: flex-end; gap: 30px; flex-wrap: wrap; }
+  .l3 .small figure { margin: 0; display: grid; gap: 6px; }
+  .l3 .small svg { display: block; width: auto; fill: var(--blue); }
+  .l3 .small figcaption { font-size: 13px; color: var(--muted); }
+  .l3 .tab { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; min-width: 190px; background: #fff; border: 1px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; font: 12px/1 system-ui, sans-serif; color: #333; }
+  .l3 .tab svg { height: 14px; fill: var(--blue); }
+  .l3 .tab i { margin-left: auto; font-style: normal; color: #999; }
+  .l3 .app { width: 76px; height: 76px; border-radius: 17px; background: var(--blue); display: grid; place-items: center; }
+  .l3 .app svg { width: 60%; height: auto; fill: #fff; }
+  .l3 .block { max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+  .l3 .block figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); }
+  @media (max-width: 860px) {
+    .l3 .top { flex-wrap: wrap; gap: 10px; }
+    .l3 .pick { margin-left: 0; order: 3; }
+    .l3 .intro { grid-template-columns: 1fr; }
+    .l3 .locks { grid-template-columns: 1fr; }
+  }
+</style>

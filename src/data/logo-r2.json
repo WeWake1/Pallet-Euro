@@ -1,0 +1,229 @@
+{
+ "concepts": [
+  {
+   "w": 800.0,
+   "h": 780.0,
+   "pallets": [
+    {
+     "d": "M0 0H800V124H700V62H472.5V124H327.5V62H100V124H0Z",
+     "row": 0,
+     "x": 0
+    },
+    {
+     "d": "M0 164H800V288H700V226H472.5V288H327.5V226H100V288H0Z",
+     "row": 1,
+     "x": 0
+    },
+    {
+     "d": "M0 328H800V452H700V390H472.5V452H327.5V390H100V452H0Z",
+     "row": 2,
+     "x": 0
+    },
+    {
+     "d": "M0 492H800V616H700V554H472.5V616H327.5V554H100V616H0Z",
+     "row": 3,
+     "x": 0
+    },
+    {
+     "d": "M0 656H800V780H700V718H472.5V780H327.5V718H100V780H0Z",
+     "row": 4,
+     "x": 0
+    }
+   ],
+   "key": "A",
+   "name": "Five high",
+   "idea": "Five EPAL 1 pallets seen from the short end, stacked. Every bar is a pallet, every cut a fork opening, with the legs where EPAL puts them: 100, 145 and 100 mm across 800.",
+   "icon": {
+    "w": 800.0,
+    "h": 770.0,
+    "d": "M0 0H800V210H700V105H472.5V210H327.5V105H100V210H0ZM0 280H800V490H700V385H472.5V490H327.5V385H100V490H0ZM0 560H800V770H700V665H472.5V770H327.5V665H100V770H0Z"
+   }
+  },
+  {
+   "w": 800.0,
+   "h": 852.0,
+   "pallets": [
+    {
+     "d": "M0 0H800V124H700V62H472.5V124H327.5V62H100V124H0Z",
+     "row": 0,
+     "x": 0
+    },
+    {
+     "d": "M0 236H800V360H700V298H472.5V360H327.5V298H100V360H0Z",
+     "row": 1,
+     "x": 0
+    },
+    {
+     "d": "M0 400H800V524H700V462H472.5V524H327.5V462H100V524H0Z",
+     "row": 2,
+     "x": 0
+    },
+    {
+     "d": "M0 564H800V688H700V626H472.5V688H327.5V626H100V688H0Z",
+     "row": 3,
+     "x": 0
+    },
+    {
+     "d": "M0 728H800V852H700V790H472.5V852H327.5V790H100V852H0Z",
+     "row": 4,
+     "x": 0
+    }
+   ],
+   "key": "B",
+   "name": "Lifted",
+   "idea": "The same stack with the top pallet lifted clear, the moment it is placed or picked up. The one gap tells the story: the pallet is moving.",
+   "icon": {
+    "w": 800.0,
+    "h": 880.0,
+    "d": "M0 0H800V210H700V105H472.5V210H327.5V105H100V210H0ZM0 390H800V600H700V495H472.5V600H327.5V495H100V600H0ZM0 670H800V880H700V775H472.5V880H327.5V775H100V880H0Z"
+   }
+  },
+  {
+   "w": 1200.0,
+   "h": 780.0,
+   "pallets": [
+    {
+     "d": "M400 0H1200V124H1100V62H872.5V124H727.5V62H500V124H400Z",
+     "row": 0,
+     "x": 400
+    },
+    {
+     "d": "M300 164H1100V288H1000V226H772.5V288H627.5V226H400V288H300Z",
+     "row": 1,
+     "x": 300
+    },
+    {
+     "d": "M200 328H1000V452H900V390H672.5V452H527.5V390H300V452H200Z",
+     "row": 2,
+     "x": 200
+    },
+    {
+     "d": "M100 492H900V616H800V554H572.5V616H427.5V554H200V616H100Z",
+     "row": 3,
+     "x": 100
+    },
+    {
+     "d": "M0 656H800V780H700V718H472.5V780H327.5V718H100V780H0Z",
+     "row": 4,
+     "x": 0
+    }
+   ],
+   "key": "C",
+   "name": "Steps",
+   "idea": "Each pallet sits one leg (100 mm) further right than the one below, so the stack climbs. The outline comes to 1200 x 780, almost exactly the EPAL 1 footprint.",
+   "icon": {
+    "w": 1100.0,
+    "h": 770.0,
+    "d": "M300 0H1100V210H1000V105H772.5V210H627.5V105H400V210H300ZM150 280H950V490H850V385H622.5V490H477.5V385H250V490H150ZM0 560H800V770H700V665H472.5V770H327.5V665H100V770H0Z"
+   }
+  },
+  {
+   "w": 800.0,
+   "h": 780.0,
+   "pallets": [
+    {
+     "d": "M0 0H800V124H700V62H472.5V124H327.5V62H100V124H0Z",
+     "row": 0,
+     "x": 0.0
+    },
+    {
+     "d": "M0 164H340V288H240V226H100V288H0Z",
+     "row": 1,
+     "x": 0.0
+    },
+    {
+     "d": "M0 328H800V452H700V390H472.5V452H327.5V390H100V452H0Z",
+     "row": 2,
+     "x": 0.0
+    },
+    {
+     "d": "M0 492H340V616H240V554H100V616H0Z",
+     "row": 3,
+     "x": 0.0
+    },
+    {
+     "d": "M0 656H800V780H700V718H472.5V780H327.5V718H100V780H0Z",
+     "row": 4,
+     "x": 0.0
+    }
+   ],
+   "key": "D",
+   "name": "The E",
+   "idea": "Five pallets, two of them short: the stack reads as an E, for Euro. A letter made of the product, without drawing a pallet inside a letter.",
+   "icon": {
+    "w": 800.0,
+    "h": 864.0,
+    "d": "M0 0H800V136H0ZM0 364H800V500H0ZM0 728H800V864H0ZM0 182H340V318H0ZM0 546H340V682H0Z"
+   }
+  },
+  {
+   "w": 1240.0,
+   "h": 780.0,
+   "pallets": [
+    {
+     "d": "M0 0H560V124H490V62H330.8V124H229.2V62H70V124H0Z",
+     "row": 0,
+     "x": 0
+    },
+    {
+     "d": "M0 164H240V288H170V226H70V288H0Z",
+     "row": 1,
+     "x": 0
+    },
+    {
+     "d": "M320 164H560V288H490V226H390V288H320Z",
+     "row": 1,
+     "x": 320.0
+    },
+    {
+     "d": "M0 328H560V452H490V390H330.8V452H229.2V390H70V452H0Z",
+     "row": 2,
+     "x": 0
+    },
+    {
+     "d": "M0 492H240V616H170V554H70V616H0Z",
+     "row": 3,
+     "x": 0
+    },
+    {
+     "d": "M0 656H240V780H170V718H70V780H0Z",
+     "row": 4,
+     "x": 0
+    },
+    {
+     "d": "M680 0H1240V124H1170V62H1010.8V124H909.2V62H750V124H680Z",
+     "row": 0,
+     "x": 680.0
+    },
+    {
+     "d": "M680 164H920V288H850V226H750V288H680Z",
+     "row": 1,
+     "x": 680.0
+    },
+    {
+     "d": "M680 328H1240V452H1170V390H1010.8V452H909.2V390H750V452H680Z",
+     "row": 2,
+     "x": 680.0
+    },
+    {
+     "d": "M680 492H920V616H850V554H750V616H680Z",
+     "row": 3,
+     "x": 680.0
+    },
+    {
+     "d": "M680 656H1240V780H1170V718H1010.8V780H909.2V718H750V780H680Z",
+     "row": 4,
+     "x": 680.0
+    }
+   ],
+   "key": "E",
+   "name": "PE",
+   "idea": "Two stacks side by side spell P and E. The monogram works where the full name does not fit: the app icon, the block brand, the embroidered chest mark.",
+   "icon": {
+    "w": 1240.0,
+    "h": 864.0,
+    "d": "M0 0H560V136H0ZM680 0H1240V136H680ZM0 364H560V500H0ZM680 364H1240V500H680ZM680 728H1240V864H680ZM0 182H240V318H0ZM320 182H560V318H320ZM680 182H920V318H680ZM0 546H240V682H0ZM680 546H920V682H680ZM0 728H240V864H0Z"
+   }
+  }
+ ]
+}

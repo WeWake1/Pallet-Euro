@@ -8,6 +8,7 @@ export const LAUNCHED = false;
 
 export const SITE = {
   name: 'Pallet Euro Packaging',
+  legalName: 'Pallet-Euro Packaging LLP', // registered name, with the hyphen (owner, 2026-11-27); the logo shows "Pallet Euro"
   lang: 'en-IN',
   locale: 'en_IN',
   address: '{{factory address}}',

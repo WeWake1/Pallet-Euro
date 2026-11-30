@@ -71,6 +71,13 @@ PRESETS = {
     "r11-infinity":   ("r11.py", "public/dev/r11/infinity", "1920x1080", 64, 80, ["--job", "infinity"], "frames"),
     "r11-silk":       ("r11.py", "public/dev/r11/silk", "1920x1080", 48, 80, ["--job", "silk"], "frames"),
     "r11-dominoes":   ("r11.py", "public/dev/r11/dominoes", "1920x1080", 48, 80, ["--job", "dominoes"], "frames"),
+    # logo round L1: every concept x palette as built-up letters on a white factory front (logo_wall.py)
+    "logo-wall":      ("logo_wall.py", "public/dev/logo/wall", "1920x1080", 64, 84, [], "photos"),
+    # logo round L2: the backdrop for the stack symbols, a sunlit wall of EPAL 1 pallets (logo_stack.py)
+    "logo-stack":     ("logo_stack.py", "public/dev/logo/r2", "2400x1800", 96, 94, [], "photos"),
+    # logo round L3 "The Bridge": the symbol in steel on board-formed concrete, and burnt into a pallet block
+    **{f"logo-r3-{job}-{k}": ("logo_r3.py", "public/dev/logo/r3", "2400x1600", 96, 92, ["--job", job, "--key", k], "photos")
+       for job in ("wall", "block") for k in ("A", "B")},
     # D "Through the opening": one run per place and pass into tools/render/out/opening, then opening_comp.py
     **{f"r11-open-{pl}-{ps}": ("opening.py", "tools/render/out/opening", "1920x1080", 40, 90, ["--place", pl, "--pass", ps], None)
        for ps in ("seg", "portal", "portal2") for pl in ("factory", "india", "port", "europe")},
@@ -82,6 +89,7 @@ GROUPS = {"xray": ["xray-photo", "xray-xray", "xray-ids"], "worlds": ["europe", 
           "anatomy": ["anatomy-film", "anatomy-orbit", "anatomy-ids"], "r8-more": ["r8-container", "r8-glide"],
           "r9": ["r9-indigo", "r9-plan", "r9-upright", "r9-macro"],
           "r11": ["r11-sliced", "r11-fit", "r11-infinity", "r11-silk", "r11-dominoes"],
+          "logo-r3": [f"logo-r3-{j}-{k}" for j in ("wall", "block") for k in ("A", "B")],
           "r11-opening": [f"r11-open-{pl}-{ps}" for ps in ("seg", "portal", "portal2") for pl in ("factory", "india", "port", "europe")],
           "all": list(PRESETS)}
 

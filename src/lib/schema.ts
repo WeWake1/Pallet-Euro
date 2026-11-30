@@ -10,8 +10,9 @@ export function organization(site: URL) {
     '@type': 'Organization',
     '@id': at(site, '/#organization'),
     name: SITE.name,
+    legalName: SITE.legalName,
     url: at(site, '/'),
-    logo: at(site, '/favicon.svg'), // temporary mark until the real logo exists
+    logo:at(site, '/favicon.svg'), // temporary mark until the real logo exists
   };
 }
 

@@ -2,6 +2,7 @@
   films   mark, container      every second frame at 800 x 450 -> mark-sm/00.webp ..
   frames  anamorph             every frame at 960 x 540         -> anamorph-sm/
   stills  worlds, xray         1200 x 675                        -> worlds/europe-sm.webp ..
+  photos  any folder, e.g. logo/wall: every still 1200 wide     -> logo/wall/A-1-sm.webp ..
 
   python tools/render/make_small.py            # everything
   python tools/render/make_small.py film mark  # one
@@ -62,6 +63,12 @@ def run(kind, name):
                     w, h = (1200, 750) if "inner" in folder else (1200, 675)
                     conv(src, os.path.join(R5, folder, f"{n}-sm.webp"), w, h, q)
         out = R5
+    elif kind == "photos":
+        # every still in one folder (e.g. "logo/wall"), 1200 wide, the same shape, next to it as <name>-sm.webp
+        out = dev_dir(name)
+        for f in sorted(glob.glob(os.path.join(out, "*.webp"))):
+            if not f.endswith("-sm.webp"):
+                conv(f, f[:-5] + "-sm.webp", 1200, 0, 80)
     else:
         sys.exit(f"unknown kind {kind}")
     print(f"phone versions: {kind} {name} -> {os.path.relpath(out)}")

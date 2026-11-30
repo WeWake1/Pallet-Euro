@@ -39,7 +39,8 @@ html[data-variant="B"] .variant[data-variant="B"],
 html[data-variant="C"] .variant[data-variant="C"],
 html[data-variant="D"] .variant[data-variant="D"],
 html[data-variant="E"] .variant[data-variant="E"],
-html[data-variant="F"] .variant[data-variant="F"] { display: block; }
+html[data-variant="F"] .variant[data-variant="F"],
+html[data-variant="G"] .variant[data-variant="G"] { display: block; }
 
 /* Reveal once when scrolled into view (IntersectionObserver adds .is-in) */
 [data-reveal] {

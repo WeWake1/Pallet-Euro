@@ -175,3 +175,52 @@ Live at `/prototype/` (`?variant=A..F`), followed by the Mark and container stor
 
 Not built (unticked): "78 nails" and "The flock".
 
+
+## Logo round 1 · seven concepts, four palettes (27 Nov 2026, rejected: “the worst possible”)
+
+Folder: `logo-round-1/` (`concepts.webp`: all seven with their icons at 32 and 16 px; `wall-*.webp`: three of the 28 facade renders; `page-A-desk.webp`: the demo page). Now at `/prototype/logo-r1/` (`?variant=A..G`, arrow keys; `?palette=1..4`; toggles for the PACKAGING line, four taglines, replay).
+
+Every concept uses the same drawn capitals (`tools/brand/letters.py`): a Swiss-style grotesk in the pallet’s millimetres, stems 145 (an EPAL block), every square outer corner cut at 17 (EPAL’s corner chamfer).
+
+| | Concept | Idea |
+|---|---|---|
+| A | Four-way | Four EPAL 1 footprints (1200 × 800, to scale) turning round a 400 × 400 square; slide in from four sides |
+| B | Hallmark | A solid plate in the EPAL 1 footprint (17 mm chamfers), the name cut out of it; pressed in like a stamp |
+| C | Footprint type | PALLET over EURO justified to exactly 1200 × 800; small sizes use the solid footprint |
+| D | The Corner | A heavy corner piece (arms 3 : 2, 45° outer cut), the name stacked inside its angle |
+| E | Grain to grid | Six grain bands bending round an implied knot, straight and evenly spaced on the right |
+| F | The Plate | A solid 1200 × 800 plate, as tall as the capitals, before the name |
+| G | The Profile | The EPAL 1’s long side at true scale, as wide as the name, carrying it (boards ≈ letter stems) |
+
+Each concept is shown large with its 1–2.5 s motion, as painted aluminium letters on a white factory front (Blender, same wall and sun for all, `logo_wall.py`), in a website header, a browser tab (the page’s own favicon follows the concept), a chat avatar, a visiting card and reversed on the brand colour.
+
+Claude’s ranking (not the owner’s): A and D strongest (own symbol, work at 16 px), G clear but literal; B reads as a label, C has no small mark, E reads as waves, F is plain.
+
+## Logo round 2 · the stack, after the owner’s reference (27 Nov 2026, rejected: “not up to the standard”)
+
+Folder: `logo-round-2/` (`reference.png`: the owner’s reference; `page-A-desk.webp`: the demo page). Now at `/prototype/logo-r2/` (`?variant=A..E`).
+
+Every bar is an EPAL 1 seen from its short end (800 wide, fork openings between legs at 100, 145, 100 mm), drawn as a bar 124 high with the openings cut 62 up, 40 apart: the reference’s proportions, not its picture (`tools/brand/stack.py`).
+
+| | Symbol | Idea |
+|---|---|---|
+| A | Five high | Five pallets stacked: every bar a pallet, every cut a fork opening |
+| B | Lifted | The same, the top pallet lifted clear: the moment it is placed or picked |
+| C | Steps | Each pallet one leg (100 mm) further right; the stack climbs; outline 1200 × 780 |
+| D | The E | Two short pallets turn the stack into an E |
+| E | PE | Two stacks spell P and E (the P’s bowl has a real hole) |
+
+Each is shown white over a Blender photo of a long wall of unmarked EPAL 1 pallets in low sun (`logo_stack.py`, like the reference’s fortress photo), then deep blue on paper with its motion (pallets arrive bottom first), then at 96–16 px (with a small-size cut), in a browser tab, as an app icon and burnt into a pallet block. Symbol only: no name, tagline or palette yet.
+
+Claude’s ranking (not the owner’s): A strongest (plain, honest, closest to the reference in spirit), with B’s lift as its motion; D the reserve; C reads as stairs; E is busy at small sizes.
+
+## Logo round 3 · “The Bridge” (28 Nov 2026, awaiting the owner’s verdict)
+
+The brief after two rejected rounds (#114–#117): pure abstract with a hidden picture, the pallet hidden and seen second, monumental, calm, precise, technical; bars, squares and blocks; no letters, no circles. Live at `/prototype/logo/` (`?variant=A` five bars, `B` six bars).
+
+Stacked bars, each an EPAL 1 seen from its long side. The fork openings are cut up from below and grow in equal steps, so they rise into two stepped arches: a bridge (two, because an EPAL pallet has two fork openings). The top bar stays whole. Only the bottom bar is a pallet at true proportions, so the pallet is what you notice second. Every number is EPAL’s: bars 1200 × 145 (a deck board), 42 apart (the deck gap), openings cut 78 high (a block), bottom legs 145 and openings 382.5.
+
+Shown as blue steel bars on a board-formed concrete wall in low sun and burnt into the middle block of an unmarked EPAL 1 (Blender, `logo_r3.py`); on paper with its motion and a “Show the hidden pallet” button; with the name (stand-in face); and small, with a three-bar cut for 32 px and below.
+
+About 40 other abstract ideas were sketched and dropped before showing (reasons in `docs/decisions.md`, 2026-11-28).
+

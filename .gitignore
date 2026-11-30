@@ -15,3 +15,6 @@ tools/render/textures/web/
 # quick test renders (tools/render/run.py --test) and review screenshots
 .render-test/
 Thumbs.db
+
+# the brand tools' Python environment (setup: see the top of tools/brand/letters.py)
+tools/brand/.venv/

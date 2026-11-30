@@ -1,0 +1,477 @@
+---
+// PROTOTYPE · logo round L1 (2026-11-27), now at /prototype/logo-r1/ (the owner rejected all seven: "the worst possible"). Seven logo concepts (A-G) in four palettes: each large with its motion,
+// as built-up letters on a factory front (Blender, tools/render/hero/logo_wall.py), and at real size in use.
+// Geometry: tools/brand/marks.py (letters: tools/brand/letters.py) -> src/data/logo-concepts.json.
+// ?variant=A..G picks the concept (arrow keys too), ?palette=1..4 the colours. Decisions #94-#102.
+import Proto from '../../layouts/Proto.astro';
+import Switcher from '../../components/proto/Switcher.astro';
+import LogoUse from '../../components/proto/logo/LogoUse.astro';
+import data from '../../data/logo-concepts.json';
+import { PALETTES, TAGLINES } from '../../components/proto/logo/palettes';
+
+const concepts = data.concepts;
+const L = data.letters;
+const fill = (role: string) => (role === 'mark' ? 'var(--mark)' : 'var(--word)');
+// header logo height in px, so the capitals come out about 17-18 px tall in every concept
+const headerH: Record<string, number> = { A: 26, B: 52, C: 44, D: 50, E: 27, F: 18, G: 42 };
+// the logo on the visiting card and on the colour band
+const cardH: Record<string, number> = { A: 22, B: 50, C: 46, D: 50, E: 23, F: 16, G: 34 };
+const bandH: Record<string, number> = { A: 44, B: 96, C: 88, D: 96, E: 46, F: 32, G: 70 };
+const wall = (k: string, p = '1') => `/dev/logo/wall/${k}-${p}`;
+---
+<Proto title="Logo, round 1 · Pallet Euro (prototype)">
+  <script is:inline>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var p = q.get('palette') || '1';
+      if (!/^[1-4]$/.test(p)) p = '1';
+      var d = document.documentElement;
+      d.dataset.palette = p;
+      d.dataset.tagline = /^[0-4]$/.test(q.get('tagline') || '') ? q.get('tagline') : '0';
+      if (q.get('packaging') === '1') d.classList.add('sub-on');
+    })();
+  </script>
+
+  <!-- the sprite: every lock-up, every lock-up with the PACKAGING line, every icon -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    {concepts.map((c) => (
+      <Fragment>
+        <symbol id={`lg-${c.key}`} viewBox={`0 0 ${c.w} ${c.h}`}>
+          {c.parts.map((p) => <path d={p.d} style={`fill:${fill(p.role)}`} />)}
+        </symbol>
+        {c.sub && (
+          <symbol id={`lgs-${c.key}`} viewBox={`0 0 ${c.w} ${c.h + c.sub.extra}`}>
+            {c.parts.map((p) => <path d={p.d} style={`fill:${fill(p.role)}`} />)}
+            <path d={c.sub.d} style="fill:var(--word)" />
+          </symbol>
+        )}
+        <symbol id={`ic-${c.key}`} viewBox={`0 0 ${c.icon.w} ${c.icon.h}`}>
+          {c.icon.parts.map((p) => <path d={p.d} style={`fill:${fill(p.role)}`} />)}
+        </symbol>
+      </Fragment>
+    ))}
+  </svg>
+
+  <div class="lg">
+    <header class="bar">
+      <p class="t">Pallet Euro <span>Logo, round 1</span></p>
+      <div class="ctl">
+        <div class="pals" role="group" aria-label="Colours">
+          {PALETTES.map((p) => (
+            <button type="button" class="pal" data-p={p.key} title={p.name} aria-label={p.name}>
+              <i style={`background:${p.word}`}></i><i style={`background:${p.mark === p.word ? p.tint : p.mark}`}></i>
+            </button>
+          ))}
+        </div>
+        <button type="button" class="tog" id="t-sub" aria-pressed="false">Packaging line</button>
+        <button type="button" class="tog" id="t-tag">Tagline: off</button>
+        <button type="button" class="tog" id="t-play">Replay</button>
+      </div>
+    </header>
+
+    <main>
+      {concepts.map((c) => (
+        <section class="variant" data-variant={c.key}>
+          <!-- 1. the logo, large, with its motion -->
+          <div class="stage">
+            <svg class="stage-svg" data-key={c.key} data-h={c.h} data-hs={c.sub ? c.h + c.sub.extra : c.h}
+              viewBox={`0 0 ${c.w} ${c.h}`} style={`--ar:${c.w / c.h}`} role="img" aria-label={`Pallet Euro, concept ${c.key}: ${c.name}`}>
+              {c.parts.map((p) => <path data-id={p.id} d={p.d} style={`fill:${fill(p.role)}`} />)}
+              {c.sub && <path class="sub" data-id="s" d={c.sub.d} style="fill:var(--word)" />}
+              {c.key === 'C' && <rect class="cframe" x="0" y="0" width={c.w} height={c.h} pathLength="100" />}
+            </svg>
+            <p class="tagline">
+              {TAGLINES.map((t, i) => <span data-i={i + 1}>{t}</span>)}
+            </p>
+          </div>
+
+          <div class="about">
+            <h1><span>{c.key}</span> {c.name}</h1>
+            <p class="story">{c.story}</p>
+            <ul class="facts">{c.facts.map((f) => <li>{f}</li>)}</ul>
+          </div>
+
+          <!-- 2. on the building (Blender) -->
+          <figure class="wall">
+            <img class="wall-img" data-key={c.key} src={`${wall(c.key)}.webp`} srcset={`${wall(c.key)}-sm.webp 1200w, ${wall(c.key)}.webp 1920w`}
+              sizes="(max-width: 1240px) 100vw, 1200px" width="1920" height="1080" loading="lazy" decoding="async"
+              alt={`Concept ${c.key}, ${c.name}: the logo as painted aluminium letters on a white factory front in sun`} />
+            <figcaption>On the building: built-up letters, 50 mm deep, 30 mm off the wall, low sun. Same wall, same light for every concept.</figcaption>
+          </figure>
+
+          <!-- 3. in use, at real size -->
+          <h2 class="lbl">At real size</h2>
+          <div class="uses">
+            <div class="u u-site">
+              <div class="u-head">
+                <LogoUse c={c} height={headerH[c.key]} />
+                <nav><span>Products</span><span>Certifications</span><span>About</span><span>Contact</span></nav>
+                <span class="u-btn">Get a quote</span>
+              </div>
+              <div class="u-hero"><p>Europe’s standard pallet, made in India.</p></div>
+              <p class="cap">Website header</p>
+            </div>
+
+            <div class="u u-tab">
+              <div class="tabs">
+                <div class="tab on"><LogoUse c={c} height={16} icon /><span>Pallet Euro · EPAL Euro pallets</span><b>×</b></div>
+                <div class="tab"><span class="g"></span><span>Inbox</span></div>
+              </div>
+              <div class="addr"><span>palleteuro.com</span></div>
+              <div class="sizes">
+                <figure><LogoUse c={c} height={16} icon /><figcaption>16</figcaption></figure>
+                <figure><LogoUse c={c} height={32} icon /><figcaption>32</figcaption></figure>
+                <figure><LogoUse c={c} height={48} icon /><figcaption>48</figcaption></figure>
+                <figure class="app"><span><LogoUse c={c} height={64} icon /></span><figcaption>App icon</figcaption></figure>
+              </div>
+              <p class="cap">Browser tab and small sizes (this page’s own tab shows it too)</p>
+            </div>
+
+            <div class="u u-chat">
+              <div class="phone">
+                <div class="ph-bar"><span class="av"><LogoUse c={c} height={22} icon /></span><span class="nm"><b>Pallet Euro Packaging</b><small>Business account</small></span></div>
+                <div class="ph-body">
+                  <span class="av big"><LogoUse c={c} height={58} icon /></span>
+                  <b>Pallet Euro Packaging</b>
+                  <small>EPAL Euro pallets</small>
+                </div>
+              </div>
+              <p class="cap">Chat and social profile picture</p>
+            </div>
+
+            <div class="u u-card">
+              <div class="cards">
+                <div class="card front"><LogoUse c={c} height={cardH[c.key]} /></div>
+                <div class="card back">
+                  <b>{'{{name}}'}</b><span>{'{{title}}'}</span>
+                  <span class="ln">{'{{phone}}'}<br />{'{{email}}'}<br />palleteuro.com</span>
+                  <span class="mini"><LogoUse c={c} height={14} icon /></span>
+                </div>
+              </div>
+              <p class="cap">Visiting card, 85 × 55 mm (shown at about screen size)</p>
+            </div>
+
+            <div class="u u-band">
+              <div class="band"><LogoUse c={c} height={bandH[c.key]} /></div>
+              <p class="cap">Reversed, on the brand colour (truck side, footer, uniform)</p>
+            </div>
+          </div>
+        </section>
+      ))}
+
+      <!-- shared by every concept: the letters -->
+      <section class="letters">
+        <h2 class="lbl">The letters, the same in every concept</h2>
+        <div class="lt">
+          <div class="lt-big">
+            <svg viewBox={`-120 -180 ${L.w + 520} 1430`} role="img" aria-label="The letters P and E, drawn for Pallet Euro, with their measurements">
+              <path d={L.d} style="fill:var(--word)" />
+              <g class="dim">
+                <line x1="0" y1="-90" x2={L.stem} y2="-90" />
+                <line x1="0" y1="-120" x2="0" y2="-60" /><line x1={L.stem} y1="-120" x2={L.stem} y2="-60" />
+                <text x={L.stem / 2} y="-130" text-anchor="middle">{L.stem}</text>
+                <line x1={L.w + 120} y1="0" x2={L.w + 120} y2="1000" />
+                <line x1={L.w + 90} y1="0" x2={L.w + 150} y2="0" /><line x1={L.w + 90} y1="1000" x2={L.w + 150} y2="1000" />
+                <text x={L.w + 170} y="520">1000</text>
+                <circle cx="0" cy="1000" r="70" />
+              </g>
+            </svg>
+          </div>
+          <div class="lt-zoom">
+            <svg viewBox="-34 952 84 64" role="img" aria-label="The corner of the P close up: cut at 45 degrees, 17 units back">
+              <path d={L.sharp} class="ghost" />
+              <path d={L.d} style="fill:var(--word)" />
+              <g class="dim z">
+                <line x1="-10" y1="983" x2="-10" y2="1000" /><text x="-13" y="994" text-anchor="end">{L.chamfer}</text>
+              </g>
+            </svg>
+          </div>
+          <div class="lt-txt">
+            <p>Drawn for this one name: no font file, nothing anyone else has. A Swiss-style grotesk in the pallet’s own millimetres, with capitals 1000 high.</p>
+            <ul>
+              <li><b>Stems {L.stem}</b>: the width of an EPAL block (145 mm).</li>
+              <li><b>Corners cut at {L.chamfer}</b>: EPAL’s 17 mm corner chamfer, at the same scale. You only see it up close, on a sign or a brass plate.</li>
+              <li>Horizontals a little thinner than verticals; the round letters overshoot the lines so they look the same height.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="pals-info">
+        <h2 class="lbl">The four palettes</h2>
+        <div class="pi">
+          {PALETTES.map((p) => (
+            <button type="button" class="pcard" data-p={p.key}>
+              <span class="sw"><i style={`background:${p.word}`}></i><i style={`background:${p.mark}`}></i><i style={`background:${p.tint}`}></i></span>
+              <b>{p.key}. {p.name}</b>
+              <small>{p.word}{p.mark !== p.word ? ` · ${p.mark}` : ''} · {p.tint}</small>
+              <span>{p.note}</span>
+            </button>
+          ))}
+        </div>
+        <p class="note">Print (Pantone) and paint (RAL) matches are made from physical swatch books once a palette is chosen, so trucks, signs and paper match the screen.</p>
+      </section>
+    </main>
+  </div>
+
+  <Switcher round="Logo, round 1" variants={concepts.map((c) => ({ key: c.key, name: c.name }))} />
+</Proto>
+
+<script>
+  const html = document.documentElement;
+  const PAL: Record<string, { word: string; mark: string }> = {
+    '1': { word: '#0B3A9E', mark: '#0B3A9E' }, '2': { word: '#0F2742', mark: '#0F2742' },
+    '3': { word: '#111111', mark: '#111111' }, '4': { word: '#111111', mark: '#C8211B' },
+  };
+  const TAG = ['off', '1', '2', '3', '4'];
+
+  const setParam = (k: string, v: string | null) => {
+    const u = new URL(location.href);
+    if (v === null) u.searchParams.delete(k); else u.searchParams.set(k, v);
+    history.replaceState(null, '', u);
+  };
+  const key = () => html.dataset.variant || 'A';
+
+  // ---- the real favicon: this page's own tab shows the current concept's icon in the current colours ----
+  const favicon = () => {
+    const sym = document.getElementById('ic-' + key());
+    if (!sym) return;
+    const p = PAL[html.dataset.palette || '1'];
+    const body = sym.innerHTML.replaceAll('var(--mark)', p.mark).replaceAll('var(--word)', p.word);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${sym.getAttribute('viewBox')}">${body}</svg>`;
+    let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.append(link); }
+    link.href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+  };
+
+  // ---- palette ----
+  const setPalette = (p: string) => {
+    html.dataset.palette = p;
+    setParam('palette', p === '1' ? null : p);
+    document.querySelectorAll<HTMLImageElement>('.wall-img').forEach((img) => {
+      const b = `/dev/logo/wall/${img.dataset.key}-${p}`;
+      img.srcset = `${b}-sm.webp 1200w, ${b}.webp 1920w`;
+      img.src = `${b}.webp`;
+    });
+    document.querySelectorAll('.pal, .pcard').forEach((b) => b.classList.toggle('on', (b as HTMLElement).dataset.p === p));
+    favicon();
+  };
+  document.querySelectorAll<HTMLElement>('.pal, .pcard').forEach((b) => b.addEventListener('click', () => setPalette(b.dataset.p!)));
+
+  // ---- the PACKAGING line ----
+  const sub = document.getElementById('t-sub')!;
+  const syncSub = () => {
+    const on = html.classList.contains('sub-on');
+    sub.setAttribute('aria-pressed', String(on));
+    document.querySelectorAll<SVGSVGElement>('.stage-svg').forEach((s) => {
+      const c = s.dataset;
+      s.setAttribute('viewBox', `0 0 ${s.viewBox.baseVal.width} ${on ? c.hs : c.h}`);
+    });
+  };
+  sub.addEventListener('click', () => {
+    html.classList.toggle('sub-on');
+    setParam('packaging', html.classList.contains('sub-on') ? '1' : null);
+    syncSub();
+    play();
+  });
+
+  // ---- taglines ----
+  const tag = document.getElementById('t-tag')!;
+  const syncTag = () => { const t = html.dataset.tagline || '0'; tag.textContent = 'Tagline: ' + TAG[Number(t)]; };
+  tag.addEventListener('click', () => {
+    const t = String((Number(html.dataset.tagline || '0') + 1) % 5);
+    html.dataset.tagline = t;
+    setParam('tagline', t === '0' ? null : t);
+    syncTag();
+  });
+
+  // ---- motion: each concept assembles itself in 2-3 s ----
+  const EASE = 'cubic-bezier(.2,.75,.15,1)';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  type F = Keyframe[];
+  const slide = (x: string, y: string): F => [{ transform: `translate(${x},${y})`, opacity: 0 }, { transform: 'none', opacity: 1 }];
+  const fadeUp: F = [{ transform: 'translateY(8%)', opacity: 0 }, { transform: 'none', opacity: 1 }];
+  const reveal = (from: string): F => [{ clipPath: from }, { clipPath: 'inset(0 0 0 0)' }];
+  // per concept: [part id, keyframes, delay ms, duration ms, transform-origin]
+  const PLAN: Record<string, [string, F, number, number, string?][]> = {
+    A: [['m0', slide('-45%', '0'), 0, 1000], ['m1', slide('0', '-45%'), 110, 1000], ['m2', slide('45%', '0'), 220, 1000],
+        ['m3', slide('0', '45%'), 330, 1000], ['w', fadeUp, 700, 900], ['s', fadeUp, 950, 800]],
+    B: [['b', [{ transform: 'scale(1.12)', opacity: 0 }, { transform: 'scale(0.985)', opacity: 1, offset: 0.55 }, { transform: 'none' }], 0, 1100, 'center']],
+    C: [['w1', slide('0', '-40%'), 0, 1100], ['w2', slide('0', '40%'), 0, 1100]],
+    D: [['c', reveal('inset(0 100% 100% 0)'), 0, 1100], ['w1', fadeUp, 450, 900], ['w2', fadeUp, 600, 900], ['s', fadeUp, 800, 800]],
+    E: [['m0', reveal('inset(0 100% 0 0)'), 0, 1300], ['m1', reveal('inset(0 100% 0 0)'), 70, 1300], ['m2', reveal('inset(0 100% 0 0)'), 140, 1300],
+        ['m3', reveal('inset(0 100% 0 0)'), 210, 1300], ['m4', reveal('inset(0 100% 0 0)'), 280, 1300], ['m5', reveal('inset(0 100% 0 0)'), 350, 1300],
+        ['w', fadeUp, 900, 900], ['s', fadeUp, 1100, 800]],
+    F: [['p', [{ transform: 'translateY(-70%)', opacity: 0 }, { transform: 'translateY(3%)', opacity: 1, offset: 0.7 }, { transform: 'none' }], 0, 900],
+        ['w', fadeUp, 500, 900], ['s', fadeUp, 750, 800]],
+    G: [['bottom', [{ transform: 'scaleX(0)' }, { transform: 'none' }], 0, 700, 'left'],
+        ['b0', [{ transform: 'scaleY(0)' }, { transform: 'none' }], 350, 600, 'bottom'],
+        ['b1', [{ transform: 'scaleY(0)' }, { transform: 'none' }], 450, 600, 'bottom'],
+        ['b2', [{ transform: 'scaleY(0)' }, { transform: 'none' }], 550, 600, 'bottom'],
+        ['top', [{ transform: 'translateY(-260%)', opacity: 0 }, { transform: 'none', opacity: 1 }], 800, 700],
+        ['w', [{ transform: 'translateY(-18%)', opacity: 0 }, { transform: 'none', opacity: 1 }], 1200, 800]],
+  };
+  let running: Animation[] = [];
+  function play() {
+    running.forEach((a) => a.cancel());
+    running = [];
+    if (reduce) return;
+    const k = key();
+    const svg = document.querySelector<SVGSVGElement>(`.stage-svg[data-key="${k}"]`);
+    if (!svg) return;
+    for (const [id, frames, delay, dur, origin] of PLAN[k] || []) {
+      const el = svg.querySelector<SVGElement>(`[data-id="${id}"]`);
+      if (!el) continue;
+      el.style.transformBox = 'fill-box';
+      el.style.transformOrigin = origin || 'center';
+      running.push(el.animate(frames, { duration: dur, delay, easing: EASE, fill: 'backwards' }));
+    }
+    const fr = svg.querySelector<SVGRectElement>('.cframe');
+    if (fr) {
+      running.push(fr.animate([{ strokeDashoffset: 100, opacity: 1 }, { strokeDashoffset: 0, opacity: 1, offset: 0.55 }, { strokeDashoffset: 0, opacity: 0 }],
+        { duration: 2400, delay: 300, easing: 'ease-in-out', fill: 'both' }));
+    }
+  }
+  document.getElementById('t-play')!.addEventListener('click', play);
+  window.addEventListener('variant:shown', () => { favicon(); play(); });
+
+  setPalette(html.dataset.palette || '1');
+  syncSub();
+  syncTag();
+  play();
+</script>
+
+<style is:global>
+  html[data-palette='1'] { --word: #0B3A9E; --mark: #0B3A9E; --tint: #EEF2FA; --paper: #FFFFFF; --ink: #0B1324; --band: #0B3A9E; --band-mark: #FFFFFF; }
+  html[data-palette='2'] { --word: #0F2742; --mark: #0F2742; --tint: #DCE6EE; --paper: #F7F9FA; --ink: #0F2742; --band: #0F2742; --band-mark: #FFFFFF; }
+  html[data-palette='3'] { --word: #111111; --mark: #111111; --tint: #F1F0EC; --paper: #FFFFFF; --ink: #111111; --band: #111111; --band-mark: #FFFFFF; }
+  html[data-palette='4'] { --word: #111111; --mark: #C8211B; --tint: #F4F1EE; --paper: #FFFFFF; --ink: #111111; --band: #111111; --band-mark: #E2271F; }
+  html:has(.lg) body { background: var(--paper); }
+</style>
+
+<style>
+  .lg { --line: color-mix(in srgb, var(--ink) 12%, transparent); --soft: color-mix(in srgb, var(--ink) 58%, transparent);
+    color: var(--ink); font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; min-height: 100vh; padding-bottom: 96px; }
+
+  /* the control bar */
+  .bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 12px clamp(16px, 4vw, 40px); background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .t { font-weight: 700; font-size: 14px; letter-spacing: 0.02em; }
+  .t span { font-weight: 400; color: var(--soft); margin-left: 8px; }
+  .ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pals { display: flex; gap: 6px; margin-right: 6px; }
+  .pal { display: flex; width: 36px; height: 24px; padding: 3px; border: 1px solid var(--line); border-radius: 3px; background: #fff; cursor: pointer; }
+  .pal i { flex: 1; }
+  .pal.on { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .tog { height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 3px; background: #fff; font: inherit; font-size: 12.5px; cursor: pointer; color: var(--ink); }
+  .tog[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+
+  /* 1. the stage */
+  .stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+    min-height: min(62vh, 560px); padding: 72px 0 48px; }
+  .stage-svg { display: block; width: min(100%, 980px, calc(330px * var(--ar))); height: auto; overflow: visible; }
+  .stage-svg .sub { display: none; }
+  :global(html.sub-on) .stage-svg .sub { display: inline; }
+  .cframe { fill: none; stroke: var(--mark); stroke-width: 8; stroke-dasharray: 100; opacity: 0; vector-effect: non-scaling-stroke; }
+  .tagline { min-height: 1.4em; font-size: clamp(15px, 1.6vw, 19px); letter-spacing: 0.01em; color: var(--soft); }
+  .tagline span { display: none; }
+  :global(html[data-tagline='1']) .tagline [data-i='1'], :global(html[data-tagline='2']) .tagline [data-i='2'],
+  :global(html[data-tagline='3']) .tagline [data-i='3'], :global(html[data-tagline='4']) .tagline [data-i='4'] { display: inline; }
+
+  .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; padding: 28px 0 40px; border-top: 1px solid var(--line); }
+  .about h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  .about h1 span { color: var(--soft); font-weight: 400; margin-right: 6px; }
+  .story { font-size: 16px; line-height: 1.55; }
+  .facts { list-style: none; font-size: 13.5px; line-height: 1.5; color: var(--soft); display: grid; gap: 6px; }
+  .facts li { padding-left: 14px; position: relative; }
+  .facts li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 6px; height: 1px; background: currentColor; }
+
+  /* 2. the wall */
+  .wall { margin: 0 0 12px; }
+  .wall img { display: block; width: 100%; height: auto; background: #e9eaea; }
+  .wall figcaption, .cap { font-size: 12.5px; color: var(--soft); margin-top: 10px; }
+
+  /* 3. at real size */
+  .lbl { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--soft); margin: 64px 0 18px; }
+  .uses { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
+  .u { grid-column: span 6; }
+  .u-site { grid-column: 1 / -1; }
+  .u-band, .u-card { grid-column: 1 / -1; }
+
+  .u-site > div:first-child { border: 1px solid var(--line); border-bottom: 0; }
+  .u-head { display: flex; align-items: center; gap: 28px; height: 84px; padding: 0 32px; background: #fff; }
+  .u-head nav { display: flex; gap: 26px; margin-left: auto; font-size: 15px; }
+  .u-btn { height: 42px; padding: 0 20px; display: inline-flex; align-items: center; background: var(--mark); color: #fff; font-size: 14.5px; font-weight: 600; border-radius: 2px; }
+  .u-hero { border: 1px solid var(--line); border-top: 1px solid var(--line); padding: 56px 32px 64px; background: var(--tint); }
+  .u-hero p { font-size: clamp(28px, 4vw, 52px); font-weight: 600; letter-spacing: -0.025em; line-height: 1.05; max-width: 12em; color: var(--ink); }
+
+  .u-tab { background: #fff; border: 1px solid var(--line); padding: 0 0 20px; }
+  .tabs { display: flex; gap: 2px; padding: 8px 8px 0; background: #DEE1E6; }
+  .tab { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; font: 12px/1 system-ui, sans-serif; color: #3c4043; border-radius: 8px 8px 0 0; max-width: 240px; }
+  .tab span:not(.g) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tab.on { background: #fff; }
+  .tab b { font-weight: 400; margin-left: 8px; color: #777; }
+  .tab .g { width: 16px; height: 16px; border-radius: 50%; background: #c7c9cc; }
+  .addr { margin: 8px 10px 0; height: 30px; border-radius: 15px; background: #F1F3F4; display: flex; align-items: center; padding: 0 14px; font: 13px system-ui, sans-serif; color: #202124; }
+  .sizes { display: flex; align-items: flex-end; gap: 28px; padding: 26px 20px 0; }
+  .sizes figure { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .sizes figcaption { font-size: 11px; color: var(--soft); }
+  .app > span { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 22px; background: var(--tint); }
+  .u-tab .cap { padding: 0 20px; }
+
+  .u-chat { display: flex; flex-direction: column; }
+  .phone { width: 300px; border: 1px solid var(--line); border-radius: 26px; overflow: hidden; background: #fff; align-self: flex-start; }
+  .ph-bar { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); font-family: system-ui, sans-serif; }
+  .av { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--band); --mark: var(--band-mark); --word: #fff; flex: none; }
+  .av.big { width: 112px; height: 112px; }
+  .nm { display: flex; flex-direction: column; font-size: 14px; } .nm small { font-size: 11.5px; color: #667; }
+  .ph-body { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 16px 34px; font-family: system-ui, sans-serif; font-size: 16px; }
+  .ph-body small { color: #667; font-size: 12.5px; }
+  .ph-body .av { margin-bottom: 10px; }
+
+  .cards { display: flex; gap: 18px; flex-wrap: wrap; }
+  .card { width: 300px; aspect-ratio: 85 / 55; background: #FCFBF8; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 10px 30px -14px rgba(0, 0, 0, 0.28); display: flex; }
+  .card.front { align-items: center; justify-content: center; }
+  .card.back { flex-direction: column; padding: 22px 22px 18px; font-size: 11px; line-height: 1.5; position: relative; color: var(--ink); }
+  .card.back b { font-size: 12.5px; } .card.back .ln { margin-top: auto; color: var(--soft); }
+  .card .mini { position: absolute; right: 18px; bottom: 18px; }
+
+  .band { display: flex; align-items: center; justify-content: center; height: 220px; background: var(--band); --word: #fff; --mark: var(--band-mark); }
+
+  /* the letters */
+  .letters, .pals-info { border-top: 1px solid var(--line); margin-top: 72px; }
+  .lt { display: grid; grid-template-columns: 1.3fr 0.7fr 1fr; gap: 32px; align-items: center; }
+  .lt-big svg, .lt-zoom svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .lt-zoom svg { border: 1px solid var(--line); background: #fff; overflow: hidden; }
+  .dim line, .dim circle { stroke: var(--soft); stroke-width: 3; fill: none; vector-effect: non-scaling-stroke; }
+  .dim text { font: 54px 'Helvetica Neue', Arial, sans-serif; fill: var(--soft); }
+  .dim.z text { font-size: 4.2px; }
+  .ghost { fill: none; stroke: var(--soft); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+  .lt-txt p { font-size: 16px; line-height: 1.55; margin-bottom: 14px; }
+  .lt-txt ul { list-style: none; display: grid; gap: 10px; font-size: 14px; line-height: 1.5; color: var(--soft); }
+  .lt-txt b { color: var(--ink); }
+
+  /* the palettes */
+  .pi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .pcard { text-align: left; display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--line); background: #fff; font: inherit; color: #111; cursor: pointer; }
+  .pcard.on { outline: 2px solid var(--ink); }
+  .pcard .sw { display: flex; height: 54px; } .pcard .sw i { flex: 1; } .pcard .sw i:first-child { flex: 2; }
+  .pcard b { font-size: 14px; } .pcard small { font-size: 11.5px; color: #667; } .pcard > span:last-child { font-size: 13px; line-height: 1.45; color: #444; }
+  .note { font-size: 13px; color: var(--soft); margin-top: 16px; }
+
+  @media (max-width: 900px) {
+    .about { grid-template-columns: 1fr; gap: 14px; }
+    .u, .u-site, .u-band { grid-column: 1 / -1; }
+    .u-head { height: 64px; padding: 0 16px; gap: 12px; }
+    .u-head nav { display: none; }
+    .u-btn { margin-left: auto; height: 36px; padding: 0 14px; font-size: 13px; }
+    .u-hero { padding: 36px 16px 40px; }
+    .lt, .pi { grid-template-columns: 1fr; }
+    .stage { min-height: 0; padding: 48px 0 32px; }
+    .band { height: 160px; }
+    .band :global(.lu svg) { max-width: 86vw; height: auto !important; }
+  }
+</style>

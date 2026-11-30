@@ -2,6 +2,163 @@
 
 Owner answers, newest first. Never re-ask anything answered here.
 
+## 2026-11-28 (logo round 2 rejected; letters ruled out; the brief sharpened)
+
+| # | Question | Answer |
+|---|---|---|
+| 109–113 | Logo round 2 (stacked EPAL pallets A–E): direction, pick, colour, next? | **All rejected: "I don't like any of these logos at all!!! None of them are up to the standard we have!! Come up with some really cool minimal ones!"** The owner expects the logo to match the quality of the site prototypes. #109–#113 are void. |
+| — | (Claude's round-3 working sketches: letters cut from EPAL deck boards: P, E, €, a sliced wordmark) | **"I HATE ALL OF THEM!!! I don't want you to use letters for the logo!!!"** No letters, monograms or currency signs in the symbol. |
+| 114 | In the reference (white stacked bars over the fortress photo), what do you love most? | **The hidden picture** (the cuts in the bars build one shape you notice after a moment) **and that it is pure abstract** (no letter, no object). Not picked: the heavy bars themselves, the way it is shown. |
+| 115 | Should the symbol hint at a pallet? | **Hidden, seen second:** abstract at first sight; the pallet is noticed later, like the arrow in the FedEx logo. |
+| 116 | Feeling? | **"Monumental, calm and precise and technical."** |
+| 117 | Built from what? | **"Bars, squares, blocks; and you can also surprise me with a wide range, but then definitely not something like a circle."** No circles or curves. |
+
+Claude's calls while building logo round 3 (`/prototype/logo/`; round 2 moved to `/prototype/logo-r2/`):
+- **About 40 abstract ideas sketched and dropped before showing**, each for a stated reason: a pallet cut into the bars as the picture (reads as random notches), a wall of blocks on a pallet and a block on a pierced slab (read as appliance or garage icons), an isometric load (a delivery-app icon), the pallet taken apart (reads as a Japanese gate), the plan with eight fork entries (reads as a Swiss cross), a 3 : 2 window in the bars (reads as a screen), a stepped gateway split by the middle block (too close to the owner's reference: same stepped shape), letters of any kind (ruled out).
+- **Kept: "The Bridge"** (`tools/brand/bridge.py`). Stacked bars, each an EPAL 1 seen from its long side; the fork openings are cut up from below and grow in equal steps, so they rise into two stepped arches: a bridge (two arches because an EPAL pallet has two fork openings). The top bar stays whole like a bridge deck. Only the bottom bar is a pallet at true proportions, so the pallet is noticed second.
+- **Every number is EPAL's:** bars 1200 long and 145 deep (a deck board), 42 apart (the deck-board gap), openings cut 78 high (a block); bottom bar legs 145, openings 382.5 centred at 336.25 and 863.75. Two versions: A five bars (1200 × 893), B six bars (1200 × 1080); a three-bar cut for 32 px and below.
+- **Shown:** as blue painted-steel bars on a board-formed concrete wall in low sun, and burnt into the middle block of an unmarked EPAL 1 (Blender, `tools/render/hero/logo_r3.py`); on paper with its motion (pallets set down bottom first) and a "Show the hidden pallet" button; with the name; small sizes. The name is set in Helvetica Neue (macOS) only as a stand-in.
+
+### Open questions (logo round 3, asked 2026-11-28)
+
+118. Is "The Bridge" the direction: abstract bars whose openings rise into two arches, with the pallet hidden in the bottom bar? (Recommended: yes.)
+119. Five bars or six? Claude recommends **five** (A): bolder, calmer, clearer at small sizes.
+120. Colour for now: deep blue on light, white on blue and on photographs? (Recommended: yes; final colour once the symbol is settled.)
+121. Next: refine the symbol, then the name in two or three licensed Swiss/German typefaces (trial versions; the owner fills in the download forms), then the full photoreal set and Illustrator master files? (Recommended: yes.)
+
+## 2026-11-28 (trial logo: the owner's older symbol on the prototypes)
+
+The owner put a logo they made long ago in the repo root (`DM Logo Final.png`) and asked for it **in all 11 website prototypes in place of the placeholder logo. "This is not the final logo, but I just want to see how it looks."** It does not answer #109–#113, which stay open.
+
+Claude's calls:
+- Traced to SVG (`src/data/logo-trial.ts`), in the file's own shapes and blue (#2553A4); checked against the PNG's transparency (0.065% mean difference).
+- The file is a symbol with no name, so "PALLET EURO / packaging" stays beside it.
+- Symbol 48 px wide (the old glyph was 30) so the thin gaps survive; 34 px on prototype screens up to 420 px, to keep the quote button on screen.
+- Also put on the home page `/` (it had the same placeholder), in `public/favicon.svg`, and in the prototype pages' browser tab.
+
+### Open questions (trial logo, asked 2026-11-28)
+
+114. Show the symbol in the site's deep blue #0B3A9E instead of the file's #2553A4, so it matches the buttons and headline? (Recommended: yes.)
+115. If it ever becomes a candidate for the real logo: can you confirm that Ambica or any other business has never used it? (Hard rule 1 and trademark. Recommended: treat it as trial only until you confirm.)
+
+## 2026-11-27 (late: logo round 1 rejected, the owner's reference, logo round 2 built)
+
+| # | Question | Answer |
+|---|---|---|
+| 103–108 | Logo round 1: which concepts, palette, drawn letters, PACKAGING line, tagline, next step? | **All seven rejected: "THESE ARE ALL THE WORST POSSIBLE!!!! Leave everything and just focus on logo design for now!!"** So #103–#108 are void. The owner attached **one reference they "really like"** (saved as `docs/prototypes/logo-round-2/reference.png`): a white symbol of six heavy horizontal bars, each cut underneath like a board on two legs, the cuts widening row by row into a stepped shape, laid flat over a photograph of a sunlit brick fortress wall against a teal sky. |
+
+What Claude took from the reference (to be confirmed, #111): a symbol first (no name in it); heavy bars with thin gaps; cuts under each bar, so every bar is like a board on legs; one simple rule repeated; square-ish; shown white over a strong photograph. Not copied: its stepped pyramid.
+
+Claude's calls while building logo round 2 (`/prototype/logo/`; round 1 moved to `/prototype/logo-r1/`):
+- **Every bar is an EPAL 1 seen from its short end:** 800 wide, the fork openings cut between legs at the EPAL positions (100, 145, 100 mm). In the symbol a pallet is a bar 124 high with the openings cut 62 up, and pallets sit 40 apart: the reference's bar : gap : cut proportions (`tools/brand/stack.py`).
+- **Five symbols:** A Five high (the plain stack), B Lifted (the top pallet lifted clear), C Steps (each pallet one leg further right; outline 1200 × 780), D The E (two short pallets make the stack an E), E PE (two stacks spell P and E; the P's bowl has a real hole). Each has a small-size cut for 32 and 16 px (three heavier pallets, or the letters without openings).
+- **Shown the way the reference is shown:** white over a photoreal Blender render of a long wall of unmarked EPAL 1 pallets, eighteen high, in a low warm sun under a clear sky (`tools/render/hero/logo_stack.py`); then deep blue on paper; then small (96 to 16 px, browser tab, app icon, burnt into a pallet block). Motion: the pallets arrive one by one from the bottom up, as they would be stacked.
+- **Left out on purpose:** the name, the tagline and the palettes, so the symbol is judged alone. Deep blue is used only because it is the site's colour.
+- Considered and dropped before showing: the EPAL deck from above (read as a vent grille), the true short-end stack without gaps (read as shelving), letters drawn by the cuts (unreadable), a gateway (read as a Japanese torii), a woven square, a round opening, drifting legs.
+
+### Open questions (logo round 2, asked 2026-11-27; void: round 2 rejected, see above)
+
+109. Is this the right direction: a symbol made of stacked pallets, drawn like your reference? (Recommended: yes.)
+110. Which goes forward? Claude recommends **A Five high**: the cleanest, closest in spirit to the reference and truest to EPAL, with B's lift as its motion (the top pallet settles last). D The E as the reserve if a letter is wanted.
+111. In the reference, what matters most to you: the heavy stacked bars, the picture hidden in them, or the white mark over a strong photograph? Claude read it as **the heavy stacked bars, with one simple idea in them.** Right?
+112. Colour for now: the symbol in deep blue on paper, white on photographs and on blue? (Recommended: yes; final colour after the symbol is chosen.)
+113. Next, once one is picked: refine it (proportions, small-size cut), then put the name beside it in two or three licensed Swiss/German typefaces (trial versions), then the photoreal set (signboard, truck, polo, letterhead, the block brand). (Recommended: yes.)
+
+## 2026-11-27 (logo: round-2 answers, logo round 1 built)
+
+| # | Question | Answer |
+|---|---|---|
+| 94 | Keep the board's strategy and moodboard; leave out the green sheet, the gradient "D", the navy slab? | **Sure.** |
+| 95 | Fold c into B, drop d? | **No: keep both.** The owner left them out of the "no" list because **"they can be good if executed properly."** Built as F "The Plate" (c) and G "The Profile" (d). |
+| 96 | Which concepts? | **"Go with what you like" and "go ahead with all":** all of A–E, plus c and d, seven in all. |
+| 97 | Four palettes? | **Yes, all four.** |
+| 98 | AI-default fonts out; custom letters, a licensed face for the site? | **"Sure, but try with either. I just don't want them to look like generic AI slop."** |
+| 99 | Trial fonts from Swiss/German foundries? | **Sure.** Not downloaded yet: the forms want the owner's email; planned with the type step (#105). |
+| 100 | Script Illustrator? | **"Yes, sure."** Asked whether it runs headless (it does not: a script opens Illustrator on screen; macOS asks once) and suggested Figma or any tool. Not used yet: this round's vectors are exact geometry in code; Illustrator comes in for the master files. |
+| 101 | The demo as described? | **Sure.** |
+| 102 | Taglines in the demo, off by default? | **Sure.** |
+
+Claude's calls while building logo round 1:
+- **Letters:** drawn from geometry, no font file (`tools/brand/letters.py`, skia-pathops): a Swiss-style grotesk, capitals 1000 high, **stems 145 (an EPAL block) and every square outer corner cut at 17 (EPAL's corner chamfer)**; horizontals 124, round letters overshoot 14; caps "PALLET EURO", tracking 70; a widely tracked small "PACKAGING" line, off by default (#83). A first, narrower version read as DIN-like and was widened (× 1.18).
+- **Concepts** (`tools/brand/marks.py`): A Four-way, B Hallmark, C Footprint type, D The Corner, E Grain to grid, F The Plate (c), G The Profile (d). Changed before showing: B from an outline box (looked like a generic label) to a solid plate with the name cut out; D from a thin frame to a heavy corner piece; F's plate down to cap height; E's knot opened wider.
+- **Palettes:** 1 deep blue #0B3A9E; 2 night blue #0F2742 with pale steel #DCE6EE; 3 black #111111 and white; 4 black with signal red #C8211B. Pantone and RAL are matched from physical swatch books once one is chosen (none claimed now).
+- **Taglines** (all original, no EPAL claims): "Made to the millimetre.", "Built to the drawing.", "Every board in its place.", "Structure in motion." (the board's own essence).
+- **Facade renders:** paint renders brighter and more saturated in direct sun under AgX (deep blue came out close to CHEP's blue), so the paint is darkened (linear × 0.55) to read as the palette colour.
+
+### Open questions (logo round 1, asked 2026-11-27; void: round 1 rejected, see above)
+
+103. Which concepts go forward to refinement (one or two)? Claude recommends **A Four-way and D The Corner** (each has its own symbol that holds at 16 px), with G The Profile as the reserve.
+104. Which palette? Claude recommends **1 deep blue** (already the site's colour, clearly deeper than CHEP's blue), with 4 black and signal red as the bold alternative.
+105. The drawn letters, with the 17 mm corner cut: keep them? Next, compare them with two or three licensed Swiss/German faces (trial fonts; the owner fills in the download forms).
+106. The PACKAGING line: off by default, used only where the full name helps (letterhead, signboard)?
+107. A tagline: none, or one of the four?
+108. Next for the picks: refine, then the full photoreal set (reception wall, embossed letterhead, embroidered polo, truck) and master files from Illustrator?
+
+## 2026-11-27 (logo: first answers)
+
+The owner agreed with the reading of the designer's sheet and the four cautions (PE = polyethylene, no oval, CHEP blue, the logo may carry the trademark).
+
+| # | Question | Answer |
+|---|---|---|
+| 83 | Name in the logo; legal name? | **Legal name: "Pallet-Euro Packaging LLP" (with the hyphen).** The logo shows **only "Pallet Euro", no hyphen**; a small "packaging" as sub-text only if it is needed. Done: `SITE.legalName` in `src/data/site.ts`, `legalName` in the Organization schema. |
+| 84 | The sheet's faults; keep the pallet hidden in the logo? | **Agreed on the faults.** A pallet in the logo **only if it suits and looks good**; not a requirement. |
+| 85 | Deep blue stays? | **Not sure: try colours in prototypes.** (Reopens #12 for the logo work.) |
+| 86 | Wordmark plus symbol? | **"Yes, I guess."** |
+| 87 | The list of uses? | **Yes**, that list. |
+| 88 | European precision, no Indian motif in the logo? | **Yes: it must have a European, precise touch.** |
+| 89 | Symbol directions a–f? | **No to a (nine blocks), b (fork opening), e (letter with a pallet), f (wordmark only): "I want something creative."** c (3 : 2 footprint) and d (side profile) not mentioned. |
+| 90 | Test typefaces; the site may follow? | **Yes, "but don't use the generic AI-generated one."** |
+| 91 | No tagline? | **Not needed, but a very good one is welcome.** |
+| 92 | Nothing filed with the trademark office? | **Yes: nothing filed, everything is open.** |
+| 93 | Logo demo page, then final files and a brand sheet? | **Yes.** |
+
+Standing instruction from the owner (2026-11-27): the logo and identity must be very premium and professional, made with **professional-grade tools**, the way the site moved from generic web mock-ups to Blender after round 1; apply everything learnt on the site.
+
+**The owner's Figma board** (FigJam "pallet euro", view-only for Claude), read 2026-11-27:
+- A brand discovery document: essence "Structure in motion"; creative territory "utilitarian industrial design × Swiss-inspired graphic clarity"; keywords Structural, Functional, Precise, Authentic, Dependable; personality Grounded, Orderly, Assured, Practical, Transparent; avoid generic corporate clichés, ornamental effects, shouting, "rustic timber clichés or generic construction-brand tropes"; do not use EPAL language before the licence (matches hard rule 2).
+- A moodboard: Swiss and industrial identities, black and white with one accent, isometric line drawings, grids, posters and book covers in strict typography.
+- Reference logos: GIGA, a green striped S, the € sign, a glossy gradient blue "D", an outlined "C" star, Pinterest logo boards.
+- A green "Graphic System Exploration" sheet (slat, block and joint shape families) and mockups of a navy slab symbol with "Pallet Euro" on a building, a polo and a "New Epal" poster (navy and pale steel blue).
+
+### Open questions (logo, round 2, asked 2026-11-27)
+
+94. From the Figma board, keep the strategy (Swiss clarity, "Structure in motion", the avoid list) and the moodboard's black and white plus one colour, line drawings, strict type; leave out the green sheet, the glossy gradient "D" and the navy slab symbol of the mockups?
+95. c (3 : 2 footprint) folds into concept B; d (side profile) dropped?
+96. Concepts for the demo (tick any): A Four-way (four EPAL 1 footprints turning round a square, to scale); B Hallmark (a struck maker's mark: the exact EPAL 1 outline with its 17 mm chamfers, holding the name; for emboss, brass, branding); C Footprint type (PALLET over EURO filling exactly 1200 × 800); D The Corner (the 45° chamfered corner as a bracket that opens the name and frames every layout); E Grain to grid (wood grain straightening into exact lines). Recommended: A–D.
+97. Colours to test (each as screen, Pantone and RAL): deep blue #0B3A9E; night blue with pale steel (the board's mockups); black and white only; black and white with one signal red. All on light backgrounds.
+98. "Generic AI-generated" fonts = Inter, Poppins, Montserrat, Space Grotesk and the like, including Urbanist (the site's font today)? Then: custom-drawn letters for the wordmark (P A L E T U R O), and a licensed Swiss or German face for the site once the logo is chosen.
+99. Download free trial fonts from Grilli Type, Dinamo and Swiss Typefaces to test (trial licence = testing only; the owner types an email where a form asks; prices before buying)?
+100. Tools: Blender for photoreal mockups; Adobe Illustrator 2026 (on the Mac) for master files, driven by script (macOS asks once for permission); Python font tools for the custom letters?
+101. Demo: every ticked concept in every colour (switcher), each large, in the site header, in a browser tab, as a WhatsApp picture, in one shared photoreal scene (a white factory front in daylight), with a 2–3 s motion; the full mockup set and brand sheet after the pick?
+102. Tagline: three or four candidates in the demo, off by default?
+
+## 2026-11-27 (logo and brand identity: kickoff)
+
+The owner has no logo and no clear picture of one yet, and says the site work is stuck on it. They shared a designer's sheet they are "not a huge fan of": six lock-ups of "PALLET-EURO / Packaging LLP" in a heavy rounded display face, the E of PALLET drawn as three brown pallet boards, a circle badge of that E, forest green #12352F and timber brown #79452D, taglines "Reliable • Precise • Assured" and "European Quality • Dependable Supply". They also have a Figma page (link not shared yet; Claude's Chrome group cannot see the owner's existing tabs). Brief: professional, trustworthy, confident, precise, reliable; minimal and very premium; the name buyers think of first for EPAL pallets.
+
+Claude's reading of the sheet (shared with the owner): the board "E" sits in PALLET, not EURO, reads as "PALL≡T" and blurs at header size; green and brown say timber yard, not European standard, and clash with the deep blue; the heavy rounded face is loud, not premium; the tagline is a generic triad; the artwork is AI-generated (wobbly edges), so not usable as vectors.
+
+Facts to design around:
+- "PE" means polyethylene throughout the packaging trade: a PE monogram would read as a plastic-film company.
+- No oval or ellipse enclosure: too close to the "EPAL in oval" mark (hard rule 2, and trademark risk).
+- CHEP's pooled pallets are bright blue: the brand blue must stay visibly deeper.
+- "Pallet Euro" is two ordinary words; a descriptive word mark is harder to register in India, so the logo itself may carry the trademark protection (to confirm with the owner's trademark attorney).
+- EPAL 1 from below: nine blocks, outer rows 145 × 100 mm, middle row 145 × 145 mm, on 1200 × 800 (`src/data/pallet-geometry.json`).
+
+### Open questions (logo, asked 2026-11-27)
+
+83. Name in the logo: "Pallet Euro" large, "packaging" small; no hyphen and no "LLP" in the logo (LLP only in legal text, invoices, schema `legalName`). Registered name exactly "Pallet Euro Packaging LLP"?
+84. The sheet: rejected for the reasons above; keep only the instinct of a pallet hidden in the logo?
+85. Colour: deep blue stays the one brand colour (white, near-black ink, deep blue; no green or brown; wood colour only from the renders). The demo shows three deep blues: today's #0B3A9E, a darker ink navy, an indigo.
+86. Structure: a wordmark plus a small symbol from the same idea (the symbol alone for favicon, avatars, sign corners, document seal)?
+87. Uses: website, favicon, WhatsApp/LinkedIn picture, cards and letterhead, quotation PDFs, factory sign, trucks, uniforms (embroidery), packing tape. Never on the pallets. So it must work in one colour and at 16 px. Anything to add?
+88. Personality: European precision in the form (straight lines, exact proportions, space); no Indian motif in the logo; the Indian character stays in the renders?
+89. Symbol directions for the demo (tick any): a The nine blocks; b The fork opening; c 3 : 2 (the exact 1200 × 800 rectangle with the 17 mm corner chamfer); d The side profile; e A letter with a pallet inside (the sheet's idea, done properly, on the E of EURO); f Wordmark only. Recommended: all but d.
+90. Type: test three or four grotesk faces for the wordmark (none from round 1), capitals and title case; if one fits better than Urbanist, the site headings switch to it (reopens #27, since the owner asked about the typeface)?
+91. No tagline in the logo; the headline "Europe’s standard pallet, made in India." carries the message?
+92. No trademark has been filed with any of the sheet's logos, so everything can change?
+93. Process: a demo page `/prototype/logo/?variant=` with each direction at real size (site header, browser tab, WhatsApp picture, visiting card, truck, factory sign, one-colour), then the winner refined into final SVGs (colour, one-colour, reversed, favicon) and a one-page brand sheet?
+
 ## 2026-11-25 (round-10 verdict)
 
 | # | Question | Answer |
