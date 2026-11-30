@@ -1,0 +1,65 @@
+---
+// PROTOTYPE (2026-11-30) · the technical drawing of one pallet, generated from the production geometry
+// (src/lib/pallet-drawing.ts): front (long side), end and plan views in first-angle layout (as drawn in India and Europe:
+// the plan under the front view, the end view beside it; a pallet's two ends are alike), hidden edges
+// dashed, overall dimensions in millimetres. Line work in the brand blue on white; text in the site face.
+import { palletDrawing, type Rect } from '../../../lib/pallet-drawing';
+
+interface Props { recipe: string; title?: string; class?: string }
+const { recipe, title = '', class: cls = '' } = Astro.props;
+const d = palletDrawing(recipe);
+const G = 150;                                      // gap between views, mm
+const M = 230;                                      // margin for dimension lines and the height figure, mm
+const front = { x: M, y: M };                       // front view top-left
+const plan = { x: M, y: M + d.H + G };              // plan below the front view
+const side = { x: M + d.L + G, y: M };              // end view to the right of the front view
+const W = M + d.L + G + d.W + 60, H = M + d.H + G + d.W + 120;
+const rect = (r: Rect, o: { x: number; y: number }) => ({ x: o.x + r.x, y: o.y + r.y, width: r.w, height: r.h });
+const sorted = (rs: Rect[]) => [...rs].sort((a, b) => Number(b.hidden) - Number(a.hidden));   // hidden first, visible on top
+const dimH = (x1: number, x2: number, y: number, t: string) => ({ x1, x2, y, t });
+const dims = [
+  { kind: 'h', ...dimH(front.x, front.x + d.L, front.y - 60, `${d.L}`) },
+  { kind: 'h', ...dimH(side.x, side.x + d.W, side.y - 60, `${d.W}`) },
+];
+---
+<figure class:list={['drw', cls]}>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Technical drawing of the ${title || recipe}: front, end and plan views, ${d.L} × ${d.W} × ${d.H} mm`}>
+    <g class="view">
+      {sorted(d.front).map((r) => <rect class:list={['p', { h: r.hidden }]} {...rect(r, front)} />)}
+    </g>
+    <g class="view">
+      {sorted(d.side).map((r) => <rect class:list={['p', { h: r.hidden }]} {...rect(r, side)} />)}
+    </g>
+    <g class="view">
+      {sorted(d.top).map((r) => <rect class:list={['p', { h: r.hidden }]} {...rect(r, plan)} />)}
+    </g>
+    {dims.map((m) => (
+      <g class="dim">
+        <line x1={m.x1} x2={m.x2} y1={m.y} y2={m.y} />
+        <line x1={m.x1} x2={m.x1} y1={m.y - 20} y2={m.y + 40} />
+        <line x1={m.x2} x2={m.x2} y1={m.y - 20} y2={m.y + 40} />
+        <text x={(m.x1 + m.x2) / 2} y={m.y - 18} text-anchor="middle">{m.t}</text>
+      </g>
+    ))}
+    <g class="dim">
+      <line x1={front.x - 60} x2={front.x - 60} y1={front.y} y2={front.y + d.H} />
+      <line x1={front.x - 80} x2={front.x + 20} y1={front.y} y2={front.y} />
+      <line x1={front.x - 80} x2={front.x + 20} y1={front.y + d.H} y2={front.y + d.H} />
+      <text x={front.x - 76} y={front.y + d.H / 2 + 12} text-anchor="end">{d.H}</text>
+    </g>
+    <text class="vl" x={front.x} y={front.y + d.H + 70}>Front (long side)</text>
+    <text class="vl" x={side.x} y={side.y + d.H + 70}>End</text>
+    <text class="vl" x={plan.x} y={plan.y + d.W + 80}>Plan, from above · hidden parts dashed · mm</text>
+  </svg>
+</figure>
+
+<style>
+  .drw { margin: 0; color: var(--blue); }
+  svg { display: block; width: 100%; height: auto; font-family: 'Urbanist Variable', system-ui, sans-serif; }
+  rect, line { vector-effect: non-scaling-stroke; }
+  .p { fill: #fff; stroke: currentColor; stroke-width: 1.2; }
+  .p.h { fill: none; stroke-dasharray: 4 3; stroke-width: 0.9; opacity: 0.55; }
+  .dim line { stroke: var(--ink-3); stroke-width: 0.9; }
+  .dim text { fill: var(--ink); font-size: 44px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .vl { fill: var(--ink-3); font-size: 36px; font-weight: 600; letter-spacing: 0.02em; }
+</style>

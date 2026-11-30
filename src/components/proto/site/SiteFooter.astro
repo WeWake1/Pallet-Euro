@@ -1,0 +1,59 @@
+---
+// PROTOTYPE (2026-11-30) · footer for the whole prototype site: every category and every main page as plain links (one
+// more internal link to each page for search engines), the company's details as visible placeholders until the owner
+// sends them (hard rule 4), and the EPAL trademark line.
+import Logo from '../Logo.astro';
+import { CATEGORIES, OTHERS, categoryPath } from '../../../data/categories';
+import { SITE } from '../../../data/site';
+
+interface Props { base?: string }
+const { base = '/prototype' } = Astro.props;
+const year = 2026;
+const company = [
+  { href: '/about/', label: 'About' }, { href: '/certifications/', label: 'Certifications' },
+  { href: '/guides/', label: 'Guides' }, { href: '/contact/', label: 'Contact and quotes' }, { href: '/privacy/', label: 'Privacy' },
+];
+---
+<footer class="sf">
+  <div class="top">
+    <div class="brand">
+      <Logo href={base + '/'} />
+      <p>EPAL Euro pallets, made in India. {SITE.legalName}.</p>
+    </div>
+    <nav aria-label="Products">
+      <h2>Products</h2>
+      <ul>
+        {CATEGORIES.map((c) => <li><a href={base + categoryPath(c)}>{c.name}</a></li>)}
+        <li><a href={`${base}/products/${OTHERS.slug}/`}>{OTHERS.short}</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Company">
+      <h2>Company</h2>
+      <ul>{company.map((n) => <li><a href={base + n.href}>{n.label}</a></li>)}</ul>
+    </nav>
+    <div class="contact">
+      <h2>Factory</h2>
+      <address>
+        <mark>{SITE.address}</mark>
+        <mark>{SITE.phone}</mark>
+        <mark>{SITE.email}</mark>
+        <mark>{'{{WhatsApp}}'}</mark>
+      </address>
+    </div>
+  </div>
+  <p class="legal">© {year} {SITE.name}. EPAL® is a registered trademark of the European Pallet Association e.V.</p>
+</footer>
+
+<style>
+  .sf { padding: 72px var(--pad) 100px; border-top: 1px solid var(--line); background: #fff; }
+  .top { display: grid; grid-template-columns: minmax(0, 4fr) repeat(3, minmax(0, 2.6fr)); gap: 40px; }
+  .brand p { margin-top: 18px; max-width: 22em; font-size: 15px; line-height: 1.6; color: var(--ink-3); }
+  h2 { font-size: 13px; font-weight: 750; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+  ul { display: grid; gap: 10px; margin-top: 18px; }
+  a { color: var(--ink-2); text-decoration: none; font-weight: 550; transition: color 0.2s; }
+  ul a:hover { color: var(--blue); }
+  address { display: grid; gap: 10px; margin-top: 18px; font-style: normal; color: var(--ink-2); justify-items: start; }
+  .legal { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
+  @media (max-width: 1100px) { .top { grid-template-columns: repeat(2, minmax(0, 1fr)); } .brand { grid-column: 1 / -1; } }
+  @media (max-width: 560px) { .top { grid-template-columns: minmax(0, 1fr); } }
+</style>

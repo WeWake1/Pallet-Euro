@@ -1,0 +1,438 @@
+---
+// PROTOTYPE (2026-11-30) · one category page (/products/<category>/), in the three directions (Page.astro): what the
+// category is, every pallet in it, what is particular to it (EPAL: the official figures and the marks; custom: what to
+// send us; compressed: ISPM 15; collars: how they work), the buyers' questions for it, and the quote.
+// Facts: EPAL figures checked on EPAL's pages (30 Nov 2026, src/data/certificates.ts); anything only the owner knows is
+// a visible {{placeholder}}. No repair claims for the used category (#125).
+import { Image } from 'astro:assets';
+import Page from './Page.astro';
+import Icon from '../Icon.astro';
+import Plan from './Plan.astro';
+import Faq from './Faq.astro';
+import GuideDiagram from './GuideDiagram.astro';
+import { categoryPath, type Category } from '../../../data/categories';
+import { RANGE } from '../../../data/certificates';
+import { FAQ } from '../../../data/faq';
+import { GUIDES, guidePath } from '../../../data/guides';
+import { ITEMS, size } from './catalogue';
+
+interface Props { c: Category }
+const { c } = Astro.props;
+const B = '/prototype';
+const items = ITEMS.filter((i) => i.category === c.key);
+const official = RANGE.filter((r) => ['epal1', 'epal2', 'epal3'].includes(r.id));
+const kg = (n?: number) => (n ? n.toLocaleString('en-IN') + ' kg' : '—');
+const hasFaq = FAQ.some((f) => f.on.includes(c.key));
+const guideKeys: Record<Category['key'], string[]> = {
+  epal: ['what-makes-an-epal-pallet', 'epal-1-2-3-which-euro-pallet', 'reading-the-marks-on-an-epal-pallet'],
+  used: ['reading-the-marks-on-an-epal-pallet', 'what-makes-an-epal-pallet'],
+  custom: ['ispm-15-heat-treatment', 'euro-pallets-in-a-container'],
+  compressed: ['compressed-wood-pallets-and-ispm-15', 'ispm-15-heat-treatment'],
+  collar: ['euro-pallets-in-a-container', 'what-makes-an-epal-pallet'],
+};
+const guides = guideKeys[c.key].map((s) => GUIDES.find((g) => g.slug === s)!).filter(Boolean);
+const scene: Record<Category['key'], string | null> = {
+  epal: '/dev/r9/macro.webp', used: '/dev/r5/worlds/india.webp', custom: '/dev/r9/upright.webp', compressed: null, collar: null,
+};
+const pic = (sizes: string, alt = c.alt) =>
+  `<img src="${c.img}.webp" srcset="${c.img}-sm.webp 1200w, ${c.img}.webp 1600w" sizes="${sizes}" width="1600" height="1200" alt="${alt}" fetchpriority="high" decoding="async" />`;
+const intro: Record<Category['key'], string> = {
+  epal: 'New EPAL pallets built to the European Pallet Association’s drawings: the EPAL 1 Euro pallet, the EPAL 2 and EPAL 3 industrial pallets, and the nine CP pallets of the chemical industry. Every one heat treated to ISPM 15 and marked.',
+  used: 'Second-hand EPAL pallets for loads and routes that do not need new ones. Which sizes, which grades and in what quantities: {{to confirm}}.',
+  custom: 'Pinewood pallets built to your size, load and drawing, plus hardwood pallets for heavier loads and the American GMA 48 × 40 in. The designs below are a starting point.',
+  compressed: 'Pallets pressed in one piece from wood chips and glue under heat and pressure. Processed wood is outside ISPM 15: no heat treatment, no IPPC mark. Sizes and loads: {{to confirm}}.',
+  collar: 'Hinged wooden collars for 1200 × 800 pallets. One collar makes a low box; stack more for a deeper one. Empty, they fold flat.',
+};
+const schema = [{
+  '@type': 'CollectionPage', name: c.name, description: c.description,
+  ...(items.length ? { mainEntity: { '@type': 'ItemList', itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: `${p.code} ${p.name}`, url: 'https://palleteuro.com' + p.path.replace('/prototype', '') })) } } : {}),
+}];
+const closing: Record<Category['key'], string> = {
+  epal: 'Your next order of EPAL pallets.', used: 'Your next order of used EPAL pallets.', custom: 'Your pallet, to your drawing.',
+  compressed: 'Your next order of compressed wood pallets.', collar: 'Your next order of pallet collars.',
+};
+const send = ['Length × width (and height, if it matters)', 'The load per pallet, and whether pallets are stacked', 'Two-way or four-way entry', 'Pinewood or hardwood', 'Export: heat treatment to ISPM 15', 'How many, and how often', 'A drawing or a photo, if you have one'];
+---
+<Page title={c.name} current="products" crumbs={[{ name: 'Products', href: '/products/' }, { name: c.name, href: categoryPath(c) }]} schema={schema}>
+
+  <!-- ================= A · Showroom ================= -->
+  <div class="variant" data-variant="A">
+    <section class="a-head">
+      <div>
+        <span class="label">{c.kicker}</span>
+        <h1>{c.name}</h1>
+        <p class="lede">{intro[c.key]}</p>
+        <div class="actions">
+          <a class="btn primary" href={B + '/contact/?about=' + c.slug}>Request a quote</a>
+          {items.length > 0 && <a class="more" href="#a-items">{items.length} {items.length === 1 ? 'pallet' : 'pallets'} <Icon name="arrow-down" size={18} /></a>}
+        </div>
+      </div>
+      <div class="a-pic"><Fragment set:html={pic('(max-width: 1100px) 92vw, 46vw')} /></div>
+    </section>
+
+    {items.length > 0 && (
+      <section class="a-sec" id="a-items" aria-labelledby="a-items-h">
+        <h2 class="h2 sec-h" id="a-items-h">{c.key === 'epal' ? 'EPAL 1, 2 and 3, and the CP pallets.' : c.key === 'collar' ? 'The collar.' : 'Designs in the catalogue.'}</h2>
+        <div class="a-grid">
+          {items.map((p) => (
+            <a class="a-card a-prod" href={p.path}>
+              <div class="pic">{p.views[0] && <Image src={p.views[0]} alt={`${p.code} ${p.name}, ${size(p)}`} widths={[360, 540]} sizes="(max-width: 640px) 92vw, (max-width: 1100px) 46vw, 30vw" />}</div>
+              <div class="t"><b>{p.code}</b><span>{p.name}</span><span class="muted tnum">{size(p)}</span></div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {c.key === 'epal' && (
+      <section class="a-sec mist" aria-labelledby="a-cmp">
+        <div class="a-sec-head">
+          <h2 class="h2" id="a-cmp">Three footprints, side by side.</h2>
+          <p>EPAL’s own figures for each pallet. The CP pallets are made to the chemical industry’s drawings, under the same EPAL system.</p>
+        </div>
+        <div class="a-cmp">
+          {official.map((r) => (
+            <div class="a-cmp-col">
+              <b class="code">{r.code}</b>
+              <span class="nm">{r.name}</span>
+              <dl>
+                <div><dt>Size</dt><dd class="tnum">{r.L} × {r.W} × {r.H} mm</dd></div>
+                <div><dt>Safe working load</dt><dd class="tnum">{kg(r.swl)}</dd></div>
+                <div><dt>Bottom pallet of a stack</dt><dd class="tnum">max. {kg(r.stack)}</dd></div>
+                <div><dt>Weight</dt><dd class="tnum">approx. {kg(r.kg)}</dd></div>
+                <div><dt>Boards · blocks · nails</dt><dd class="tnum">{r.boards} · {r.blocks} · {r.nails}</dd></div>
+              </dl>
+            </div>
+          ))}
+        </div>
+        <p class="note">Stacking figure: on a solid, even surface. Source: EPAL’s product pages.</p>
+      </section>
+    )}
+
+    {c.key === 'custom' && (
+      <section class="a-sec mist" aria-labelledby="a-send">
+        <div class="a-sec-head">
+          <h2 class="h2" id="a-send">What to send us.</h2>
+          <p>With these, we can price the pallet and send a drawing back for you to approve.</p>
+        </div>
+        <ol class="a-send">{send.map((t) => <li>{t}</li>)}</ol>
+      </section>
+    )}
+
+    {(c.key === 'compressed' || c.key === 'used') && (
+      <section class="a-sec mist" aria-labelledby="a-why">
+        <div class="a-why">
+          <div>
+            <h2 class="h2" id="a-why">{c.key === 'compressed' ? 'Outside ISPM 15.' : 'What to confirm.'}</h2>
+            {c.key === 'compressed' ? (
+              <p>ISPM 15 covers raw wood packaging. A pallet pressed from wood chips with glue, heat and pressure is processed wood, so it needs no heat treatment and carries no IPPC mark. The hollow feet let empty pallets nest, so a stack of empties takes less room.</p>
+            ) : (
+              <p>Grades, sizes, quantities and how each pallet is checked before it leaves: <mark>{'{{to confirm}}'}</mark>. Every EPAL pallet keeps its original producer’s marks, which you can read and check on EPAL’s register.</p>
+            )}
+          </div>
+          {c.key === 'compressed' && <div class="a-pic dg"><GuideDiagram kind="presswood" /></div>}
+        </div>
+      </section>
+    )}
+
+    {hasFaq && <Faq on={c.key} title="Questions." />}
+
+    <section class="a-sec" aria-labelledby="a-g">
+      <h2 class="h2 sec-h" id="a-g">Read more.</h2>
+      <ul class="a-guides">
+        {guides.map((g) => <li><a href={B + guidePath(g)}><span class="label">{g.topic}</span><b>{g.title}</b><Icon name="arrow-right" size={20} /></a></li>)}
+      </ul>
+    </section>
+    <section class="a-quote">
+      <h2>{closing[c.key]}</h2>
+      <a class="btn white" href={B + '/contact/?about=' + c.slug}>Request a quote</a>
+    </section>
+  </div>
+
+  <!-- ================= B · Drawing office ================= -->
+  <div class="variant" data-variant="B">
+    <section class="b-head">
+      <h1>{c.name}</h1>
+      <p class="lede">{intro[c.key]}</p>
+      <dl class="b-tb" style="--cols:4">
+        <div><dt>Category</dt><dd>{c.short}</dd></div>
+        <div><dt>In the catalogue</dt><dd>{items.length ? `${items.length} ${items.length === 1 ? 'design' : 'designs'}` : <mark>{'{{to confirm}}'}</mark>}</dd></div>
+        <div><dt>Standard</dt><dd>{c.key === 'epal' ? 'EPAL technical regulations' : c.key === 'used' ? 'EPAL (original producer)' : c.key === 'compressed' ? 'Outside ISPM 15' : 'To your drawing'}</dd></div>
+        <div><dt>Marks</dt><dd>{c.key === 'epal' ? 'EPAL · IPPC HT · EPAL ID' : c.key === 'compressed' ? 'None needed' : c.key === 'used' ? 'Original EPAL marks' : 'IPPC HT'}</dd></div>
+      </dl>
+    </section>
+
+    {items.length > 0 && (
+      <section class="b-sec" aria-labelledby="b-items">
+        <p class="b-no"><b>01</b>Pallets</p>
+        <div>
+          <h2 id="b-items">{items.length === 1 ? 'The design' : 'Designs'}</h2>
+          <table class="b-table">
+            <thead><tr><th scope="col">Plan</th><th scope="col">Code</th><th scope="col">Pallet</th><th scope="col">L × W × H, mm</th><th scope="col">Entry</th></tr></thead>
+            <tbody>
+              {items.map((p) => (
+                <tr><td class="plan-c">{p.recipe && <Plan recipe={p.recipe} L={p.L} scale={16} />}</td><td><a href={p.path}>{p.code}</a></td><td>{p.name}</td><td class="tnum">{p.L} × {p.W} × {p.H}</td><td class="muted">{p.entry}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
+
+    {c.key === 'epal' && (
+      <section class="b-sec" aria-labelledby="b-cmp">
+        <p class="b-no"><b>02</b>EPAL figures</p>
+        <div>
+          <h2 id="b-cmp">EPAL 1, 2 and 3 compared</h2>
+          <table class="b-table b-cmp">
+            <thead><tr><th scope="col"></th>{official.map((r) => <th scope="col">{r.code}</th>)}</tr></thead>
+            <tbody>
+              <tr><th scope="row">L × W × H, mm</th>{official.map((r) => <td>{r.L} × {r.W} × {r.H}</td>)}</tr>
+              <tr><th scope="row">Safe working load</th>{official.map((r) => <td>{kg(r.swl)}</td>)}</tr>
+              <tr><th scope="row">Bottom pallet of a stack, max.</th>{official.map((r) => <td>{kg(r.stack)}</td>)}</tr>
+              <tr><th scope="row">Weight, approx.</th>{official.map((r) => <td>{kg(r.kg)}</td>)}</tr>
+              <tr><th scope="row">Boards</th>{official.map((r) => <td>{r.boards}</td>)}</tr>
+              <tr><th scope="row">Blocks</th>{official.map((r) => <td>{r.blocks}</td>)}</tr>
+              <tr><th scope="row">Nails</th>{official.map((r) => <td>{r.nails}</td>)}</tr>
+              <tr><th scope="row">Plan, to scale</th>{official.map((r) => <td><Plan recipe={r.id} L={r.L} scale={13} /></td>)}</tr>
+            </tbody>
+          </table>
+          <p class="b-intro small">Source: EPAL’s product pages, checked 30 November 2026. Stacking figure on a solid, even surface.</p>
+        </div>
+      </section>
+    )}
+
+    {c.key === 'epal' && (
+      <section class="b-sec" aria-labelledby="b-marks">
+        <p class="b-no"><b>03</b>Marks</p>
+        <div class="b-split">
+          <div>
+            <h2 id="b-marks">What is branded where</h2>
+            <p class="b-intro">“EPAL in oval” on the left and right corner blocks of the long sides. On the middle block: the IPPC mark with HT, and the EPAL ID: the producer’s licence number, the year and the month.</p>
+            <a class="more" href={B + '/guides/reading-the-marks-on-an-epal-pallet/'}>How to read and check them <Icon name="arrow-right" size={18} /></a>
+          </div>
+          <div class="b-sheet pad"><GuideDiagram kind="marks" /></div>
+        </div>
+      </section>
+    )}
+
+    {c.key === 'custom' && (
+      <section class="b-sec" aria-labelledby="b-send">
+        <p class="b-no"><b>02</b>Enquiry</p>
+        <div>
+          <h2 id="b-send">What to send us</h2>
+          <ol class="b-list">{send.map((t, i) => <li><span class="n">{String(i + 1).padStart(2, '0')}</span>{t}</li>)}</ol>
+        </div>
+      </section>
+    )}
+
+    {(c.key === 'compressed' || c.key === 'used') && (
+      <section class="b-sec" aria-labelledby="b-why">
+        <p class="b-no"><b>{items.length ? '02' : '01'}</b>{c.key === 'compressed' ? 'ISPM 15' : 'To confirm'}</p>
+        <div class="b-split">
+          <div>
+            <h2 id="b-why">{c.key === 'compressed' ? 'Processed wood: outside ISPM 15' : 'Grades and supply'}</h2>
+            {c.key === 'compressed' ? (
+              <p class="b-intro">ISPM 15 covers raw wood packaging. Pressed from wood chips with glue, heat and pressure, these pallets are processed wood: no heat treatment, no IPPC mark. Hollow feet let empty pallets nest.</p>
+            ) : (
+              <p class="b-intro">Grades, sizes, quantities and how each pallet is checked: <mark>{'{{to confirm}}'}</mark>. Each pallet keeps its original EPAL marks, which can be checked on EPAL’s register.</p>
+            )}
+          </div>
+          {c.key === 'compressed' && <div class="b-sheet pad"><GuideDiagram kind="presswood" /></div>}
+        </div>
+      </section>
+    )}
+
+    {hasFaq && (
+      <section class="b-sec" aria-labelledby="b-faq">
+        <p class="b-no"><b>Q</b>Questions</p>
+        <div>
+          <h2 id="b-faq">Questions</h2>
+          <dl class="b-faq">
+            {FAQ.filter((f) => f.on.includes(c.key)).map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}
+          </dl>
+        </div>
+      </section>
+    )}
+
+    <section class="b-sec" aria-labelledby="b-ref">
+      <p class="b-no"><b>R</b>Reference</p>
+      <div>
+        <h2 id="b-ref">Guides</h2>
+        <ul class="b-refs">{guides.map((g) => <li><a href={B + guidePath(g)}><span>{g.title}</span><Icon name="arrow-right" size={18} /></a></li>)}</ul>
+        <div class="b-cta"><a class="b-btn" href={B + '/contact/?about=' + c.slug}>Request a quote <Icon name="arrow-right" size={18} /></a></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= C · Statement ================= -->
+  <div class="variant" data-variant="C">
+    {scene[c.key] ? (
+      <section class="c-hero">
+        <img src={scene[c.key]!} alt="" width="1920" height="1080" fetchpriority="high" />
+        <div class="in"><span class="label light">{c.kicker}</span><h1>{c.name}</h1><p class="lede">{intro[c.key]}</p></div>
+      </section>
+    ) : (
+      <section class="c-hero light">
+        <div class="obj"><Fragment set:html={pic('(max-width: 1100px) 100vw, 60vw')} /></div>
+        <div class="in"><span class="label">{c.kicker}</span><h1>{c.name}</h1><p class="lede">{intro[c.key]}</p></div>
+      </section>
+    )}
+
+    {c.key === 'epal' && (
+      <section class="c-band">
+        <p class="c-cond">Built to one drawing.</p>
+        <p>Board widths, block positions and all 78 nails of the Euro pallet follow EPAL’s technical regulations, pallet after pallet.</p>
+      </section>
+    )}
+
+    {c.key === 'epal' && (
+      <section class="c-sec c-cmp" aria-labelledby="c-cmp">
+        <h2 class="c-cond h" id="c-cmp">Three footprints</h2>
+        <div class="c-cmp-grid">
+          {official.map((r) => (
+            <div>
+              <Plan recipe={r.id} L={r.L} scale={4.2} />
+              <b class="c-cond">{r.code}</b>
+              <p class="tnum">{r.L} × {r.W} × {r.H} mm</p>
+              <p class="big tnum">{kg(r.swl)}</p>
+              <p class="muted">safe working load · approx. {kg(r.kg)} · {r.nails} nails</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {items.length > 0 && (
+      <section class="c-sec" aria-labelledby="c-items">
+        <h2 class="c-cond h" id="c-items">{items.length === 1 ? 'The design' : `All ${items.length}`}</h2>
+        <ul class="c-list">
+          {items.map((p) => <li><a href={p.path}><b class="c-cond">{p.code}</b><span>{p.name}</span><span class="tnum">{p.L} × {p.W} × {p.H}</span><Icon name="arrow-right" size={20} /></a></li>)}
+        </ul>
+      </section>
+    )}
+
+    {c.key === 'custom' && (
+      <section class="c-band">
+        <p class="c-cond">Send us seven things.</p>
+        <ol class="c-send">{send.map((t) => <li>{t}</li>)}</ol>
+      </section>
+    )}
+    {c.key === 'compressed' && (
+      <section class="c-band">
+        <p class="c-cond">No heat treatment. No IPPC mark.</p>
+        <p>ISPM 15 covers raw wood packaging. A pallet pressed from wood chips with glue, heat and pressure is processed wood.</p>
+      </section>
+    )}
+    {c.key === 'used' && (
+      <section class="c-band">
+        <p class="c-cond">Second life, same marks.</p>
+        <p>Every EPAL pallet keeps its original producer’s marks. Grades, sizes and quantities: <mark class="on-blue">{'{{to confirm}}'}</mark>.</p>
+      </section>
+    )}
+
+    {hasFaq && <Faq on={c.key} title="Questions." />}
+
+    <section class="c-band end">
+      <p class="c-cond">Request a quote.</p>
+      <p>Which pallets, how many, and where they go.</p>
+      <div class="c-actions"><a class="c-btn" href={B + '/contact/?about=' + c.slug}>Request a quote</a>{guides[0] && <a class="c-btn ghost" href={B + guidePath(guides[0])}>{guides[0].title}</a>}</div>
+    </section>
+  </div>
+</Page>
+
+<style>
+  /* A */
+  .sec-h { margin-bottom: 40px; }
+  .a-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .a-prod .pic { aspect-ratio: 4 / 3; }
+  .a-prod .pic :global(img) { width: 100%; height: 100%; object-fit: contain; }
+  .a-prod .t { display: grid; gap: 2px; padding: 0 22px 20px; font-size: 15px; }
+  .a-prod .t b { font-size: 18px; }
+  .a-cmp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .a-cmp-col { padding: 28px; border-radius: 24px; background: #fff; }
+  .a-cmp-col .code { display: block; font-size: 30px; font-weight: 650; letter-spacing: -0.02em; }
+  .a-cmp-col .nm { color: var(--ink-3); }
+  .a-cmp-col dl { margin-top: 20px; }
+  .a-cmp-col dl div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .a-cmp-col dt { color: var(--ink-3); font-size: 14.5px; }
+  .a-cmp-col dd { font-weight: 650; font-size: 15px; text-align: right; }
+  .note { margin-top: 18px; font-size: 14px; color: var(--ink-3); }
+  .a-send { counter-reset: s; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+  .a-send li { counter-increment: s; display: flex; gap: 18px; padding: 20px 0; border-top: 1px solid #dde3ec; font-size: 18px; }
+  .a-send li::before { content: counter(s, decimal-leading-zero); color: var(--blue); font-weight: 700; }
+  .a-why { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 56px; align-items: center; }
+  .a-why p { margin-top: 18px; font-size: 18px; line-height: 1.65; color: var(--ink-2); max-width: 34em; }
+  .a-why .dg { padding: 28px; background: #fff; }
+  .a-guides { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .a-guides a { display: grid; gap: 10px; height: 100%; padding: 26px; border-radius: 22px; background: var(--mist); color: var(--ink); text-decoration: none; transition: box-shadow 0.3s; }
+  .a-guides a:hover { box-shadow: 0 0 0 1.5px var(--blue); }
+  .a-guides b { font-size: 20px; font-weight: 650; line-height: 1.25; }
+  .a-guides :global(svg) { color: var(--blue); }
+  .a-quote { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; margin: 0 var(--pad) 100px; padding: 44px 48px; border-radius: 28px; background: var(--blue); color: #fff; }
+  .a-quote h2 { font-size: clamp(26px, 2.6vw, 40px); font-weight: 600; letter-spacing: -0.02em; }
+  /* B */
+  .plan-c { width: 84px; }
+  .b-cmp th[scope='row'] { padding-right: 24px; }
+  .b-cmp td { font-size: 16px; }
+  .b-intro.small { font-size: 14px; color: var(--ink-3); }
+  .b-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: start; }
+  .b-split .more { margin-top: 20px; }
+  .b-sheet.pad { padding: 20px; }
+  .b-list { margin-top: 18px; border-top: 1.5px solid var(--ink); }
+  .b-list li { display: flex; gap: 22px; padding: 15px 0; border-bottom: 1px solid var(--line); font-size: 17px; }
+  .b-list .n { color: var(--blue); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .b-faq { margin-top: 18px; border-top: 1.5px solid var(--ink); }
+  .b-faq div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .b-faq dt { font-weight: 650; font-size: 17px; }
+  .b-faq dd { color: var(--ink-2); font-size: 16px; line-height: 1.6; }
+  .b-refs { border-top: 1px solid var(--line); margin-top: 18px; }
+  .b-refs a { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 17px; font-weight: 600; }
+  .b-refs a:hover { color: var(--blue); }
+  .b-cta { margin-top: 32px; }
+  /* C */
+  .label.light { color: rgba(255, 255, 255, 0.85); }
+  .c-hero.light { background: var(--mist); color: var(--ink); align-items: center; }
+  .c-hero.light::after { display: none; }
+  .c-hero.light .obj { position: absolute; right: -2%; top: 50%; width: 54%; transform: translateY(-50%); }
+  .c-hero.light .in { max-width: 46%; }
+  .c-hero.light .obj :global(img) { display: block; width: 100%; height: auto; }
+  .c-hero.light .lede { color: var(--ink-2); }
+  .c-hero.light h1 { color: var(--blue); max-width: 7em; }
+  .c-hero .in .label { margin-bottom: 18px; }
+  .c-cmp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; align-items: end; margin-top: 48px; }
+  .c-cmp-grid b { display: block; margin-top: 26px; font-size: 64px; color: var(--ink); }
+  .c-cmp-grid p { margin-top: 6px; font-size: 16px; color: var(--ink-2); }
+  .c-cmp-grid .big { margin-top: 18px; font-family: var(--cond); font-weight: 800; font-size: 46px; color: var(--blue); line-height: 1; }
+  .c-list { margin-top: 40px; border-top: 2px solid var(--ink); }
+  .c-list a { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto 30px; gap: 24px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: color 0.2s, padding 0.4s var(--ease); }
+  .c-list a:hover { color: var(--blue); padding-left: 10px; }
+  .c-list b { font-size: 34px; }
+  .c-list span { font-size: 17px; }
+  .c-list .tnum { color: var(--ink-3); }
+  .c-send { counter-reset: s; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; margin-top: 36px; }
+  .c-send li { counter-increment: s; display: flex; gap: 18px; padding: 16px 0; border-top: 1px solid rgba(255, 255, 255, 0.25); font-size: 18px; }
+  .c-send li::before { content: counter(s); font-family: var(--cond); font-weight: 850; font-size: 24px; line-height: 1; opacity: 0.6; }
+  .on-blue { color: #fff; }
+  .c-band.end { background: var(--ink); }
+  .c-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+  @media (max-width: 1100px) {
+    .a-grid, .a-cmp, .a-guides { grid-template-columns: minmax(0, 1fr); }
+    .a-send, .c-send { grid-template-columns: minmax(0, 1fr); }
+    .a-why, .b-split { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .a-quote { margin-bottom: 64px; padding: 32px 26px; }
+    .b-faq div { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .c-hero.light { flex-direction: column; justify-content: flex-end; }
+    .c-hero.light .obj { position: relative; right: auto; top: auto; width: 110%; transform: none; margin: 40px -5% 0; }
+    .c-hero.light .in { max-width: none; }
+    .c-cmp-grid { grid-template-columns: minmax(0, 1fr); }
+    .c-list a { grid-template-columns: 96px minmax(0, 1fr) 24px; gap: 12px; }
+    .c-list .tnum { grid-column: 2; }
+    .c-list b { font-size: 26px; }
+    .plan-c { width: 60px; }
+  }
+  @media (max-width: 640px) {
+    .b-table th:nth-child(5), .b-table td:nth-child(5) { display: none; }
+    .b-cmp { font-size: 13px; }
+  }
+</style>

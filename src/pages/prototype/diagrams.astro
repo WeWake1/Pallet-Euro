@@ -1,0 +1,25 @@
+---
+// PROTOTYPE (review aid, 30 Nov 2026): every guide drawing on one page (GuideDiagram.astro), to check them side by side.
+import Proto from '../../layouts/Proto.astro';
+import '../../components/proto/home/home.css';
+import GuideDiagram from '../../components/proto/site/GuideDiagram.astro';
+import { GUIDES } from '../../data/guides';
+---
+<Proto title="Guide drawings · Pallet Euro (prototype)">
+  <div class="pe">
+    <main class="grid">
+      {GUIDES.map((g) => (
+        <figure>
+          <GuideDiagram kind={g.diagram} />
+          <figcaption>{g.title}</figcaption>
+        </figure>
+      ))}
+    </main>
+  </div>
+</Proto>
+
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 24px; padding: 40px var(--pad); }
+  figure { padding: 24px; box-shadow: 0 0 0 1px var(--line); border-radius: 4px; }
+  figcaption { margin-top: 12px; font-size: 14px; font-weight: 650; color: var(--ink-2); }
+</style>

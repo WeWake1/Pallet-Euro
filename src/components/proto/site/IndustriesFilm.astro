@@ -1,0 +1,106 @@
+---
+// PROTOTYPE (2026-11-30) · "The industries" as an About-page section (owner, decision #79): round 10's film of one EPAL 1
+// whose load changes, industry after industry (frames: tools/render/hero/r10.py --job industries, public/dev/r10/industries),
+// beside the list of industries as plain text. Same timing as the round-10 hero; frames start loading only when the
+// section comes near the screen. No customers are claimed: these are the industries that ship on EPAL pallets (#74).
+import fs from 'node:fs';
+import path from 'node:path';
+import { INDUSTRIES } from '../r10/industries';
+
+interface Props { tone?: 'light' | 'blue'; heading?: string; intro?: string }
+const { tone = 'light', heading = 'Where EPAL pallets work.', intro = 'The same Euro pallet carries the loads of every industry that ships goods. One pallet, eleven of them.' } = Astro.props;
+const DIR = '/dev/r10/industries';
+const meta = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', DIR, 'industries.json'), 'utf8'));
+const START = meta.swap + 6;
+const name = (i: number) => String(i).padStart(3, '0');
+const loads = Object.fromEntries(INDUSTRIES.map((i) => [i.key, i.load]));
+const segs = (meta.segments as { key: string; name: string }[]).map((s) => ({ ...s, load: loads[s.key] }));
+---
+<section class:list={['indf', tone]} data-indf data-dir={DIR} data-meta={JSON.stringify({ ...meta, segments: segs })} aria-labelledby="indf-h">
+  <div class="copy">
+    <h2 class="h2" id="indf-h">{heading}</h2>
+    <p class="intro">{intro}</p>
+    <ul>
+      {INDUSTRIES.map((i, k) => <li data-key={i.key} class:list={{ on: k === 0 }}><b>{i.name}</b><span>{i.load}</span></li>)}
+    </ul>
+  </div>
+  <div class="pic" data-pic>
+    <img src={`${DIR}/${name(START)}.webp`} srcset={`${DIR}-sm/${name(START)}.webp 960w, ${DIR}/${name(START)}.webp 1920w`} sizes="(max-width: 1100px) 100vw, 58vw"
+      width="1920" height="1080" loading="lazy" decoding="async" alt="An EPAL 1 Euro pallet in a white studio whose load changes: drinks, tyres, medicine, drums, a motor, mangoes, wire, cartons, cloth, sacks, bricks" />
+    <canvas aria-hidden="true"></canvas>
+  </div>
+</section>
+
+<script>
+  import { createSeq, frames } from '../r5/seq';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-indf]')) {
+    const pic = root.querySelector<HTMLElement>('[data-pic]')!;
+    let started = false;
+    const start = () => {
+      if (started || pic.offsetParent === null) return;
+      started = true;
+      const m = JSON.parse(root.dataset.meta!);
+      const SEG = m.swap + m.hold, N = m.frames, PACE = 0.72;
+      const swapS = m.swap / m.fpsSwap / PACE, segS = swapS + m.hold / m.fpsHold / PACE;
+      const small = innerWidth <= 900;
+      const seq = createSeq(pic.querySelector('canvas')!, frames(small ? `${root.dataset.dir}-sm` : root.dataset.dir!, N), { x: 0.6, y: 0.5 }, m.swap + 6, true);
+      const items = [...root.querySelectorAll<HTMLElement>('li')];
+      let shown = 0;
+      const label = (k: number) => {
+        if (k === shown) return;
+        shown = k;
+        items.forEach((li) => li.classList.toggle('on', li.dataset.key === m.segments[k].key));
+      };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const frameAt = (t: number) => {
+        const k = Math.floor(t / segS) % m.segments.length, ts = t % segS;
+        const i = ts < swapS ? (ts / swapS) * m.swap : m.swap + ((ts - swapS) / (segS - swapS)) * m.hold;
+        return { f: k * SEG + i, k, i };
+      };
+      let t = swapS + (6 / m.hold) * (segS - swapS), last = performance.now(), visible = true;
+      new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); }).observe(root);
+      const tick = (now: number) => {
+        requestAnimationFrame(tick);
+        const dt = Math.min(now - last, 64);
+        last = now;
+        if (!visible || document.hidden || pic.offsetParent === null) return;
+        t += dt / 1000;
+        const { f, k, i } = frameAt(t);
+        seq.show(f);
+        if (i > 9) label(k);
+      };
+      seq.done.then(() => { last = performance.now(); requestAnimationFrame(tick); });
+    };
+    new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) start(); }, { rootMargin: '600px 0px' }).observe(root);
+    window.addEventListener('variant:shown', () => requestAnimationFrame(start));
+  }
+</script>
+
+<style>
+  .indf { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; padding: 120px var(--pad); }
+  .indf.blue { background: var(--blue); color: #fff; }
+  .intro { margin-top: 18px; max-width: 30em; font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+  .blue .intro { color: rgba(255, 255, 255, 0.82); }
+  ul { margin-top: 28px; border-top: 1px solid var(--line); }
+  .blue ul { border-color: rgba(255, 255, 255, 0.22); }
+  li { display: flex; justify-content: space-between; gap: 18px; padding: 9px 0; border-bottom: 1px solid var(--line); transition: color 0.4s; }
+  .blue li { border-color: rgba(255, 255, 255, 0.16); }
+  li b { font-weight: 600; font-size: 16px; color: var(--ink-3); transition: color 0.4s; }
+  .blue li b { color: rgba(255, 255, 255, 0.55); }
+  li span { font-size: 14px; color: transparent; text-align: right; transition: color 0.4s; }
+  li.on b { color: var(--blue); }
+  .blue li.on b { color: #fff; }
+  li.on span { color: var(--ink-2); }
+  .blue li.on span { color: rgba(255, 255, 255, 0.8); }
+  .pic { position: relative; aspect-ratio: 16 / 9; border-radius: 28px; overflow: hidden; background: #f3f3f2; }
+  .pic img, .pic canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pic canvas { opacity: 0; transition: opacity 0.6s; }
+  .pic canvas:global(.ready) { opacity: 1; }
+  @media (max-width: 1100px) {
+    .indf { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 88px var(--pad); }
+    .pic { order: -1; border-radius: 20px; }
+    li span { display: none; }
+    li.on span { display: block; }
+  }
+</style>

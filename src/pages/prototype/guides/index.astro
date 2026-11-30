@@ -1,0 +1,109 @@
+---
+// PROTOTYPE (2026-11-30) · Guides hub (/guides/), three directions (Page.astro): every guide with its drawing, grouped by
+// what the buyer is deciding. Titles are drafts until the keyword research.
+import Page from '../../../components/proto/site/Page.astro';
+import Icon from '../../../components/proto/Icon.astro';
+import GuideDiagram from '../../../components/proto/site/GuideDiagram.astro';
+import { GUIDES, guidePath } from '../../../data/guides';
+
+const B = '/prototype';
+const lede = 'Short guides to the questions buyers ask most about EPAL pallets, heat treatment and shipping, each drawn to scale.';
+const topics = ['EPAL', 'Export', 'Buying'] as const;
+const schema = [{ '@type': 'CollectionPage', name: 'Guides', hasPart: GUIDES.map((g) => ({ '@type': 'Article', headline: g.title, url: 'https://palleteuro.com' + guidePath(g) })) }];
+---
+<Page title="Guides" current="guides" crumbs={[{ name: 'Guides', href: '/guides/' }]} schema={schema}>
+
+  <!-- A -->
+  <div class="variant" data-variant="A">
+    <section class="a-head gh-head">
+      <div><span class="label">Guides</span><h1>Before you order.</h1><p class="lede">{lede}</p></div>
+    </section>
+    <section class="a-sec gh-a" aria-label="Guides">
+      {GUIDES.map((g) => (
+        <a class="a-card" href={B + guidePath(g)}>
+          <div class="dg"><GuideDiagram kind={g.diagram} /></div>
+          <div class="t"><span class="label">{g.topic}</span><h2>{g.title}</h2><p>{g.summary}</p><span class="more">Read <Icon name="arrow-right" size={16} /></span></div>
+        </a>
+      ))}
+    </section>
+  </div>
+
+  <!-- B -->
+  <div class="variant" data-variant="B">
+    <section class="b-head">
+      <h1>Guides</h1>
+      <p class="lede">{lede}</p>
+      <dl class="b-tb" style="--cols:3">{topics.map((t) => <div><dt>{t}</dt><dd>{GUIDES.filter((g) => g.topic === t).length} guides</dd></div>)}</dl>
+    </section>
+    {topics.map((t, i) => (
+      <section class="b-sec" aria-labelledby={`gb-${t}`}>
+        <p class="b-no"><b>{String(i + 1).padStart(2, '0')}</b>{t}</p>
+        <div>
+          <h2 id={`gb-${t}`}>{t === 'EPAL' ? 'The EPAL pallet' : t === 'Export' ? 'Shipping abroad' : 'Buying and checking'}</h2>
+          <div class="gb-list">
+            {GUIDES.filter((g) => g.topic === t).map((g) => (
+              <a href={B + guidePath(g)}>
+                <div class="b-sheet"><GuideDiagram kind={g.diagram} /></div>
+                <div><h3>{g.title}</h3><p>{g.summary}</p></div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <!-- C -->
+  <div class="variant" data-variant="C">
+    <section class="c-band gh-c-head">
+      <h1 class="c-cond">Guides</h1>
+      <p>{lede}</p>
+    </section>
+    <section class="c-sec" aria-label="Guides">
+      <ol class="gc-list">
+        {GUIDES.map((g, i) => (
+          <li>
+            <a href={B + guidePath(g)}>
+              <span class="n c-cond">{String(i + 1).padStart(2, '0')}</span>
+              <span class="t"><span class="label">{g.topic}</span><h2 class="c-cond">{g.title}</h2><span>{g.summary}</span></span>
+              <span class="dg"><GuideDiagram kind={g.diagram} /></span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+</Page>
+
+<style>
+  .gh-head { grid-template-columns: minmax(0, 1fr); padding-bottom: 40px; }
+  .gh-head > div { max-width: 820px; }
+  .gh-a { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding-top: 0; }
+  .gh-a .dg { padding: 24px 24px 8px; }
+  .gh-a .t { display: grid; gap: 10px; padding: 8px 26px 26px; }
+  .gh-a h2 { font-size: 22px; font-weight: 650; line-height: 1.2; letter-spacing: -0.01em; }
+  .gh-a p { color: var(--ink-2); line-height: 1.55; }
+  .gh-a .more { color: var(--blue); }
+  .gb-list { display: grid; gap: 18px; margin-top: 22px; }
+  .gb-list a { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: center; color: var(--ink); text-decoration: none; }
+  .gb-list .b-sheet { padding: 14px; transition: border-color 0.2s; }
+  .gb-list a:hover .b-sheet { border-color: var(--blue); }
+  .gb-list h3 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .gb-list a:hover h3 { color: var(--blue); }
+  .gb-list p { margin-top: 8px; color: var(--ink-2); line-height: 1.55; }
+  .gh-c-head h1 { font-size: clamp(80px, 12vw, 200px); }
+  .gc-list { border-top: 2px solid var(--ink); }
+  .gc-list a { display: grid; grid-template-columns: 110px minmax(0, 1fr) 300px; gap: 36px; align-items: center; padding: 30px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+  .gc-list .n { font-size: 64px; color: var(--blue); opacity: 0.35; transition: opacity 0.3s; }
+  .gc-list a:hover .n { opacity: 1; }
+  .gc-list .t { display: grid; gap: 10px; }
+  .gc-list h2 { font-size: clamp(32px, 3.4vw, 54px); }
+  .gc-list .t > span:last-child { color: var(--ink-2); max-width: 40em; }
+  @media (max-width: 1100px) {
+    .gh-a { grid-template-columns: minmax(0, 1fr); }
+    .gb-list a { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .gc-list a { grid-template-columns: 60px minmax(0, 1fr); gap: 16px; }
+    .gc-list .n { font-size: 40px; }
+    .gc-list .dg { grid-column: 1 / -1; }
+  }
+</style>

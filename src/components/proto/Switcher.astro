@@ -1,8 +1,8 @@
 ---
 // PROTOTYPE: floating bar to flip between design variants (?variant=A|B|C|D, or the arrow keys).
 // Not part of any design.
-interface Props { variants: { key: string; name: string }[]; round?: string }
-const { variants, round = '' } = Astro.props;
+interface Props { variants: { key: string; name: string }[]; round?: string; persist?: boolean }
+const { variants, round = '', persist = false } = Astro.props;
 ---
 <div id="proto-switcher" role="toolbar" aria-label="Design variant switcher">
   {round && <span class="round">{round}</span>}
@@ -11,10 +11,10 @@ const { variants, round = '' } = Astro.props;
   <button type="button" data-dir="1" aria-label="Next variant">→</button>
 </div>
 
-<script is:inline define:vars={{ variants }}>
+<script is:inline define:vars={{ variants, persist }}>
   const keys = variants.map((v) => v.key);
   const current = () => {
-    const k = (new URLSearchParams(location.search).get('variant') || keys[0]).toUpperCase();
+    const k = (new URLSearchParams(location.search).get('variant') || document.documentElement.dataset.variant || keys[0]).toUpperCase();
     return keys.includes(k) ? k : keys[0];
   };
   const show = (k) => {
@@ -22,6 +22,7 @@ const { variants, round = '' } = Astro.props;
     const v = variants.find((x) => x.key === k);
     document.getElementById('proto-label').textContent = k + ' · ' + v.name;
     document.title = v.name + ' · Pallet Euro (prototype)';
+    if (persist) { try { sessionStorage.setItem('pe-direction', k); } catch (e) {} }
     window.dispatchEvent(new CustomEvent('variant:shown', { detail: k }));
   };
   const go = (dir) => {

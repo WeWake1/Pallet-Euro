@@ -24,9 +24,11 @@ interface Props {
   scrim?: boolean;          // a soft light wash behind the headline, for busy pictures
   seam?: number;            // loop: ms to cross-fade from the last frame into the first (default: one frame)
   hold?: boolean;           // whole frames only, no cross-fade between neighbours (fast motion would show double)
+  quoteHref?: string;       // where the headline's buttons go (the archived rounds keep the in-page anchors)
+  rangeHref?: string;
 }
 const { variant, name, alt, mode = 'loop', fps = 24, back = 40, rest = [900, 1400], poster = 0, fx = 0.6, pfx = 0.7,
-  bg = '#F3F3F2', scrim = false, seam = 0, hold = false } = Astro.props;
+  bg = '#F3F3F2', scrim = false, seam = 0, hold = false, quoteHref = '#quote', rangeHref = '#range' } = Astro.props;
 const DIR = `/dev/r11/${name}`;
 const folder = path.join(process.cwd(), 'public', 'dev', 'r11', name);
 const count = fs.existsSync(folder) ? fs.readdirSync(folder).filter((f) => /^\d+\.webp$/.test(f)).length : 0;
@@ -45,7 +47,7 @@ const first = Math.min(poster, Math.max(count - 1, 0));
     )}
     <canvas aria-hidden="true"></canvas>
   </div>
-  <div class="copy-wrap"><HeroCopy /></div>
+  <div class="copy-wrap"><HeroCopy quoteHref={quoteHref} rangeHref={rangeHref} /></div>
 </section>
 
 <style>

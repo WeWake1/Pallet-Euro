@@ -26,6 +26,8 @@ BASE = ["--recipe", "epal1", "--recipes", os.path.join("src", "data", "pallet-ge
 # name: (script, output folder, size, samples, webp quality, extra flags, phone-version kind)
 PRESETS = {
     "mark":       ("mark.py",      "public/dev/r5/mark",      "1600x900",  48,  80, [], "film"),
+    # the Mark, second cut (2026-11-30): wider, no flight under the deck, every quarter story frame (497 files)
+    "mark2":      ("mark.py",      "public/dev/home/mark",    "1600x900",  48,  80, ["--cut", "v2"], "film"),
     "container":  ("container.py", "public/dev/r5/container", "1600x900",  32,  80, [], "film"),
     "anamorph":   ("anamorph.py",  "public/dev/r5/anamorph",  "1920x1080", 40,  80, [], "frames"),
     "europe":     ("europe.py",    "public/dev/r5/worlds",    "2400x1350", 128, 84, [], "stills"),
@@ -78,6 +80,10 @@ PRESETS = {
     # logo round L3 "The Bridge": the symbol in steel on board-formed concrete, and burnt into a pallet block
     **{f"logo-r3-{job}-{k}": ("logo_r3.py", "public/dev/logo/r3", "2400x1600", 96, 92, ["--job", job, "--key", k], "photos")
        for job in ("wall", "block") for k in ("A", "B")},
+    # home page (2026-11-30): the five product categories, same camera and scale, transparent with a contact shadow
+    **{f"cats-{it}": ("categories.py", "public/dev/home/cats", "1600x1200", 128, 88,
+                      ["--item", it, "--recipe", rec], "photos")
+       for it, rec in (("epal", "epal1"), ("used", "epal1"), ("custom", "pw03"), ("compressed", "epal1"), ("collar", "collar"))},
     # D "Through the opening": one run per place and pass into tools/render/out/opening, then opening_comp.py
     **{f"r11-open-{pl}-{ps}": ("opening.py", "tools/render/out/opening", "1920x1080", 40, 90, ["--place", pl, "--pass", ps], None)
        for ps in ("seg", "portal", "portal2") for pl in ("factory", "india", "port", "europe")},
@@ -90,6 +96,7 @@ GROUPS = {"xray": ["xray-photo", "xray-xray", "xray-ids"], "worlds": ["europe", 
           "r9": ["r9-indigo", "r9-plan", "r9-upright", "r9-macro"],
           "r11": ["r11-sliced", "r11-fit", "r11-infinity", "r11-silk", "r11-dominoes"],
           "logo-r3": [f"logo-r3-{j}-{k}" for j in ("wall", "block") for k in ("A", "B")],
+          "cats": [f"cats-{it}" for it in ("epal", "used", "custom", "compressed", "collar")],
           "r11-opening": [f"r11-open-{pl}-{ps}" for ps in ("seg", "portal", "portal2") for pl in ("factory", "india", "port", "europe")],
           "all": list(PRESETS)}
 

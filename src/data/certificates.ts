@@ -101,7 +101,9 @@ export const CERTS: Cert[] = [
   },
 ];
 
-// Official EPAL figures (EPAL product sheets) where they exist.
+// Official EPAL figures where they exist. EPAL 1, 2 and 3 checked on EPAL's pages on 30 Nov 2026 (load-carriers/epal-euro-pallet,
+// /epal-2-pallet, /epal-3-pallet): weight approx., safe working load, and `stack` = "when stacking laden pallets on a solid,
+// even surface, the bottommost pallet must not exceed a load of max." that many kg. CP figures: not checked yet.
 export const RANGE = [
   { id: 'epal1', code: 'EPAL 1', name: 'Euro pallet', L: 1200, W: 800, H: 144, swl: 1500, stack: 5500, kg: 25, boards: 11, blocks: 9, nails: 78 },
   { id: 'epal2', code: 'EPAL 2', name: 'Industrial pallet', L: 1200, W: 1000, H: 162, swl: 1250, stack: 4250, kg: 35, boards: 17, blocks: 9, nails: 133 },

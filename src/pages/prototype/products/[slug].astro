@@ -1,0 +1,24 @@
+---
+// PROTOTYPE (2026-11-30) · every page under /products/: the five category pages, the "Others" page, and the 28 product
+// pages (addresses as in production: categoryPath(), productPath(); decision #45 keeps "epal" in EPAL product addresses).
+import CategoryPage from '../../../components/proto/site/CategoryPage.astro';
+import ProductPage from '../../../components/proto/site/ProductPage.astro';
+import OthersPage from '../../../components/proto/site/OthersPage.astro';
+import { CATEGORIES, OTHERS } from '../../../data/categories';
+import { pageSlug } from '../../../data/range28';
+import { ITEMS } from '../../../components/proto/site/catalogue';
+
+export function getStaticPaths() {
+  return [
+    ...CATEGORIES.map((c) => ({ params: { slug: c.slug }, props: { kind: 'category' as const, slug: c.slug } })),
+    { params: { slug: OTHERS.slug }, props: { kind: 'others' as const, slug: OTHERS.slug } },
+    ...ITEMS.filter((p) => p.recipe).map((p) => ({ params: { slug: pageSlug(p) }, props: { kind: 'product' as const, slug: p.slug } })),
+  ];
+}
+const { kind, slug } = Astro.props;
+const c = CATEGORIES.find((x) => x.slug === slug);
+const p = ITEMS.find((x) => x.slug === slug);
+---
+{kind === 'category' && c && <CategoryPage c={c} />}
+{kind === 'product' && p && <ProductPage p={p} />}
+{kind === 'others' && <OthersPage />}

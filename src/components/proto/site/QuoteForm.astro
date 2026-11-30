@@ -1,0 +1,118 @@
+---
+// PROTOTYPE (2026-11-30) · the quote form (Contact page; production posts it to one PHP file on Hostinger, CLAUDE.md
+// "Stack"). Plain HTML fields with labels, required marks and autocomplete hints; a hidden honeypot field for spam;
+// the product list covers every category, every pallet and "not sure". ?about=<category or product slug> preselects
+// the product (set by the category and product pages' quote buttons). The prototype never sends anything.
+import { CATEGORIES, OTHERS } from '../../../data/categories';
+import { ITEMS } from './catalogue';
+
+interface Props { id: string; look: 'a' | 'b' | 'c' }
+const { id, look } = Astro.props;
+const f = (n: string) => `${id}-${n}`;
+const groups = [
+  ...CATEGORIES.map((c) => ({ c, items: ITEMS.filter((i) => i.category === c.key) })),
+];
+---
+<form class:list={['qf', `qf-${look}`]} action="/quote.php" method="post" enctype="multipart/form-data" data-qf novalidate>
+  <fieldset>
+    <legend><span class="no">01</span>You</legend>
+    <div class="row two">
+      <p><label for={f('name')}>Name <i aria-hidden="true">*</i></label><input id={f('name')} name="name" autocomplete="name" required /></p>
+      <p><label for={f('company')}>Company</label><input id={f('company')} name="company" autocomplete="organization" /></p>
+    </div>
+    <div class="row two">
+      <p><label for={f('email')}>Email <i aria-hidden="true">*</i></label><input id={f('email')} name="email" type="email" autocomplete="email" required /></p>
+      <p><label for={f('phone')}>Phone or WhatsApp <i aria-hidden="true">*</i></label><input id={f('phone')} name="phone" type="tel" autocomplete="tel" inputmode="tel" required /></p>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend><span class="no">02</span>The pallets</legend>
+    <div class="row two">
+      <p>
+        <label for={f('product')}>Product <i aria-hidden="true">*</i></label>
+        <select id={f('product')} name="product" required data-about>
+          <option value="">Choose…</option>
+          <option value="not-sure">Not sure: please advise</option>
+          {groups.map(({ c, items }) => (
+            <optgroup label={c.name}>
+              <option value={c.slug}>{c.name}: any</option>
+              {items.map((p) => <option value={p.slug}>{p.code}: {p.name}, {p.L} × {p.W} mm</option>)}
+            </optgroup>
+          ))}
+          <optgroup label={OTHERS.name}><option value={OTHERS.slug}>{OTHERS.name}</option></optgroup>
+        </select>
+      </p>
+      <p class="qty">
+        <label for={f('qty')}>Quantity <i aria-hidden="true">*</i></label>
+        <span class="pair"><input id={f('qty')} name="quantity" type="number" min="1" inputmode="numeric" required /><select name="per" aria-label="Quantity per"><option>pallets in all</option><option>pallets a month</option><option>containers</option></select></span>
+      </p>
+    </div>
+    <p><label for={f('size')}>Size or drawing, if not a catalogue pallet</label><input id={f('size')} name="size" placeholder="e.g. 1100 × 1100 mm, 1,000 kg load, four-way" /></p>
+    <p class="file"><label for={f('file')}>Attach a drawing or photo</label><input id={f('file')} name="drawing" type="file" accept=".pdf,.jpg,.jpeg,.png,.dwg,.dxf" /></p>
+  </fieldset>
+  <fieldset>
+    <legend><span class="no">03</span>Delivery</legend>
+    <div class="row two">
+      <p><label for={f('to')}>Deliver to <i aria-hidden="true">*</i></label><input id={f('to')} name="deliver_to" placeholder="City, or port and country" required /></p>
+      <p><label for={f('when')}>Needed by</label><input id={f('when')} name="needed_by" type="date" /></p>
+    </div>
+    <p><label for={f('msg')}>Anything else</label><textarea id={f('msg')} name="message" rows="4"></textarea></p>
+  </fieldset>
+  <p class="hp" aria-hidden="true"><label for={f('web')}>Leave this empty</label><input id={f('web')} name="website" tabindex="-1" autocomplete="off" /></p>
+  <div class="send">
+    <button type="submit" class="go">Send the enquiry</button>
+    <p class="fine">We use your details only to answer this enquiry. <a href="/prototype/privacy/">Privacy</a></p>
+  </div>
+  <p class="done" role="status" hidden>Prototype: nothing was sent. In production this goes to <mark>{'{{email}}'}</mark> and you get a copy.</p>
+</form>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-qf]')) {
+    const about = new URLSearchParams(location.search).get('about');
+    const sel = form.querySelector<HTMLSelectElement>('[data-about]')!;
+    if (about && [...sel.options].some((o) => o.value === about)) sel.value = about;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const bad = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[required]')].filter((x) => !x.value.trim() || !x.checkValidity());
+      form.querySelectorAll('.err').forEach((x) => x.classList.remove('err'));
+      bad.forEach((x) => x.closest('p')?.classList.add('err'));
+      if (bad.length) { bad[0].focus(); return; }
+      form.querySelector<HTMLElement>('.done')!.hidden = false;
+    });
+  }
+</script>
+
+<style>
+  .qf { display: grid; gap: 28px; }
+  fieldset { display: grid; gap: 16px; border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; padding: 0; font-size: 13px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+  .no { color: var(--blue); }
+  .row.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  p { display: grid; gap: 7px; min-width: 0; }
+  label { font-size: 14.5px; font-weight: 650; color: var(--ink); }
+  label i { font-style: normal; color: var(--blue); }
+  input, select, textarea { width: 100%; min-width: 0; font: inherit; font-size: 16px; color: var(--ink); background: #fff; border: 1px solid #d5dce6; padding: 12px 14px; transition: border-color 0.2s, box-shadow 0.2s; }
+  input::placeholder, textarea::placeholder { color: #98a1b2; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(11, 58, 158, 0.12); }
+  .err input, .err select { border-color: #b4232a; }
+  .pair { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px; }
+  .file input { padding: 10px; background: var(--mist); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .send { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+  .go { height: 54px; padding: 0 30px; font: inherit; font-size: 16px; font-weight: 700; color: #fff; background: var(--blue); border: 0; cursor: pointer; transition: background 0.25s; }
+  .go:hover { background: var(--blue-deep); }
+  .fine { font-size: 13.5px; color: var(--ink-3); }
+  .fine a { color: var(--ink-2); }
+  .done { padding: 14px 16px; background: var(--blue-soft); color: var(--ink); font-size: 15px; }
+  /* looks */
+  .qf-a input, .qf-a select, .qf-a textarea { border-radius: 14px; }
+  .qf-a .go { border-radius: 999px; }
+  .qf-a .done { border-radius: 14px; }
+  .qf-b input, .qf-b select, .qf-b textarea { border-radius: 0; border-color: #c9d1dd; }
+  .qf-b legend { width: 100%; padding-bottom: 10px; border-bottom: 1.5px solid var(--ink); }
+  .qf-c input, .qf-c select, .qf-c textarea { border-radius: 0; border-width: 0 0 1.5px; border-color: var(--ink); padding-left: 0; background: transparent; }
+  .qf-c input:focus, .qf-c select:focus, .qf-c textarea:focus { box-shadow: none; }
+  .qf-c .go { border-radius: 999px; font-family: var(--cond); font-size: 19px; letter-spacing: 0.03em; text-transform: uppercase; }
+  .qf-c .file input { background: transparent; border-width: 1px; border-style: dashed; padding: 10px; }
+  @media (max-width: 640px) { .row.two { grid-template-columns: minmax(0, 1fr); } }
+</style>

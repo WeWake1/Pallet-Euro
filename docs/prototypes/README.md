@@ -160,7 +160,7 @@ Archived at `/prototype/round-10/` (`?variant=A|B|C`), followed by the Mark and 
 
 Verdict (decisions #76, #79): **"not fitting in the hero page at all."** A "The industries" moves to the About page, where the site shows the industries it serves.
 
-## Round 11 · "something crazy", picked from a checklist (25 Nov 2026, awaiting the owner’s verdict)
+## Round 11 · "something crazy", picked from a checklist (25 Nov 2026; B “Exact fit” kept for now, #122)
 
 Live at `/prototype/` (`?variant=A..F`), followed by the Mark and container stories. Claude offered eight ideas as a checklist; the owner ticked six (decisions #77–#80). All six are photoreal loops that play by themselves on computers and phones, no cursor, no scroll. One player for all: `src/components/proto/r11/HeroLoop.astro` (seamless loop, or forward-rest-back for Dominoes; it reads the frame count from the folder). Scenes: `tools/render/hero/r11.py --job sliced|fit|infinity|silk|dominoes` and `opening.py` + `opening_comp.py` (`python tools/render/run.py r11 r11-opening`), frames in `public/dev/r11/<name>/` with `-sm` phone versions.
 
@@ -214,7 +214,7 @@ Each is shown white over a Blender photo of a long wall of unmarked EPAL 1 palle
 
 Claude’s ranking (not the owner’s): A strongest (plain, honest, closest to the reference in spirit), with B’s lift as its motion; D the reserve; C reads as stairs; E is busy at small sizes.
 
-## Logo round 3 · “The Bridge” (28 Nov 2026, awaiting the owner’s verdict)
+## Logo round 3 · “The Bridge” (28 Nov 2026; on hold: a designer is making the logo)
 
 The brief after two rejected rounds (#114–#117): pure abstract with a hidden picture, the pallet hidden and seen second, monumental, calm, precise, technical; bars, squares and blocks; no letters, no circles. Live at `/prototype/logo/` (`?variant=A` five bars, `B` six bars).
 
@@ -224,3 +224,36 @@ Shown as blue steel bars on a board-formed concrete wall in low sun and burnt in
 
 About 40 other abstract ideas were sketched and dropped before showing (reasons in `docs/decisions.md`, 2026-11-28).
 
+
+## Site round 1 · the whole site, three directions (30 Nov 2026, awaiting the owner’s picks #127–#138)
+
+Folder: `site-round-1/` (screenshots). The owner asked for everything except the logo: hero B for now, the five categories, an entrance, the Mark less zoomed in and smoother, and several versions of every page.
+
+**Home** (`/prototype/`, switches `?entrance=` and `?cats=`):
+
+| | Entrance | Idea |
+|---|---|---|
+| A | Sliced | The blue is nine deck boards: gaps open, the boards slide apart and carry the name off in strips |
+| B | Doors | Two container doors with the name across them; the lock bars turn, the right door swings open first |
+| C | Exact fit | A hole cut to the EPAL 1’s end profile opens under the name; we fly through the middle block into the hero |
+| D | Engraved | A laser line rasters the name in, line by line; the blue lifts away |
+| E | Horizon | A hairline draws across; the name rises above it, “packaging” drops below; the blue splits |
+| F | Forks | A fork slides in under the name, takes the weight and lifts the blue away |
+
+| | Categories | Idea |
+|---|---|---|
+| 1 | Index | One row per category: name, what is in it, the picture |
+| 2 | Line-up | The five pictures on one floor line, at true relative scale |
+| 3 | Expand | Five tall panels; the one you point at opens on deep blue |
+
+Then the Mark (second cut: 0.75 m from the block, no flight under the deck, 497 frames), “Certified at every step”, “Before you order” (four guides, one technical drawing each, from real data), “Questions buyers ask” (FAQ schema), the container story.
+
+**Inner pages** (`?variant=`, kept while moving between pages): Products hub, the five category pages and “Others”, all 28 product pages, About, Contact (quote form), Certifications, Guides with one full guide, Privacy.
+
+| | Direction | Idea |
+|---|---|---|
+| A | Showroom | Image-led: big studio renders on white and mist, generous space, rounded panels (Jay Wood, We Are Pallets) |
+| B | Drawing office | Swiss and technical: strict grid, hairlines, numbered sections, line drawings from the real geometry, specifications first |
+| C | Statement | Editorial: condensed capitals, full-bleed photoreal scenes, deep-blue bands (Golden Pallet) |
+
+Claude’s recommendation (not the owner’s): entrance C, categories 1, inner pages A with B’s drawing and specification table on product and category pages.

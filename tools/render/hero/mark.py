@@ -9,6 +9,12 @@ smoother scroll):
           gaps between the deck boards)
   128-167 it climbs out behind the pallet and turns to the whole EPAL 1
 
+--cut v2 (2026-11-30, the owner: "a bit too zoomed in", "more frames", skip the flight inside the pallet):
+  0-40    the same branding, seen from about 0.75 m instead of 0.33 m: the whole corner of the pallet in view
+  40-72   tracks along the long side to the middle block (IPPC HT mark), at the same distance
+  72-124  pulls back and rises straight to the whole EPAL 1 (no flight under the deck)
+  every quarter story frame is rendered: 497 files, 000-496
+
   Blender -b --factory-startup --python tools/render/hero/mark.py -- --recipe epal1 \
       --recipes src/data/pallet-geometry.json --out public/dev/r5/mark --size 1600x900 [--frames 0-167] [--test]
 """
@@ -24,8 +30,13 @@ from mathutils import Vector  # noqa: E402
 
 pk = C.pk
 scene = C.scene
-COUNT = 168                     # story frames (the timeline in the docstring and the camera keys)
-STEP = 0.5                      # story frames per rendered frame: 0.5 renders every half frame, for a smoother scroll
+CUT = sys.argv[sys.argv.index("--cut") + 1] if "--cut" in sys.argv else "v1"
+if CUT == "v2":
+    COUNT = 125                 # story frames 0-124
+    STEP = 0.25                 # four rendered frames per story frame
+else:
+    COUNT = 168                 # story frames (the timeline in the docstring and the camera keys)
+    STEP = 0.5                  # story frames per rendered frame: 0.5 renders every half frame, for a smoother scroll
 FRAMES = int(round((COUNT - 1) / STEP)) + 1   # 335 files, 000-334; file i shows story frame i * STEP
 C.setup_cycles(view="AgX", look="AgX - Medium High Contrast", exposure=0.35)
 scene.cycles.max_bounces = 6
@@ -177,8 +188,16 @@ for ob in (head, plate, rod):
     ob.parent = press
 
 
-def place_press(gap):
-    press.location = (LC.x, FACE_Y - gap, LC.z)
+def place_press(gap, side=0.0):
+    press.location = (LC.x + side, FACE_Y - gap, LC.z)
+
+
+def press_path(u):
+    """v2: the camera stands further back, so a head that only backs off along the face normal stays in front of the
+    glowing mark. u = 0 at the wood, 1 far away: straight off for the first 10 cm, then out to the right."""
+    gap = 0.10 * ease(u / 0.3) + 0.30 * ease((u - 0.3) / 0.7)
+    side = 0.50 * ease((u - 0.18) / 0.82)
+    return gap, side
 
 
 # ------------------------------------------------------------------ smoke from the fresh brand
@@ -359,14 +378,21 @@ def key(f, loc, look, lens, fstop, shift=0.0):
 
 
 V = Vector
-key(0,   LC + V((-0.150, -0.285, 0.050)), LC + V((0.012, 0, 0.000)), 55, 3.2, -0.15)   # macro, bare block
-key(40,  LC + V((-0.215, -0.400, 0.085)), LC + V((0.030, 0, 0.000)), 55, 4.0, -0.15)   # the fresh mark
-key(72,  CC + V((-0.200, -0.400, 0.075)), CC + V((0.025, 0, 0.000)), 55, 4.0, -0.15)   # IPPC HT, middle block
-key(96,  V((GAP_X, -0.95, Z_FORK)), V((GAP_X, 0.6, Z_FORK)), 28, 8.0, 0.0)              # fork height, facing the opening
-key(114, V((GAP_X, 0.00, Z_FORK)), V((GAP_X, 1.6, Z_FORK + 0.004)), 24, 8.0, 0.0)       # under the middle of the deck
-key(122, V((GAP_X, 0.05, Z_FORK)), V((GAP_X, 1.6, Z_FORK + 0.004)), 24, 8.0, 0.0)
-key(140, V((GAP_X - 0.04, -0.85, 0.15)), V((GAP_X + 0.06, 0.4, 0.06)), 28, 8.0, 0.0)    # backs out, rising
-key(167, V((-1.55, -1.85, 1.15)), V((0.00, 0.00, 0.04)), 50, 8.0, -0.12)                # the whole pallet
+if CUT == "v2":
+    key(0,   LC + V((-0.340, -0.660, 0.160)), LC + V((0.050, 0, 0.000)), 55, 5.0, -0.20)   # the corner, bare block
+    key(40,  LC + V((-0.300, -0.610, 0.140)), LC + V((0.050, 0, 0.000)), 55, 5.0, -0.20)   # the fresh mark (slow drift in)
+    key(72,  CC + V((-0.300, -0.620, 0.140)), CC + V((0.050, 0, 0.000)), 55, 5.6, -0.18)   # IPPC HT, middle block
+    key(98,  V((-0.62, -1.30, 0.52)), V((-0.06, 0.00, 0.05)), 52, 8.0, -0.12)               # backs away, rising
+    key(124, V((-1.55, -1.85, 1.15)), V((0.00, 0.00, 0.04)), 50, 8.0, -0.12)                # the whole pallet
+else:
+    key(0,   LC + V((-0.150, -0.285, 0.050)), LC + V((0.012, 0, 0.000)), 55, 3.2, -0.15)   # macro, bare block
+    key(40,  LC + V((-0.215, -0.400, 0.085)), LC + V((0.030, 0, 0.000)), 55, 4.0, -0.15)   # the fresh mark
+    key(72,  CC + V((-0.200, -0.400, 0.075)), CC + V((0.025, 0, 0.000)), 55, 4.0, -0.15)   # IPPC HT, middle block
+    key(96,  V((GAP_X, -0.95, Z_FORK)), V((GAP_X, 0.6, Z_FORK)), 28, 8.0, 0.0)              # fork height, facing the opening
+    key(114, V((GAP_X, 0.00, Z_FORK)), V((GAP_X, 1.6, Z_FORK + 0.004)), 24, 8.0, 0.0)       # under the middle of the deck
+    key(122, V((GAP_X, 0.05, Z_FORK)), V((GAP_X, 1.6, Z_FORK + 0.004)), 24, 8.0, 0.0)
+    key(140, V((GAP_X - 0.04, -0.85, 0.15)), V((GAP_X + 0.06, 0.4, 0.06)), 28, 8.0, 0.0)    # backs out, rising
+    key(167, V((-1.55, -1.85, 1.15)), V((0.00, 0.00, 0.04)), 50, 8.0, -0.12)                # the whole pallet
 
 
 # ------------------------------------------------------------------ per-frame events
@@ -386,13 +412,22 @@ for i in C.frame_list(FRAMES):
     f = i * STEP                      # story time: the keys and events above are in story frames 0-167
     scene.frame_set(int(f), subframe=f - int(f))
     # head: comes in 6-16, presses 16-22, lifts away 22-34
-    if f < CONTACT:
-        gap = 0.42 * (1 - ease((f - 6) / (CONTACT - 6)))
-    elif f < LIFT:
-        gap = -0.0006
+    if CUT == "v2":
+        if f < CONTACT:
+            gap, side = press_path(1 - ease((f - 4) / (CONTACT - 4)))
+        elif f < LIFT:
+            gap, side = -0.0006, 0.0
+        else:
+            gap, side = press_path(ease((f - LIFT) / (GONE - LIFT)))
+        place_press(gap, side)
     else:
-        gap = 0.46 * ease((f - LIFT) / (GONE - LIFT))
-    place_press(gap)
+        if f < CONTACT:
+            gap = 0.42 * (1 - ease((f - 6) / (CONTACT - 6)))
+        elif f < LIFT:
+            gap = -0.0006
+        else:
+            gap = 0.46 * ease((f - LIFT) / (GONE - LIFT))
+        place_press(gap)
     for ob in (press, head, plate, rod):
         ob.hide_render = f >= GONE
     # the mark exists from contact on; it glows orange from lift-off and cools to char

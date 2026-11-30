@@ -1,0 +1,68 @@
+---
+// PROTOTYPE: a floating bar with several switches, each bound to a URL parameter and an attribute on <html>
+// (?entrance=C -> html[data-entrance="C"]). The layout sets the attributes before first paint (Proto `params`).
+// Keys: ← → change the first switch, Shift + ← → the second. Not part of any design.
+interface Switch { param: string; label: string; options: { key: string; name: string }[] }
+interface Props { switches: Switch[]; replay?: string }
+const { switches, replay = '' } = Astro.props;
+---
+<div id="proto-picker" role="toolbar" aria-label="Prototype switches">
+  {switches.map((s) => (
+    <div class="row" data-param={s.param}>
+      <span class="lab">{s.label}</span>
+      <button type="button" data-dir="-1" aria-label={`Previous ${s.label}`}>←</button>
+      <span class="cur" data-cur>{s.options[0].key} · {s.options[0].name}</span>
+      <button type="button" data-dir="1" aria-label={`Next ${s.label}`}>→</button>
+    </div>
+  ))}
+  {replay && <button type="button" class="again" data-replay-entrance>{replay}</button>}
+</div>
+
+<script is:inline define:vars={{ switches }}>
+  const html = document.documentElement;
+  const rows = [...document.querySelectorAll('#proto-picker .row')];
+  const label = (s) => {
+    const k = html.dataset[s.param];
+    const o = s.options.find((x) => x.key === k) || s.options[0];
+    rows.find((r) => r.dataset.param === s.param).querySelector('[data-cur]').textContent = o.key + ' · ' + o.name;
+  };
+  const go = (s, dir) => {
+    const keys = s.options.map((o) => o.key);
+    const i = Math.max(0, keys.indexOf(html.dataset[s.param]));
+    const k = keys[(i + dir + keys.length) % keys.length];
+    html.dataset[s.param] = k;
+    const u = new URL(location.href);
+    u.searchParams.set(s.param, k);
+    history.replaceState(null, '', u);
+    label(s);
+    window.dispatchEvent(new CustomEvent('switch:' + s.param, { detail: k }));
+    window.dispatchEvent(new CustomEvent('variant:shown', { detail: k }));
+  };
+  switches.forEach((s) => {
+    label(s);
+    rows.find((r) => r.dataset.param === s.param).querySelectorAll('button').forEach((b) =>
+      b.addEventListener('click', (e) => { e.stopPropagation(); go(s, Number(b.dataset.dir)); }));
+  });
+  addEventListener('keydown', (e) => {
+    if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const s = switches[e.shiftKey ? 1 : 0];
+    if (s) go(s, e.key === 'ArrowRight' ? 1 : -1);
+  });
+</script>
+
+<style>
+  #proto-picker {
+    position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 9999;
+    display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; justify-content: center; padding: 5px 6px;
+    max-width: calc(100vw - 16px);
+    background: #111; color: #fff; border-radius: 26px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+    font: 600 12px/1 ui-sans-serif, system-ui, sans-serif; white-space: nowrap;
+  }
+  .row { display: flex; align-items: center; gap: 5px; }
+  .lab { padding: 0 2px 0 8px; opacity: 0.55; }
+  button { width: 28px; height: 28px; border-radius: 999px; background: #fff; color: #111; font: inherit; font-size: 14px; cursor: pointer; }
+  .cur { min-width: 9.5em; text-align: center; }
+  .again { width: auto; padding: 0 12px; background: #2f5bea; color: #fff; }
+  @media (max-width: 640px) { .cur { min-width: 0; } .lab { display: none; } }
+</style>

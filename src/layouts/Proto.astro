@@ -6,8 +6,12 @@ import '@fontsource-variable/albert-sans';
 import '@fontsource-variable/sofia-sans';
 import '@fontsource-variable/sofia-sans-condensed';
 
-interface Props { title?: string }
-const { title = 'Pallet Euro · design directions (prototype)' } = Astro.props;
+interface Props {
+  title?: string;
+  params?: Record<string, string>;   // extra switches read from the URL before first paint (?entrance=C -> html[data-entrance="C"])
+  persist?: boolean;                 // keep the chosen ?variant= across prototype pages (inner-page directions)
+}
+const { title = 'Pallet Euro · design directions (prototype)', params = {}, persist = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -17,13 +21,21 @@ const { title = 'Pallet Euro · design directions (prototype)' } = Astro.props;
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
-    <script is:inline>
+    <script is:inline define:vars={{ params, persist }}>
       (function () {
-        var k = (new URLSearchParams(location.search).get('variant') || 'A').toUpperCase();
+        var q = new URLSearchParams(location.search), d = document.documentElement, k = q.get('variant');
+        if (!k && persist) { try { k = sessionStorage.getItem('pe-direction'); } catch (e) {} }
+        k = (k || 'A').toUpperCase();
         if (!/^[A-Z]$/.test(k)) k = 'A';
-        document.documentElement.dataset.variant = k;
+        d.dataset.variant = k;
+        if (persist) { try { sessionStorage.setItem('pe-direction', k); } catch (e) {} }
+        for (var p in params) {
+          var v = (q.get(p) || params[p]).toUpperCase();
+          d.dataset[p] = /^[A-Z0-9]{1,2}$/.test(v) ? v : params[p];
+        }
       })();
     </script>
+    <slot name="head" />
   </head>
   <body>
     <slot />

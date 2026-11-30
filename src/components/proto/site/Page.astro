@@ -1,0 +1,47 @@
+---
+// PROTOTYPE (2026-11-30) · shell for every inner page of the prototype site: the site header and footer, breadcrumbs,
+// the page's JSON-LD, and the switch between the three design directions (?variant=A|B|C or the arrow keys; the choice
+// is kept while moving between pages):
+//   A Showroom        image-led: big studio renders on white and mist, generous space, rounded panels (Jay Wood, We Are Pallets)
+//   B Drawing office  Swiss and technical: a strict grid, hairlines, numbered sections, blue line drawings from the real
+//                     geometry next to the renders, specifications first, square corners
+//   C Statement       editorial: condensed capitals in big statement bands, full-bleed photoreal scenes, deep-blue bands
+//                     (Golden Pallet)
+// The text and links of every direction are in the static HTML (each page writes its content once per direction here
+// so they can differ in structure; production keeps only the chosen one).
+import Proto from '../../../layouts/Proto.astro';
+import Switcher from '../Switcher.astro';
+import '../home/home.css';
+import './inner.css';
+import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
+
+interface Crumb { name: string; href?: string }
+interface Props { title: string; current?: string; crumbs?: Crumb[]; schema?: object[] }
+const { title, current = '', crumbs = [], schema = [] } = Astro.props;
+const site = 'https://palleteuro.com';
+const trail = [{ name: 'Home', href: '/' }, ...crumbs];
+const breadcrumb = {
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, ...(c.href ? { item: site + c.href } : {}) })),
+};
+const graph = { '@context': 'https://schema.org', '@graph': [breadcrumb, ...schema] };
+---
+<Proto title={`${title} · Pallet Euro (prototype)`} persist>
+  <div class="pe ip">
+    <SiteHeader current={current} />
+    {crumbs.length > 0 && (
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          {trail.map((c, i) => (
+            <li>{c.href && i < trail.length - 1 ? <a href={'/prototype' + c.href}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
+          ))}
+        </ol>
+      </nav>
+    )}
+    <main><slot /></main>
+    <SiteFooter />
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+  <Switcher persist round="Inner pages" variants={[{ key: 'A', name: 'Showroom' }, { key: 'B', name: 'Drawing office' }, { key: 'C', name: 'Statement' }]} />
+</Proto>

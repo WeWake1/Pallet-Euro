@@ -1,0 +1,154 @@
+---
+// PROTOTYPE (2026-11-30) · one guide (/guides/<slug>/). "What makes an EPAL pallet" is written in full around the
+// approved anatomy viewer (#60, #66), in the three directions; it uses only facts checked on EPAL's pages
+// (docs/decisions.md, after round 4 and 2026-11-30). The other guides show their drawing, summary and links, with the
+// article itself as a visible placeholder until it is written and checked.
+import Page from '../../../components/proto/site/Page.astro';
+import Icon from '../../../components/proto/Icon.astro';
+import GuideDiagram from '../../../components/proto/site/GuideDiagram.astro';
+import Anatomy from '../../../components/proto/inner/Anatomy.astro';
+import { GUIDES, guidePath, type Guide } from '../../../data/guides';
+import { EPAL1_LAYERS } from '../../../data/epal1-parts';
+
+export function getStaticPaths() {
+  return GUIDES.map((g) => ({ params: { slug: g.slug }, props: { g } }));
+}
+const { g } = Astro.props as { g: Guide };
+const B = '/prototype';
+const full = g.slug === 'what-makes-an-epal-pallet';
+const others = GUIDES.filter((x) => x.slug !== g.slug).slice(0, 3);
+const intro = 'An EPAL 1 Euro pallet measures 1200 × 800 × 144 mm and weighs about 25 kg. It is built from 11 boards and 9 blocks, joined by 78 nails, and EPAL’s technical regulations set the size of every part and the position of every nail.';
+const sections = [
+  { id: 'layers', h: 'Four layers and the nails', body: 'From the top down: five deck boards, three stringer boards, nine blocks in three rows, and three bottom deck boards. The nails join each layer to the next.' },
+  { id: 'marks', h: 'The marks', body: 'EPAL calls them branded markings. “EPAL in oval” is branded on the left and right corner blocks of the long sides. The middle blocks carry the IPPC mark with HT and the EPAL ID: the producer’s licence number, the year and the month. The EPAL control staple is mandatory.' },
+  { id: 'ht', h: 'Heat treatment', body: 'Every new EPAL Euro pallet has been heat treated to ISPM 15 since 1 January 2010. The IPPC mark with HT on the middle blocks of the long sides shows it.' },
+  { id: 'loads', h: 'What it carries', body: 'EPAL gives the EPAL 1 a safe working load of 1,500 kg. When laden pallets are stacked on a solid, even surface, the bottom pallet must not carry more than 5,500 kg.' },
+];
+const schema = [{
+  '@type': 'Article', headline: g.title, description: g.summary, dateModified: '2026-11-30',
+  author: { '@type': 'Organization', name: 'Pallet Euro Packaging' }, publisher: { '@type': 'Organization', name: 'Pallet Euro Packaging' },
+}];
+---
+<Page title={g.title} current="guides" crumbs={[{ name: 'Guides', href: '/guides/' }, { name: g.title, href: guidePath(g) }]} schema={schema}>
+  {full ? (
+    <Fragment>
+      <div class="variant" data-variant="A">
+        <header class="ga-head"><span class="label">Guide · {g.topic}</span><h1>{g.title}</h1><p class="lede">{intro}</p></header>
+      </div>
+      <div class="variant" data-variant="B">
+        <header class="b-head"><h1>{g.title}</h1><p class="lede">{intro}</p>
+          <dl class="b-tb" style="--cols:4"><div><dt>Size</dt><dd>1200 × 800 × 144 mm</dd></div><div><dt>Weight</dt><dd>approx. 25 kg</dd></div><div><dt>Parts</dt><dd>11 boards · 9 blocks</dd></div><div><dt>Nails</dt><dd>78</dd></div></dl>
+        </header>
+      </div>
+      <div class="variant" data-variant="C">
+        <header class="c-band gc-head"><span class="label light">Guide · {g.topic}</span><h1 class="c-cond">{g.title}</h1><p>{intro}</p></header>
+      </div>
+
+      <Anatomy />
+
+      <div class="variant" data-variant="A">
+        <article class="ga-body">
+          {sections.map((s) => (
+            <section id={`a-${s.id}`}>
+              <h2>{s.h}</h2>
+              <p>{s.body}</p>
+              {s.id === 'layers' && (
+                <table class="ga-t"><thead><tr><th scope="col">Part</th><th scope="col">Size, mm</th><th scope="col">Qty</th></tr></thead>
+                  <tbody>{EPAL1_LAYERS.flatMap((l) => l.parts).filter((p) => p.qty && p.name !== 'Nails').map((p) => <tr><td>{p.name}</td><td class="tnum">{p.size}</td><td class="tnum">{p.qty}</td></tr>)}</tbody></table>
+              )}
+              {s.id === 'marks' && <div class="ga-fig"><GuideDiagram kind="marks" /></div>}
+            </section>
+          ))}
+          <nav class="ga-next" aria-label="Related"><a href={B + '/products/epal-1-euro-pallet-1200x800/'}>The EPAL 1 Euro pallet <Icon name="arrow-right" size={18} /></a><a href={B + '/products/epal-pallets/'}>All EPAL pallets <Icon name="arrow-right" size={18} /></a><a href={B + '/guides/reading-the-marks-on-an-epal-pallet/'}>How to read the marks <Icon name="arrow-right" size={18} /></a></nav>
+        </article>
+      </div>
+      <div class="variant" data-variant="B">
+        <div class="gb-body">
+          <nav class="gb-toc" aria-label="On this page"><p>On this page</p><ol>{sections.map((s, i) => <li><a href={`#b-${s.id}`}><span>{String(i + 1).padStart(2, '0')}</span>{s.h}</a></li>)}</ol></nav>
+          <article>
+            {sections.map((s, i) => (
+              <section id={`b-${s.id}`}>
+                <p class="b-no"><b>{String(i + 1).padStart(2, '0')}</b></p>
+                <h2>{s.h}</h2>
+                <p>{s.body}</p>
+                {s.id === 'layers' && (
+                  <table class="b-table"><thead><tr><th scope="col">Layer</th><th scope="col">Part</th><th scope="col">Size, mm</th><th scope="col">Qty</th></tr></thead>
+                    <tbody>{EPAL1_LAYERS.flatMap((l) => l.parts.filter((p) => p.qty && p.name !== 'Nails').map((p) => <tr><td class="muted">{l.name}</td><td>{p.name}</td><td class="tnum">{p.size}</td><td class="tnum">{p.qty}</td></tr>))}</tbody></table>
+                )}
+                {s.id === 'marks' && <div class="b-sheet pad"><GuideDiagram kind="marks" /></div>}
+              </section>
+            ))}
+          </article>
+        </div>
+      </div>
+      <div class="variant" data-variant="C">
+        {sections.map((s, i) => (
+          <section class:list={[i % 2 ? 'c-band' : 'c-sec', 'gcs']} id={`c-${s.id}`}>
+            <h2 class:list={['c-cond', { h: !(i % 2) }]}>{s.h}</h2>
+            <p>{s.body}</p>
+          </section>
+        ))}
+        <section class="c-sec"><div class="c-actions"><a class="c-btn blue" href={B + '/products/epal-1-euro-pallet-1200x800/'}>The EPAL 1</a><a class="c-btn blue" href={B + '/contact/'}>Request a quote</a></div></section>
+      </div>
+    </Fragment>
+  ) : (
+    <article class="gs">
+      <header><span class="label">Guide · {g.topic}</span><h1>{g.title}</h1><p class="lede">{g.summary}</p></header>
+      <div class="gs-fig"><GuideDiagram kind={g.diagram} /></div>
+      <p class="gs-ph"><mark>{'{{article to be written and checked: sources, figures, drawings}}'}</mark></p>
+      <nav class="gs-more" aria-label="More guides"><p>More guides</p>{others.map((o) => <a href={B + guidePath(o)}>{o.title} <Icon name="arrow-right" size={18} /></a>)}</nav>
+    </article>
+  )}
+</Page>
+
+<style>
+  /* A */
+  .ga-head { max-width: 860px; margin: 0 auto; padding: 56px var(--pad) 40px; text-align: center; }
+  .ga-head h1 { margin-top: 14px; font-size: clamp(40px, 4.6vw, 70px); line-height: 1.04; font-weight: 600; letter-spacing: -0.035em; }
+  .ga-head .lede { margin-top: 22px; font-size: 19px; line-height: 1.65; color: var(--ink-2); }
+  .ga-body { max-width: 760px; margin: 0 auto; padding: 40px var(--pad) 120px; }
+  .ga-body section + section { margin-top: 56px; }
+  .ga-body h2 { font-size: 32px; font-weight: 600; letter-spacing: -0.02em; }
+  .ga-body p { margin-top: 14px; font-size: 18px; line-height: 1.75; color: var(--ink-2); }
+  .ga-t { width: 100%; margin-top: 24px; border-collapse: collapse; }
+  .ga-t th { text-align: left; padding: 10px 0; font-size: 12px; font-weight: 750; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); border-bottom: 1px solid var(--line); }
+  .ga-t td { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .ga-fig { margin-top: 24px; padding: 24px; border-radius: 22px; background: var(--mist); }
+  .ga-next { display: grid; margin-top: 64px; border-top: 1px solid var(--line); }
+  .ga-next a { display: flex; justify-content: space-between; padding: 18px 0; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 650; text-decoration: none; }
+  .ga-next a:hover { color: var(--blue); }
+  /* B */
+  .gb-body { display: grid; grid-template-columns: 260px minmax(0, 760px); gap: 56px; padding: 56px var(--pad) 120px; border-top: 1px solid var(--line); }
+  .gb-toc { position: sticky; top: 110px; align-self: start; }
+  .gb-toc p { font-size: 11px; font-weight: 750; letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-3); }
+  .gb-toc ol { margin-top: 12px; border-top: 1.5px solid var(--ink); }
+  .gb-toc a { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 600; font-size: 15px; text-decoration: none; }
+  .gb-toc a span { color: var(--blue); font-variant-numeric: tabular-nums; }
+  .gb-body article section + section { margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--line); }
+  .gb-body .b-no { font-size: 12px; font-weight: 750; letter-spacing: 0.13em; color: var(--blue); }
+  .gb-body h2 { margin-top: 6px; font-size: 30px; font-weight: 550; letter-spacing: -0.02em; }
+  .gb-body article p:not(.b-no) { margin-top: 14px; font-size: 17px; line-height: 1.7; color: var(--ink-2); }
+  .gb-body .b-table, .gb-body .b-sheet { margin-top: 22px; }
+  .b-sheet.pad { padding: 20px; }
+  /* C */
+  .label.light { color: rgba(255, 255, 255, 0.8); }
+  .gc-head h1 { margin-top: 14px; font-size: clamp(56px, 7.4vw, 124px); }
+  .gcs p { margin-top: 24px; max-width: 40em; font-size: 20px; line-height: 1.6; }
+  .c-sec.gcs p { color: var(--ink-2); }
+  .gcs .c-cond:not(.h) { font-size: clamp(44px, 5.4vw, 88px); }
+  .c-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  /* stub */
+  .gs { max-width: 900px; margin: 0 auto; padding: 48px var(--pad) 120px; }
+  .gs h1 { margin-top: 14px; font-size: clamp(36px, 4vw, 60px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; }
+  .gs .lede { margin-top: 18px; font-size: 19px; line-height: 1.6; color: var(--ink-2); }
+  .gs-fig { margin-top: 36px; padding: 28px; border-radius: 22px; background: var(--mist); }
+  .gs-ph { margin-top: 32px; font-size: 17px; }
+  .gs-more { display: grid; margin-top: 56px; border-top: 1px solid var(--line); }
+  .gs-more p { padding: 14px 0; font-size: 12px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+  .gs-more a { display: flex; justify-content: space-between; padding: 16px 0; border-top: 1px solid var(--line); color: var(--ink); font-weight: 650; text-decoration: none; }
+  .gs-more a:hover { color: var(--blue); }
+  @media (max-width: 1100px) {
+    .gb-body { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .gb-toc { position: static; }
+  }
+</style>

@@ -2,10 +2,10 @@
 // Temporary logo until the real one exists: the owner's trial symbol (src/data/logo-trial.ts) beside "PALLET EURO"
 // large, "packaging" small. Typeface comes from the surrounding variant (font-family: inherit).
 import { LOGO_TRIAL } from '../../data/logo-trial';
-interface Props { tone?: 'dark' | 'light'; class?: string }
-const { tone = 'dark', class: cls = '' } = Astro.props;
+interface Props { tone?: 'dark' | 'light'; class?: string; href?: string }
+const { tone = 'dark', class: cls = '', href = '#' } = Astro.props;
 ---
-<a class:list={['logo', tone, cls]} href="#" aria-label="Pallet Euro Packaging, home">
+<a class:list={['logo', tone, cls]} href={href} aria-label="Pallet Euro Packaging, home">
   <svg class="glyph" viewBox={LOGO_TRIAL.viewBox} fill={LOGO_TRIAL.blue} aria-hidden="true"><path d={LOGO_TRIAL.d} /></svg>
   <span class="words"><b>PALLET EURO</b><small>packaging</small></span>
 </a>

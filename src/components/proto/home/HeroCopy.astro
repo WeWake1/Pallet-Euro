@@ -4,8 +4,8 @@
 import Icon from '../Icon.astro';
 import { CERTS } from '../../../data/certificates';
 
-interface Props { licence?: boolean; size?: 'xl' | 'lg'; class?: string; style?: string }
-const { licence = true, size = 'xl', class: cls = '', style = '' } = Astro.props;
+interface Props { licence?: boolean; size?: 'xl' | 'lg'; class?: string; style?: string; quoteHref?: string; rangeHref?: string }
+const { licence = true, size = 'xl', class: cls = '', style = '', quoteHref = '#quote', rangeHref = '#range' } = Astro.props;
 const epal = CERTS[0];
 ---
 <div class:list={['hc', size, cls]} style={style}>
@@ -15,8 +15,8 @@ const epal = CERTS[0];
   </h1>
   <p class="lede">EPAL Euro pallets and CP pallets, built under licence from the European Pallet Association and heat treated to ISPM-15 for export.</p>
   <div class="actions">
-    <a class="btn primary" href="#quote">Request a quote</a>
-    <a class="more" href="#range">Explore the range <Icon name="arrow-right" size={18} /></a>
+    <a class="btn primary" href={quoteHref}>Request a quote</a>
+    <a class="more" href={rangeHref}>Explore the range <Icon name="arrow-right" size={18} /></a>
   </div>
   {licence && (
     <a class="licence" href={epal.verifyUrl} rel="noopener">
