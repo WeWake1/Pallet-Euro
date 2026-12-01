@@ -34,7 +34,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [breadcrumb, ...sche
       <nav class="crumbs" aria-label="Breadcrumb">
         <ol>
           {trail.map((c, i) => (
-            <li>{c.href && i < trail.length - 1 ? <a href={'/prototype' + c.href}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
+            <li>{c.href && i < trail.length - 1 ? <a href={'/prototype/site-r1' + c.href}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
           ))}
         </ol>
       </nav>

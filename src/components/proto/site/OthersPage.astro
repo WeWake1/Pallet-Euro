@@ -1,39 +1,18 @@
 ---
-// PROTOTYPE (2026-11-30) · "Others" (/products/packaging/): plastic pallets and packaging materials (owner, 2026-11-30:
-// "we won't be doing all of them but a decent of them"). The candidate list follows the kinds of items an Indian pallet
-// maker typically carries; which ones Pallet Euro sells is open (#130), so every line carries a visible placeholder.
-import Page from './Page.astro';
-import Icon from '../Icon.astro';
+// PROTOTYPE (2026-12-01) · "Others" (/products/packaging/), round 2: plastic pallets and packaging materials. Which items
+// Pallet Euro sells is open (#130: the owner will come back to it), so every line carries a visible placeholder.
+import Shell from './v2/Shell.astro';
+import Head from './v2/Head.astro';
+import List from './v2/List.astro';
+import Band from './v2/Band.astro';
 import { OTHERS } from '../../../data/categories';
 
 const B = '/prototype';
-const lines = OTHERS.candidates;
 ---
-<Page title={OTHERS.name} current="products" crumbs={[{ name: 'Products', href: '/products/' }, { name: OTHERS.name, href: `/products/${OTHERS.slug}/` }]}>
-  {['A', 'B', 'C'].map((v) => (
-    <div class="variant" data-variant={v}>
-      <section class:list={[v === 'B' ? 'b-head' : 'a-head', 'oth-head', `oth-${v}`]}>
-        <div>
-          <span class="label">Products · others</span>
-          <h1 class:list={{ 'c-cond': v === 'C' }}>{OTHERS.name}</h1>
-          <p class="lede">Plastic pallets, and the materials that hold a load together on its way. Which of these we supply is being finalised: <mark>{'{{to confirm}}'}</mark>.</p>
-        </div>
-      </section>
-      <section class="oth-list">
-        <ul>
-          {lines.map((l) => <li><b>{l}</b><mark>{'{{we supply it? sizes, grades}}'}</mark></li>)}
-        </ul>
-        <a class:list={[v === 'B' ? 'b-btn' : v === 'C' ? 'c-btn blue' : 'btn primary']} href={B + '/contact/?about=packaging'}>Ask about packaging <Icon name="arrow-right" size={18} /></a>
-      </section>
-    </div>
-  ))}
-</Page>
-
-<style>
-  .oth-head { padding-bottom: 40px; }
-  .oth-C h1 { font-size: clamp(56px, 7vw, 120px); color: var(--blue); }
-  .oth-list { padding: 0 var(--pad) 110px; }
-  .oth-list ul { border-top: 1.5px solid var(--ink); margin-bottom: 40px; }
-  .oth-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 18px 0; border-bottom: 1px solid var(--line); font-size: 18px; }
-  .oth-list mark { font-size: 14px; color: var(--ink-3); }
-</style>
+<Shell title={OTHERS.name} current="products" crumbs={[{ name: 'Products', href: '/products/' }, { name: OTHERS.name, href: `/products/${OTHERS.slug}/` }]}>
+  <Head kicker="Products · others" title="Plastic pallets and packaging." lede="Plastic pallets, and the materials that hold a load together on its way." />
+  <List heading="What we supply." rows={OTHERS.candidates.map((l) => [l, '{{we supply it? sizes, grades}}'] as [string, string])} />
+  <Band big="Ask about packaging." sub="Tell us the load and the route; we suggest what holds it together." tone="ink">
+    <a class="btn primary" href={B + '/contact/?about=packaging'}>Ask about packaging</a>
+  </Band>
+</Shell>

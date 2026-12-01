@@ -1,0 +1,58 @@
+---
+// PROTOTYPE (throwaway) · ARCHIVE of site round 1 (30 Nov 2026), frozen on 1 Dec 2026 when the owner asked for round 2
+// (decisions #127-#129: "I am not a huge fan of these"). Own copies of its components in src/components/proto/site-r1/;
+// it still shares src/data/ (categories, guides, faq) with the live round. The whole home page (30 Nov 2026). The owner kept round 11's B "Exact fit" as the hero for now
+// (#122; round 11 archived at /prototype/site-r1/round-11/) and asked for everything else:
+//   - an entrance before the home page: deep blue, the name in the middle (?entrance=A..F, see Entrance.astro)
+//   - the five product categories in place of the EPAL / CP cards (?cats=1..3, see Categories.astro)
+//   - the Mark scroll story, second cut: wider, smoother (497 frames), no flight under the deck (site/MarkFilm.astro)
+//   - new: the guides index ("Before you order") and the buyers' questions, for search and for buyers
+// Kept sections: "Certified at every step", the container story ending on the quote card.
+// Here the entrance plays on every load so it can be judged; in production it plays once per visit (decision #126).
+import Proto from '../../../layouts/Proto.astro';
+import Picker from '../../../components/proto/Picker.astro';
+import '../../../components/proto/home/home.css';
+import SiteHeader from '../../../components/proto/site-r1/SiteHeader.astro';
+import SiteFooter from '../../../components/proto/site-r1/SiteFooter.astro';
+import Entrance from '../../../components/proto/site-r1/Entrance.astro';
+import HeroLoop from '../../../components/proto/r11/HeroLoop.astro';
+import MarkFilm from '../../../components/proto/site-r1/MarkFilm.astro';
+import Categories from '../../../components/proto/site-r1/Categories.astro';
+import CertifiedSteps from '../../../components/proto/home/CertifiedSteps.astro';
+import HomeGuides from '../../../components/proto/site-r1/HomeGuides.astro';
+import Faq from '../../../components/proto/site-r1/Faq.astro';
+import ContainerFilm from '../../../components/proto/r5/ContainerFilm.astro';
+---
+<Proto title="Home · Pallet Euro (prototype)" params={{ entrance: 'A', cats: '1' }}>
+  <script is:inline slot="head">
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('pe-enter');
+  </script>
+  <Entrance />
+  <div class="pe">
+    <SiteHeader overlay />
+    <main>
+      <HeroLoop variant="B" name="fit" bg="#ECE8E1" fx={0.62} pfx={0.72} quoteHref="/prototype/site-r1/contact/"
+        alt="EPAL 1 Euro pallets coming one after another out of a plaster wall, through a hole cut to the pallet's exact end shape" />
+      <MarkFilm />
+      <Categories />
+      <CertifiedSteps />
+      <HomeGuides />
+      <Faq />
+      <ContainerFilm />
+    </main>
+    <SiteFooter />
+  </div>
+  <Picker replay="Play entrance again" switches={[
+    { param: 'entrance', label: 'Entrance', options: [
+      { key: 'A', name: 'Sliced' }, { key: 'B', name: 'Doors' }, { key: 'C', name: 'Exact fit' },
+      { key: 'D', name: 'Engraved' }, { key: 'E', name: 'Horizon' }, { key: 'F', name: 'Forks' }] },
+    { param: 'cats', label: 'Categories', options: [
+      { key: '1', name: 'Index' }, { key: '2', name: 'Line-up' }, { key: '3', name: 'Expand' }] },
+  ]} />
+</Proto>
+
+<style is:global>
+  /* the headline rises as the entrance lifts away */
+  html.pe-enter .pe .hc { --hc-delay: 1.2s; }
+  @media (max-width: 900px) { html.pe-enter .pe .hc { --hc-delay: 0.7s; } }
+</style>

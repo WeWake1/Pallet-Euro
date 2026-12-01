@@ -1,165 +1,41 @@
 ---
-// PROTOTYPE (2026-11-30) · About (/about/), three directions (Page.astro). Approved pieces: before and after (#61) and
-// "The industries" (#79). Company facts the owner has not sent yet (round 2: founding, experience, factory figures) are
-// visible {{placeholders}} (hard rule 4); nothing here names or hints at any other company (hard rule 1). The order
-// steps are a draft for the owner to correct.
-import Page from '../../components/proto/site/Page.astro';
-import Icon from '../../components/proto/Icon.astro';
+// PROTOTYPE (2026-12-01) · About (/about/), round 2 (round 1: /prototype/site-r1/about/). Approved pieces: before and
+// after (#61), "The industries" (#79), the five order steps (#136). Company facts the owner has not sent are visible
+// {{placeholders}} (hard rule 4); nothing names or hints at any other company (hard rule 1).
+import Shell from '../../components/proto/site/v2/Shell.astro';
+import Head from '../../components/proto/site/v2/Head.astro';
+import Band from '../../components/proto/site/v2/Band.astro';
+import List from '../../components/proto/site/v2/List.astro';
 import BeforeAfter from '../../components/proto/inner/BeforeAfter.astro';
 import IndustriesFilm from '../../components/proto/site/IndustriesFilm.astro';
+import Icon from '../../components/proto/Icon.astro';
 import { SITE } from '../../data/site';
 
 const B = '/prototype';
-const lede = 'Pallet Euro Packaging is a new Indian company built to make one thing properly: EPAL pallets, to the European Pallet Association’s drawings, for exporters in India and the companies that supply Europe.';
-const story = '{{How Pallet Euro began, and the team’s years in pallet making: to confirm}}';
 const facts: [string, string][] = [
-  ['Registered name', SITE.legalName],
-  ['Factory', '{{city, state}}'],
-  ['Factory area', '{{area}}'],
-  ['Capacity', '{{pallets per day}}'],
-  ['Heat treatment', '{{HT chamber, capacity}}'],
-  ['People', '{{team size}}'],
-  ['EPAL licence', '{{licence number, once issued}}'],
+  ['Registered name', SITE.legalName], ['Factory', '{{city, state}}'], ['Factory area', '{{area}}'], ['Capacity', '{{pallets per day}}'],
+  ['Heat treatment', '{{HT chamber, capacity}}'], ['People', '{{team size}}'], ['EPAL licence', '{{licence number, once issued}}'],
 ];
-const steps = [
-  ['Tell us what you need', 'The pallet (or your drawing), the quantity, where it goes and when.'],
-  ['Drawing and price', 'We confirm the specification and send the quotation. {{response time}}'],
-  ['Production', 'Built to the drawing, checked board by board. {{lead time}}'],
-  ['Heat treatment and marks', 'Heat treated to ISPM 15 where the pallet travels abroad, and marked.'],
-  ['Loading', 'Loaded for your truck or container. {{delivery terms}}'],
+const steps: [string, string][] = [
+  ['1 · Tell us what you need', 'The pallet or your drawing, the quantity, where it goes and when'],
+  ['2 · Drawing and price', 'We confirm the specification and send the quotation'],
+  ['3 · Production', 'Built to the drawing, checked board by board'],
+  ['4 · Heat treatment and marks', 'ISPM 15 for pallets that travel abroad, then marked'],
+  ['5 · Loading', 'Loaded for your truck or container'],
 ];
-const ph = (v: string) => v.includes('{{');
 const schema = [{ '@type': 'AboutPage', name: 'About Pallet Euro Packaging', about: { '@type': 'Organization', name: SITE.name, legalName: SITE.legalName } }];
 ---
-<Page title="About" current="about" crumbs={[{ name: 'About', href: '/about/' }]} schema={schema}>
-
-  <!-- ================= A · Showroom ================= -->
-  <div class="variant" data-variant="A">
-    <section class="a-head">
-      <div>
-        <span class="label">About</span>
-        <h1>Built around one standard.</h1>
-        <p class="lede">{lede}</p>
-        <p class="lede"><mark>{story}</mark></p>
-      </div>
-      <div class="a-pic ab-pic"><img src="/dev/r5/worlds/india.webp" srcset="/dev/r5/worlds/india-sm.webp 1200w, /dev/r5/worlds/india.webp 2400w" sizes="(max-width: 1100px) 92vw, 46vw" width="2400" height="1350" alt="An EPAL 1 pallet in a pale stone room, morning light through a jaali throwing a star pattern" /></div>
-    </section>
-    <BeforeAfter />
-    <IndustriesFilm />
-    <section class="a-sec mist" aria-labelledby="a-fac">
-      <div class="a-sec-head"><h2 class="h2" id="a-fac">The factory.</h2><p>The figures we will publish once they are final.</p></div>
-      <dl class="ab-facts">{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{ph(v) ? <mark>{v}</mark> : v}</dd></div>)}</dl>
-    </section>
-    <section class="a-sec" aria-labelledby="a-steps">
-      <div class="a-sec-head"><h2 class="h2" id="a-steps">How an order runs.</h2><p>Five steps from your enquiry to a loaded container. <mark>{'{{draft: to confirm}}'}</mark></p></div>
-      <ol class="ab-steps">{steps.map(([t, d], i) => <li><span class="n">{i + 1}</span><b>{t}</b><p>{ph(d) ? <Fragment>{d.split('{{')[0]}<mark>{'{{' + d.split('{{')[1]}</mark></Fragment> : d}</p></li>)}</ol>
-      <div class="ab-cta"><a class="btn primary" href={B + '/contact/'}>Request a quote</a><a class="more" href={B + '/certifications/'}>Our certificates <Icon name="arrow-right" size={18} /></a></div>
-    </section>
-  </div>
-
-  <!-- ================= B · Drawing office ================= -->
-  <div class="variant" data-variant="B">
-    <section class="b-head">
-      <h1>About Pallet Euro Packaging</h1>
-      <p class="lede">{lede}</p>
-      <dl class="b-tb" style="--cols:4">
-        <div><dt>Registered name</dt><dd>{SITE.legalName}</dd></div>
-        <div><dt>Founded</dt><dd><mark>{'{{year}}'}</mark></dd></div>
-        <div><dt>Factory</dt><dd><mark>{'{{city}}'}</mark></dd></div>
-        <div><dt>Focus</dt><dd>EPAL pallets</dd></div>
-      </dl>
-    </section>
-    <section class="b-sec" aria-labelledby="b-co">
-      <p class="b-no"><b>01</b>Company</p>
-      <div><h2 id="b-co">Why a company for one pallet</h2><p class="b-intro">{lede}</p><p class="b-intro"><mark>{story}</mark></p></div>
-    </section>
-    <section class="b-sec flush" aria-label="Before and after">
-      <p class="b-no"><b>02</b>Standard</p>
-      <div class="b-embed"><BeforeAfter /></div>
-    </section>
-    <section class="b-sec flush" aria-label="Industries">
-      <p class="b-no"><b>03</b>Industries</p>
-      <div class="b-embed"><IndustriesFilm /></div>
-    </section>
-    <section class="b-sec" aria-labelledby="b-fac">
-      <p class="b-no"><b>04</b>Factory</p>
-      <div>
-        <h2 id="b-fac">Factory data</h2>
-        <table class="b-table ab-t"><tbody>{facts.map(([k, v]) => <tr><th scope="row">{k}</th><td>{ph(v) ? <mark>{v}</mark> : v}</td></tr>)}</tbody></table>
-      </div>
-    </section>
-    <section class="b-sec" aria-labelledby="b-steps">
-      <p class="b-no"><b>05</b>Order</p>
-      <div>
-        <h2 id="b-steps">From enquiry to container <mark>{'{{draft}}'}</mark></h2>
-        <ol class="b-steps">{steps.map(([t, d], i) => <li><span class="n">{String(i + 1).padStart(2, '0')}</span><b>{t}</b><span class="d">{ph(d) ? <Fragment>{d.split('{{')[0]}<mark>{'{{' + d.split('{{')[1]}</mark></Fragment> : d}</span></li>)}</ol>
-        <div class="b-cta"><a class="b-btn" href={B + '/contact/'}>Request a quote <Icon name="arrow-right" size={18} /></a></div>
-      </div>
-    </section>
-  </div>
-
-  <!-- ================= C · Statement ================= -->
-  <div class="variant" data-variant="C">
-    <section class="c-hero">
-      <img src="/dev/r5/worlds/india.webp" alt="" width="2400" height="1350" fetchpriority="high" />
-      <div class="in"><h1>Built around one standard.</h1><p class="lede">{lede}</p></div>
-    </section>
-    <section class="c-band">
-      <p class="c-cond">One pallet, made properly.</p>
-      <p><mark class="on-blue">{story}</mark></p>
-    </section>
-    <BeforeAfter />
-    <IndustriesFilm tone="blue" heading="Every industry ships on it." />
-    <section class="c-sec" aria-labelledby="c-fac">
-      <h2 class="c-cond h" id="c-fac">The factory</h2>
-      <dl class="c-facts">{facts.map(([k, v]) => <div><dt>{k}</dt><dd class="c-cond">{ph(v) ? <mark>{v}</mark> : v}</dd></div>)}</dl>
-    </section>
-    <section class="c-band end">
-      <p class="c-cond">Five steps to a loaded container.</p>
-      <ol class="c-steps">{steps.map(([t]) => <li>{t}</li>)}</ol>
-      <div class="c-actions"><a class="c-btn" href={B + '/contact/'}>Request a quote</a><a class="c-btn ghost" href={B + '/certifications/'}>Our certificates</a></div>
-    </section>
-  </div>
-</Page>
-
-<style>
-  .ab-pic img { display: block; width: 100%; height: auto; }
-  .a-head .lede + .lede { margin-top: 14px; }
-  .ab-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; border-top: 1px solid #dde3ec; }
-  .ab-facts div { display: flex; justify-content: space-between; gap: 20px; padding: 18px 0; border-bottom: 1px solid #dde3ec; }
-  .ab-facts dt { color: var(--ink-3); }
-  .ab-facts dd { font-weight: 650; text-align: right; }
-  .ab-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
-  .ab-steps li { display: grid; align-content: start; gap: 10px; padding: 26px 22px; border-radius: 22px; background: var(--mist); }
-  .ab-steps .n { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; background: var(--blue); color: #fff; font-weight: 700; font-size: 15px; }
-  .ab-steps b { font-size: 18px; font-weight: 650; }
-  .ab-steps p { font-size: 15px; line-height: 1.55; color: var(--ink-2); }
-  .ab-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-top: 44px; }
-  .b-sec.flush > div { min-width: 0; }
-  .b-embed :global(.ba), .b-embed :global(.indf) { padding-left: 0; padding-right: 0; padding-top: 0; }
-  .ab-t th { width: 34%; font-size: 12px; }
-  .ab-t td { font-weight: 600; }
-  .b-steps { margin-top: 18px; border-top: 1.5px solid var(--ink); }
-  .b-steps li { display: grid; grid-template-columns: 48px minmax(0, 4fr) minmax(0, 7fr); gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
-  .b-steps .n { color: var(--blue); font-weight: 700; }
-  .b-steps .d { color: var(--ink-2); }
-  .b-cta { margin-top: 30px; }
-  .on-blue { color: #fff; }
-  .c-facts { margin-top: 40px; border-top: 2px solid var(--ink); }
-  .c-facts div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--line); }
-  .c-facts dt { font-size: 13px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
-  .c-facts dd { font-size: clamp(28px, 3vw, 46px); }
-  .c-facts dd mark { font-family: 'Urbanist Variable', sans-serif; font-weight: 500; text-transform: none; font-size: 20px; color: var(--ink-3); }
-  .c-band.end { background: var(--ink); }
-  .c-steps { counter-reset: s; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; margin-top: 36px; }
-  .c-steps li { counter-increment: s; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.3); font-size: 17px; }
-  .c-steps li::before { content: counter(s); display: block; margin-bottom: 8px; font-family: var(--cond); font-weight: 850; font-size: 40px; line-height: 1; opacity: 0.55; }
-  .c-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
-  @media (max-width: 1100px) {
-    .ab-facts { grid-template-columns: minmax(0, 1fr); }
-    .ab-steps, .c-steps { grid-template-columns: minmax(0, 1fr); }
-    .b-steps li { grid-template-columns: 40px minmax(0, 1fr); }
-    .b-steps .d { grid-column: 2; }
-    .c-facts div { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  }
-</style>
+<Shell title="About" current="about" crumbs={[{ name: 'About', href: '/about/' }]} schema={schema}>
+  <Head kicker="About" title="Built around one standard."
+    lede="Pallet Euro Packaging is a new Indian company built to make one thing properly: EPAL pallets, to the European Pallet Association’s drawings, for exporters in India and the companies that supply Europe."
+    media={{ kind: 'scene', src: '/dev/r5/worlds/india.webp', srcSm: '/dev/r5/worlds/india-sm.webp', alt: 'An EPAL 1 pallet in a pale stone room, morning light through a jaali throwing a star pattern' }} />
+  <Band big="One pallet, made properly." sub="{{How Pallet Euro began, and the team’s years in pallet making: to confirm}}" />
+  <BeforeAfter />
+  <IndustriesFilm />
+  <List heading="The factory." intro="The figures we will publish once they are final." rows={facts} />
+  <List heading="How an order runs." intro="Five steps from your enquiry to a loaded container." rows={steps} />
+  <Band big="Your next container, on our pallets." tone="ink">
+    <a class="btn primary" href={B + '/contact/'}>Request a quote</a>
+    <a class="more" href={B + '/certifications/'}>Our certificates <Icon name="arrow-right" size={18} /></a>
+  </Band>
+</Shell>

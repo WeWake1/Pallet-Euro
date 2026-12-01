@@ -225,7 +225,7 @@ Shown as blue steel bars on a board-formed concrete wall in low sun and burnt in
 About 40 other abstract ideas were sketched and dropped before showing (reasons in `docs/decisions.md`, 2026-11-28).
 
 
-## Site round 1 · the whole site, three directions (30 Nov 2026, awaiting the owner’s picks #127–#138)
+## Site round 1 · the whole site, three directions (30 Nov 2026; turned down 1 Dec: “not a huge fan”, archived at `/prototype/site-r1/`)
 
 Folder: `site-round-1/` (screenshots). The owner asked for everything except the logo: hero B for now, the five categories, an entrance, the Mark less zoomed in and smoother, and several versions of every page.
 
@@ -257,3 +257,29 @@ Then the Mark (second cut: 0.75 m from the block, no flight under the deck, 497 
 | C | Statement | Editorial: condensed capitals, full-bleed photoreal scenes, deep-blue bands (Golden Pallet) |
 
 Claude’s recommendation (not the owner’s): entrance C, categories 1, inner pages A with B’s drawing and specification table on product and category pages.
+
+## Site round 2 · bolder, simpler, closer to the references (1 Dec 2026, awaiting the owner’s picks #143–#145)
+
+Folder: `site-round-2/` (screenshots; `chip-blocks-review.webp` is the board that approved the pressed-chip EPAL blocks). The owner asked for more photoreal and motion, bolder and simpler, more distinctive, closer to the references (#142). The three reference sites were studied page by page first (screenshots kept out of this public repo).
+
+| | Entrance | Idea |
+|---|---|---|
+| G | Exact fit, in depth | Round 1's C with a real wall: the opening's face and back edge grow apart as the camera passes through |
+| H | Conveyor | The EPAL 1 end profile streams under the name, faster and faster, and carries the blue away |
+| I | Through the name | The letters become windows onto the page; the camera flies through the E of EURO |
+| J | Dock door | A roller shutter with the name rolls up over its drum, slat by slat |
+| K | Pressed | A plate presses the name into the blue, which then lifts away |
+
+| | Categories | Idea |
+|---|---|---|
+| 4 | One a screen | Each category a full screen: huge name, huge pallet; the next slides over it on computers |
+| 5 | Big list | Five huge names, full width; the picture follows the pointer |
+| 6 | Five tiles | Five big tiles, EPAL twice the size on deep blue |
+
+| | Inner pages | After |
+|---|---|---|
+| D | Billboard: full-bleed photoreal heads, huge condensed capitals, deep-blue bands, square tiles | Golden Pallet |
+| E | Gallery: huge sentence-case type on white, very large rounded photographs, plain lists | We Are Pallets |
+| F | Monument: centred, white space, the pallet as an object, a sideways product rail | Jay Wood |
+
+All inner pages share one markup (five blocks); the looks are layout, type and colour. Claude’s recommendation (not the owner’s): entrance G, categories 4, inner pages D.

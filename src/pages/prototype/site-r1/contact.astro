@@ -1,0 +1,120 @@
+---
+// PROTOTYPE (2026-11-30) · Contact and quotes (/contact/), three directions (Page.astro). The quote form is the page's
+// job; the company's phone, email, WhatsApp and address are visible {{placeholders}} until the owner sends them.
+import Page from '../../../components/proto/site-r1/Page.astro';
+import Icon from '../../../components/proto/Icon.astro';
+import QuoteForm from '../../../components/proto/site-r1/QuoteForm.astro';
+import { SITE } from '../../../data/site';
+
+const details: { k: string; v: string; icon: string }[] = [
+  { k: 'Phone', v: SITE.phone, icon: 'phone' },
+  { k: 'WhatsApp', v: '{{WhatsApp}}', icon: 'whatsapp-logo' },
+  { k: 'Email', v: SITE.email, icon: 'envelope-simple' },
+  { k: 'Factory', v: SITE.address, icon: 'map-pin' },
+  { k: 'Hours', v: '{{working hours}}', icon: 'clock' },
+];
+const lede = 'Tell us the pallet, how many, and where it goes. We reply with a price and, for a pallet made to your size, a drawing to approve.';
+const reply = '{{reply time, e.g. within one working day}}';
+const schema = [{ '@type': 'ContactPage', name: 'Contact and quotes', about: { '@type': 'Organization', name: SITE.name } }];
+---
+<Page title="Request a quote" current="contact" crumbs={[{ name: 'Contact', href: '/contact/' }]} schema={schema}>
+
+  <!-- ================= A · Showroom ================= -->
+  <div class="variant" data-variant="A">
+    <section class="ca">
+      <div class="ca-side">
+        <span class="label">Contact</span>
+        <h1>Request a quote.</h1>
+        <p class="lede">{lede}</p>
+        <p class="reply"><Icon name="clock" size={18} /> <mark>{reply}</mark></p>
+        <ul class="ca-det">
+          {details.map((d) => <li><Icon name={d.icon} size={22} /><span><b>{d.k}</b><mark>{d.v}</mark></span></li>)}
+        </ul>
+      </div>
+      <div class="ca-form"><QuoteForm id="qa" look="a" /></div>
+    </section>
+  </div>
+
+  <!-- ================= B · Drawing office ================= -->
+  <div class="variant" data-variant="B">
+    <section class="b-head">
+      <h1>Request a quote</h1>
+      <p class="lede">{lede}</p>
+      <dl class="b-tb" style="--cols:4">
+        <div><dt>Phone</dt><dd><mark>{SITE.phone}</mark></dd></div>
+        <div><dt>WhatsApp</dt><dd><mark>{'{{WhatsApp}}'}</mark></dd></div>
+        <div><dt>Email</dt><dd><mark>{SITE.email}</mark></dd></div>
+        <div><dt>Reply</dt><dd><mark>{'{{reply time}}'}</mark></dd></div>
+      </dl>
+    </section>
+    <section class="b-sec" aria-label="Enquiry form">
+      <p class="b-no"><b>01</b>Enquiry</p>
+      <div class="cb-form"><QuoteForm id="qb" look="b" /></div>
+    </section>
+    <section class="b-sec" aria-labelledby="cb-fac">
+      <p class="b-no"><b>02</b>Factory</p>
+      <div>
+        <h2 id="cb-fac">Factory</h2>
+        <table class="b-table cb-t"><tbody>
+          <tr><th scope="row">Address</th><td><mark>{SITE.address}</mark></td></tr>
+          <tr><th scope="row">Hours</th><td><mark>{'{{working hours}}'}</mark></td></tr>
+          <tr><th scope="row">Directions</th><td><mark>{'{{map link}}'}</mark></td></tr>
+        </tbody></table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= C · Statement ================= -->
+  <div class="variant" data-variant="C">
+    <section class="cc">
+      <div class="cc-side">
+        <img src="/dev/r8/scenes/still.webp" srcset="/dev/r8/scenes/still-sm.webp 1200w, /dev/r8/scenes/still.webp 2400w" sizes="(max-width: 1100px) 100vw, 50vw" width="2400" height="1350" alt="A deep-blue shipping container with its doors open, loaded with pallets of cartons" />
+        <div class="in">
+          <h1 class="c-cond">Request a quote</h1>
+          <p>{lede}</p>
+          <ul>{details.map((d) => <li><b>{d.k}</b><mark class="on-blue">{d.v}</mark></li>)}</ul>
+        </div>
+      </div>
+      <div class="cc-form"><QuoteForm id="qc" look="c" /></div>
+    </section>
+  </div>
+</Page>
+
+<style>
+  /* A */
+  .ca { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; padding: 40px var(--pad) 110px; align-items: start; }
+  .ca-side { position: sticky; top: 110px; }
+  .ca h1 { margin-top: 12px; font-size: clamp(42px, 4.6vw, 70px); line-height: 1.02; font-weight: 600; letter-spacing: -0.035em; }
+  .ca .lede { margin-top: 20px; font-size: 18px; line-height: 1.6; color: var(--ink-2); max-width: 30em; }
+  .reply { display: flex; align-items: center; gap: 8px; margin-top: 18px; color: var(--ink-2); }
+  .reply :global(svg) { color: var(--blue); }
+  .ca-det { margin-top: 32px; border-top: 1px solid var(--line); }
+  .ca-det li { display: flex; gap: 16px; align-items: flex-start; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .ca-det li :global(svg) { color: var(--blue); margin-top: 2px; }
+  .ca-det span { display: grid; gap: 2px; }
+  .ca-det b { font-size: 13px; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+  .ca-form { padding: 40px; border-radius: 28px; background: var(--mist); }
+  /* B */
+  .cb-form { max-width: 860px; }
+  .cb-t th { width: 30%; font-size: 12px; }
+  /* C */
+  .cc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: calc(100vh - 80px); }
+  .cc-side { position: relative; display: flex; align-items: flex-end; padding: 64px var(--pad); background: var(--blue); color: #fff; overflow: hidden; }
+  .cc-side img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.5; mix-blend-mode: multiply; }
+  .cc-side .in { position: relative; }
+  .cc h1 { font-size: clamp(64px, 8vw, 136px); }
+  .cc-side p { margin-top: 22px; max-width: 30em; font-size: 18px; line-height: 1.6; color: rgba(255, 255, 255, 0.88); }
+  .cc-side ul { margin-top: 30px; border-top: 1px solid rgba(255, 255, 255, 0.3); }
+  .cc-side li { display: flex; justify-content: space-between; gap: 18px; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.18); }
+  .cc-side li b { font-weight: 600; color: rgba(255, 255, 255, 0.7); }
+  .on-blue { color: #fff; }
+  .cc-form { padding: 64px var(--pad); }
+  @media (max-width: 1100px) {
+    .ca, .cc { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+    .ca-side { position: static; }
+    .ca-form { padding: 24px 18px; border-radius: 20px; }
+    .cc { min-height: 0; }
+    .cc-side { padding: 72px var(--pad) 48px; }
+    .cc-form { padding: 40px var(--pad) 72px; }
+  }
+</style>

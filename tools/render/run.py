@@ -80,6 +80,9 @@ PRESETS = {
     # logo round L3 "The Bridge": the symbol in steel on board-formed concrete, and burnt into a pallet block
     **{f"logo-r3-{job}-{k}": ("logo_r3.py", "public/dev/logo/r3", "2400x1600", 96, 92, ["--job", job, "--key", k], "photos")
        for job in ("wall", "block") for k in ("A", "B")},
+    # check (2026-12-01): EPAL-family blocks in pressed wood chips, before everything is re-rendered with them
+    **{f"chipcheck-{v}": ("chipcheck.py", "tools/render/out/chipcheck", "1600x1000", 128, 90, ["--view", v], None)
+       for v in ("whole", "corner", "centre")},
     # home page (2026-11-30): the five product categories, same camera and scale, transparent with a contact shadow
     **{f"cats-{it}": ("categories.py", "public/dev/home/cats", "1600x1200", 128, 88,
                       ["--item", it, "--recipe", rec], "photos")
@@ -97,6 +100,7 @@ GROUPS = {"xray": ["xray-photo", "xray-xray", "xray-ids"], "worlds": ["europe", 
           "r11": ["r11-sliced", "r11-fit", "r11-infinity", "r11-silk", "r11-dominoes"],
           "logo-r3": [f"logo-r3-{j}-{k}" for j in ("wall", "block") for k in ("A", "B")],
           "cats": [f"cats-{it}" for it in ("epal", "used", "custom", "compressed", "collar")],
+          "chipcheck": [f"chipcheck-{v}" for v in ("whole", "corner", "centre")],
           "r11-opening": [f"r11-open-{pl}-{ps}" for ps in ("seg", "portal", "portal2") for pl in ("factory", "india", "port", "europe")],
           "all": list(PRESETS)}
 

@@ -1,183 +1,58 @@
 ---
-// PROTOTYPE (2026-11-30) · Certifications (/certifications/), three directions (Page.astro). Hard rule 3: only what is
-// issued to Pallet Euro Packaging itself, each with number, issuer, valid-until date and a Verify link to the official
-// register; no ISO logo; FSC/PEFC logos only with a licence code and approval; the EPAL licence is applied for, not
-// granted (hard rule 2). Every number here is a placeholder from src/data/certificates.ts until the owner sends the real
-// ones (round 2, question 4). One page per certificate follows once they exist.
-import Page from '../../components/proto/site/Page.astro';
-import Icon from '../../components/proto/Icon.astro';
+// PROTOTYPE (2026-12-01) · Certifications (/certifications/), round 2 (round 1: /prototype/site-r1/certifications/).
+// Hard rule 3: only certificates issued to Pallet Euro Packaging, each with number, issuer, validity and a Verify link to
+// the official register; no ISO logo; the EPAL licence is applied for, not granted (hard rule 2). Every number is a
+// placeholder from src/data/certificates.ts until the owner sends the real ones.
+import Shell from '../../components/proto/site/v2/Shell.astro';
+import Head from '../../components/proto/site/v2/Head.astro';
+import Split from '../../components/proto/site/v2/Split.astro';
+import Band from '../../components/proto/site/v2/Band.astro';
 import GuideDiagram from '../../components/proto/site/GuideDiagram.astro';
+import Icon from '../../components/proto/Icon.astro';
 import { CERTS } from '../../data/certificates';
 
 const B = '/prototype';
-const lede = 'Every certificate here is issued to Pallet Euro Packaging. Each shows its number, who issued it and until when it is valid, with a link to the register where you can check it yourself.';
 const isPh = (v: string) => v.includes('{{') || /X/.test(v) || /0X|00-00|C000000/.test(v);
-const steps = [
-  ['Read the middle block', 'The EPAL ID branded there gives the producer’s licence number, the year and the month.'],
-  ['Open EPAL’s register', 'EPAL’s public licensee search lists every licensed producer and repairer.'],
-  ['Search the number', 'Filter by country (India) or enter the licence number, and check the name and the licence types.'],
-];
 const schema = [{ '@type': 'WebPage', name: 'Certifications', about: { '@type': 'Organization', name: 'Pallet Euro Packaging' } }];
 ---
-<Page title="Certifications" current="certifications" crumbs={[{ name: 'Certifications', href: '/certifications/' }]} schema={schema}>
-
-  <!-- ================= A · Showroom ================= -->
-  <div class="variant" data-variant="A">
-    <section class="a-head">
-      <div>
-        <span class="label">Certifications</span>
-        <h1>Certificates you can check.</h1>
-        <p class="lede">{lede}</p>
-      </div>
-      <div class="a-pic ce-pic"><img src="/dev/r9/macro.webp" srcset="/dev/r9/macro-sm.webp 1200w, /dev/r9/macro.webp 2400w" sizes="(max-width: 1100px) 92vw, 46vw" width="2400" height="1350" alt="Close-up of the corner block of an EPAL 1 pallet with the EPAL mark branded into the wood" /></div>
-    </section>
-    <section class="a-sec" aria-label="Certificates">
-      <ul class="ce-grid">
-        {CERTS.map((c) => (
-          <li>
-            <h2>{c.name}</h2>
-            <p class="iss">{c.issuer.includes('{{') ? <mark>{c.issuer}</mark> : c.issuer}</p>
-            <dl>
-              <div><dt>Number</dt><dd>{isPh(c.number) ? <mark>{c.number}</mark> : c.number}</dd></div>
-              <div><dt>Valid</dt><dd>{isPh(c.valid) ? <mark>{c.valid}</mark> : c.valid}</dd></div>
-            </dl>
-            {c.verifyUrl ? <a class="btn sm outline" href={c.verifyUrl} rel="noopener">Verify on {c.verifyLabel} <Icon name="arrow-up-right" size={16} /></a> : <span class="muted">Shown on request</span>}
-          </li>
-        ))}
-      </ul>
-    </section>
-    <section class="a-sec mist" aria-labelledby="ce-how">
-      <div class="ce-how">
-        <div>
-          <h2 class="h2" id="ce-how">Check any EPAL pallet in three steps.</h2>
-          <ol>{steps.map(([t, d], i) => <li><span class="n">{i + 1}</span><span><b>{t}</b>{d}</span></li>)}</ol>
-          <a class="more" href="https://www.epal-pallets.org/eu-en/licensee-search" rel="noopener">EPAL licensee search <Icon name="arrow-up-right" size={18} /></a>
-        </div>
-        <div class="dgw"><GuideDiagram kind="marks" /></div>
-      </div>
-    </section>
-  </div>
-
-  <!-- ================= B · Drawing office ================= -->
-  <div class="variant" data-variant="B">
-    <section class="b-head">
-      <h1>Certifications</h1>
-      <p class="lede">{lede}</p>
-      <dl class="b-tb" style="--cols:3">
-        <div><dt>Certificates</dt><dd>{CERTS.length}</dd></div>
-        <div><dt>Checked through</dt><dd>The issuer’s own register</dd></div>
-        <div><dt>EPAL licence</dt><dd><mark>{'{{applied for; number once issued}}'}</mark></dd></div>
-      </dl>
-    </section>
-    <section class="b-sec" aria-labelledby="cb-reg">
-      <p class="b-no"><b>01</b>Register</p>
-      <div>
-        <h2 id="cb-reg">Certificates</h2>
-        <table class="b-table">
-          <thead><tr><th scope="col">Certificate</th><th scope="col">Issued by</th><th scope="col">Number</th><th scope="col">Valid</th><th scope="col">Check</th></tr></thead>
-          <tbody>
-            {CERTS.map((c) => (
-              <tr>
-                <td><b>{c.name}</b></td>
-                <td class="muted">{c.issuer.includes('{{') ? <mark>{c.issuer}</mark> : c.issuer}</td>
-                <td>{isPh(c.number) ? <mark>{c.number}</mark> : c.number}</td>
-                <td>{isPh(c.valid) ? <mark>{c.valid}</mark> : c.valid}</td>
-                <td>{c.verifyUrl ? <a href={c.verifyUrl} rel="noopener">Verify <Icon name="arrow-up-right" size={14} /></a> : <span class="muted">On request</span>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-    <section class="b-sec" aria-labelledby="cb-how">
-      <p class="b-no"><b>02</b>Procedure</p>
-      <div class="cb-split">
-        <div>
-          <h2 id="cb-how">Checking an EPAL pallet</h2>
-          <ol class="b-steps">{steps.map(([t, d], i) => <li><span class="n">{String(i + 1).padStart(2, '0')}</span><b>{t}</b><span class="d">{d}</span></li>)}</ol>
-        </div>
-        <div class="b-sheet pad"><GuideDiagram kind="marks" /></div>
-      </div>
-    </section>
-    <section class="b-sec" aria-labelledby="cb-rules">
-      <p class="b-no"><b>03</b>Notes</p>
-      <div>
-        <h2 id="cb-rules">What this page shows</h2>
-        <ul class="b-notes">
-          <li>Only certificates issued to Pallet Euro Packaging itself.</li>
-          <li>Each with its number, its issuer and its validity, linked to the register that issued it.</li>
-          <li>Certification marks only where the certifier allows their use.</li>
-        </ul>
-      </div>
-    </section>
-  </div>
-
-  <!-- ================= C · Statement ================= -->
-  <div class="variant" data-variant="C">
-    <section class="c-hero">
-      <img src="/dev/r9/macro.webp" alt="" width="2400" height="1350" fetchpriority="high" />
-      <div class="in"><h1>Certificates you can check</h1><p class="lede">{lede}</p></div>
-    </section>
-    <section class="c-sec" aria-label="Certificates">
-      <ul class="cc-list">
-        {CERTS.map((c) => (
-          <li>
-            <h2 class="c-cond">{c.short}</h2>
-            <div class="m"><b>{c.name}</b><span>{c.issuer.includes('{{') ? <mark>{c.issuer}</mark> : c.issuer}</span><span>No. {isPh(c.number) ? <mark>{c.number}</mark> : c.number} · {isPh(c.valid) ? <mark>{c.valid}</mark> : c.valid}</span></div>
-            {c.verifyUrl ? <a class="c-btn blue" href={c.verifyUrl} rel="noopener">Verify <Icon name="arrow-up-right" size={16} /></a> : <span class="muted">On request</span>}
-          </li>
-        ))}
-      </ul>
-    </section>
-    <section class="c-band">
-      <p class="c-cond">Read the block. Check the register.</p>
-      <ol class="c-steps">{steps.map(([t, d]) => <li><b>{t}</b><span>{d}</span></li>)}</ol>
-      <div class="c-actions"><a class="c-btn" href="https://www.epal-pallets.org/eu-en/licensee-search" rel="noopener">EPAL licensee search</a><a class="c-btn ghost" href={B + '/guides/reading-the-marks-on-an-epal-pallet/'}>How to read the marks</a></div>
-    </section>
-  </div>
-</Page>
+<Shell title="Certifications" current="certifications" crumbs={[{ name: 'Certifications', href: '/certifications/' }]} schema={schema}>
+  <Head kicker="Certifications" title="Certificates you can check."
+    lede="Every certificate here is issued to Pallet Euro Packaging. Each shows its number, who issued it and until when it is valid, with a link to the register where you can check it yourself."
+    media={{ kind: 'scene', src: '/dev/r9/macro.webp', srcSm: '/dev/r9/macro-sm.webp', alt: 'Close-up of the corner block of an EPAL 1 pallet with the EPAL mark branded into the wood' }} />
+  <section class="cx" aria-label="Certificates">
+    <ul>
+      {CERTS.map((c) => (
+        <li>
+          <h2>{c.short}</h2>
+          <div class="m">
+            <b>{c.name}</b>
+            <span>{c.issuer.includes('{{') ? <mark>{c.issuer}</mark> : c.issuer}</span>
+            <span class="tnum">No. {isPh(c.number) ? <mark>{c.number}</mark> : c.number} · {isPh(c.valid) ? <mark>{c.valid}</mark> : c.valid}</span>
+          </div>
+          {c.verifyUrl ? <a class="verify" href={c.verifyUrl} rel="noopener">Verify <Icon name="arrow-up-right" size={18} /></a> : <span class="muted">On request</span>}
+        </li>
+      ))}
+    </ul>
+  </section>
+  <Split heading="Read the block. Check the register." pad flip>
+    <GuideDiagram kind="marks" slot="media" />
+    <p>The middle block of every EPAL pallet carries the producer’s licence number, the year and the month. Enter the number in EPAL’s public licensee search to see who made it.</p>
+    <div class="h-act"><a class="more" href="https://www.epal-pallets.org/eu-en/licensee-search" rel="noopener">EPAL licensee search <Icon name="arrow-up-right" size={18} /></a></div>
+  </Split>
+  <Band big="Ask for any certificate." sub="Scans and audit dates on request." tone="ink">
+    <a class="btn primary" href={B + '/contact/'}>Contact us</a>
+  </Band>
+</Shell>
 
 <style>
-  .ce-pic img { display: block; width: 100%; height: auto; }
-  .ce-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-  .ce-grid li { display: grid; align-content: start; gap: 12px; padding: 30px; border: 1px solid var(--line); border-radius: 24px; }
-  .ce-grid h2 { font-size: 24px; font-weight: 650; letter-spacing: -0.01em; }
-  .iss { color: var(--ink-2); }
-  .ce-grid dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .ce-grid dt { font-size: 12px; font-weight: 750; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
-  .ce-grid dd { margin-top: 4px; font-weight: 650; }
-  .ce-grid .btn { justify-self: start; margin-top: 6px; }
-  .ce-how { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: center; }
-  .ce-how ol { margin: 28px 0; border-top: 1px solid #dde3ec; }
-  .ce-how li { display: flex; gap: 18px; padding: 18px 0; border-bottom: 1px solid #dde3ec; }
-  .ce-how .n { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 999px; background: var(--blue); color: #fff; font-weight: 700; }
-  .ce-how li span:last-child { display: grid; gap: 4px; color: var(--ink-2); }
-  .ce-how li b { color: var(--ink); font-size: 17px; }
-  .dgw { padding: 28px; border-radius: 24px; background: #fff; }
-  .b-table td a { display: inline-flex; align-items: center; gap: 4px; color: var(--blue); }
-  .cb-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: start; }
-  .b-sheet.pad { padding: 20px; }
-  .b-steps { margin-top: 18px; border-top: 1.5px solid var(--ink); }
-  .b-steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-  .b-steps .n { grid-row: span 2; color: var(--blue); font-weight: 700; }
-  .b-steps .d { color: var(--ink-2); font-size: 15.5px; }
-  .b-notes { margin-top: 18px; border-top: 1.5px solid var(--ink); }
-  .b-notes li { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 16.5px; }
-  .cc-list { border-top: 2px solid var(--ink); }
-  .cc-list li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) auto; gap: 32px; align-items: center; padding: 26px 0; border-bottom: 1px solid var(--line); }
-  .cc-list h2 { font-size: clamp(40px, 4.4vw, 72px); color: var(--blue); }
-  .cc-list .m { display: grid; gap: 4px; color: var(--ink-2); }
-  .cc-list .m b { color: var(--ink); font-size: 18px; }
-  .c-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 36px; }
-  .c-steps li { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.3); color: rgba(255, 255, 255, 0.85); }
-  .c-steps b { color: #fff; font-size: 19px; }
-  .c-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
-  @media (max-width: 1100px) {
-    .ce-grid, .ce-how, .cb-split, .c-steps { grid-template-columns: minmax(0, 1fr); }
-    .cc-list li { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-    .cc-list .c-btn { justify-self: start; }
-  }
-  @media (max-width: 640px) {
-    .b-table th:nth-child(2), .b-table td:nth-child(2) { display: none; }
-  }
+  .cx { padding: 96px var(--pad); }
+  .cx ul { border-top: 2px solid var(--ink); }
+  .cx li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) auto; gap: 32px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--line); }
+  .cx h2 { font-size: clamp(32px, 3.4vw, 56px); line-height: 0.95; font-weight: 650; letter-spacing: -0.04em; }
+  .cx .m { display: grid; gap: 4px; color: var(--ink-2); }
+  .cx .m b { color: var(--ink); font-size: 18px; }
+  .cx .verify { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; color: var(--blue); text-decoration: none; }
+  :global(html[data-variant="D"]) .cx h2 { font-family: var(--cond); font-weight: 850; text-transform: uppercase; color: var(--blue); font-size: clamp(36px, 4vw, 68px); }
+  :global(html[data-variant="F"]) .cx ul { max-width: 980px; margin: 0 auto; }
+  @media (max-width: 900px) { .cx li { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
 </style>

@@ -260,6 +260,233 @@ def wood_material(name, kind="pine", tint=1.0):
     return m
 
 
+def chip_material(name="block_chip", age=0.0, size=1.0, press=False):
+    """Blocks of EPAL-family pallets: wood chips pressed with resin, as on EPAL's own product photos and marking sheets
+    (checked 2026-12-01: EPAL 1, 2, 3 and CP1 all show chip blocks). Pale tan, speckled with lighter and darker flakes of
+    a few millimetres and the odd dark chip; a pressed, fairly smooth surface. World-space pattern, so no two blocks match.
+    `age` (0 new .. 1 old) greys and soils it for used pallets; `size` scales the chips; `press` gives the warmer, golden
+    tan of a moulded presswood pallet (INKA's photos) and darker shading in its deep recesses."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    n.clear()
+    out = n.new("ShaderNodeOutputMaterial")
+    bsdf = n.new("ShaderNodeBsdfPrincipled")
+    l.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    geo_pos = n.new("ShaderNodeNewGeometry").outputs["Position"]
+    # warp the coordinates a little (irregular flake outlines) and flatten them (chips lie flat in the pressing)
+    warp = n.new("ShaderNodeTexNoise")
+    warp.inputs["Scale"].default_value = 160.0
+    warp.inputs["Detail"].default_value = 2.0
+    l.new(geo_pos, warp.inputs["Vector"])
+    wsub = n.new("ShaderNodeVectorMath"); wsub.operation = "SUBTRACT"
+    l.new(warp.outputs["Color"], wsub.inputs[0]); wsub.inputs[1].default_value = (0.5, 0.5, 0.5)
+    wsc = n.new("ShaderNodeVectorMath"); wsc.operation = "SCALE"
+    l.new(wsub.outputs[0], wsc.inputs[0]); wsc.inputs["Scale"].default_value = 0.0035
+    wadd = n.new("ShaderNodeVectorMath"); wadd.operation = "ADD"
+    l.new(geo_pos, wadd.inputs[0]); l.new(wsc.outputs[0], wadd.inputs[1])
+    flat = n.new("ShaderNodeVectorMath"); flat.operation = "MULTIPLY"
+    l.new(wadd.outputs[0], flat.inputs[0]); flat.inputs[1].default_value = (1.0 / size, 1.35 / size, 3.2 / size)
+    pos = flat.outputs[0]
+
+    def vor(scale, smooth=0.0):
+        v = n.new("ShaderNodeTexVoronoi")
+        if smooth:
+            v.feature = "SMOOTH_F1"
+            v.inputs["Smoothness"].default_value = smooth
+        v.inputs["Scale"].default_value = scale
+        l.new(pos, v.inputs["Vector"])
+        sep = n.new("ShaderNodeSeparateColor")
+        l.new(v.outputs["Color"], sep.inputs["Color"])
+        return v, sep.outputs["Red"]
+
+    def mix_val(a, b, fac):
+        mx = n.new("ShaderNodeMix")
+        mx.data_type = "FLOAT"
+        mx.inputs["Factor"].default_value = fac
+        l.new(a, mx.inputs["A"])
+        l.new(b, mx.inputs["B"])
+        return mx.outputs["Result"]
+
+    fine, r_fine = vor(380.0, 0.15)     # flakes of about 2.5 mm
+    coarse, r_coarse = vor(120.0, 0.3)  # chips of about 8 mm
+    grit = n.new("ShaderNodeTexNoise")
+    grit.inputs["Scale"].default_value = 950.0
+    grit.inputs["Detail"].default_value = 2.0
+    l.new(pos, grit.inputs["Vector"])
+    tone = mix_val(mix_val(r_fine, r_coarse, 0.55), grit.outputs["Fac"], 0.18)
+    ramp = n.new("ShaderNodeValToRGB")
+    els = ramp.color_ramp.elements
+    lo, md, hi = ("#8A5A28", "#B47E40", "#D6A96A") if press else ("#AF7F4B", "#D1A770", "#EACD99")
+    els[0].position, els[0].color = 0.08, (*srgb(lo), 1)
+    els[1].position, els[1].color = 0.92, (*srgb(hi), 1)
+    mid = els.new(0.5)
+    mid.color = (*srgb(md), 1)
+    l.new(tone, ramp.inputs["Fac"])
+    # the odd darker chip and the odd pale fleck, small and soft
+    _, r_spk = vor(300.0, 0.2)
+    spk = n.new("ShaderNodeMapRange")
+    spk.inputs["From Min"].default_value, spk.inputs["From Max"].default_value = 0.972, 0.99
+    spk.inputs["To Max"].default_value = 0.75
+    l.new(r_spk, spk.inputs["Value"])
+    dark = n.new("ShaderNodeMix")
+    dark.data_type = "RGBA"
+    l.new(spk.outputs[0], dark.inputs["Factor"])
+    l.new(ramp.outputs["Color"], dark.inputs["A"])
+    dark.inputs["B"].default_value = (*srgb("#8C6642"), 1)
+    pale = n.new("ShaderNodeMapRange")
+    pale.inputs["From Min"].default_value, pale.inputs["From Max"].default_value = 0.02, 0.006
+    pale.inputs["To Max"].default_value = 0.45
+    l.new(r_spk, pale.inputs["Value"])
+    light = n.new("ShaderNodeMix")
+    light.data_type = "RGBA"
+    l.new(pale.outputs[0], light.inputs["Factor"])
+    l.new(dark.outputs["Result"], light.inputs["A"])
+    light.inputs["B"].default_value = (*srgb("#E9D2A6"), 1)
+    # broad tone drift across a block
+    drift = n.new("ShaderNodeTexNoise")
+    drift.inputs["Scale"].default_value = 7.0
+    drift.inputs["Detail"].default_value = 3.0
+    l.new(geo_pos, drift.inputs["Vector"])
+    dmap = n.new("ShaderNodeMapRange")
+    dmap.inputs["To Min"].default_value, dmap.inputs["To Max"].default_value = 0.94, 1.04
+    l.new(drift.outputs["Fac"], dmap.inputs["Value"])
+    tint = n.new("ShaderNodeMix")
+    tint.data_type = "RGBA"
+    tint.blend_type = "MULTIPLY"
+    tint.inputs["Factor"].default_value = 1.0
+    l.new(light.outputs["Result"], tint.inputs["A"])
+    comb = n.new("ShaderNodeCombineColor")
+    for ch in ("Red", "Green", "Blue"):
+        l.new(dmap.outputs[0], comb.inputs[ch])
+    l.new(comb.outputs["Color"], tint.inputs["B"])
+    col = tint.outputs["Result"]
+    if age > 0:
+        aged = n.new("ShaderNodeMix")
+        aged.data_type = "RGBA"
+        aged.inputs["Factor"].default_value = 0.55 * age
+        l.new(col, aged.inputs["A"])
+        aged.inputs["B"].default_value = (*srgb("#857C6E"), 1)
+        grime = n.new("ShaderNodeTexNoise")
+        grime.inputs["Scale"].default_value = 9.0
+        grime.inputs["Detail"].default_value = 8.0
+        l.new(pos, grime.inputs["Vector"])
+        gr = n.new("ShaderNodeValToRGB")
+        gr.color_ramp.elements[0].position = 0.42
+        gr.color_ramp.elements[0].color = (1, 1, 1, 1)
+        gr.color_ramp.elements[1].position = 0.8
+        gr.color_ramp.elements[1].color = (*srgb("#5E5244"), 1)
+        l.new(grime.outputs["Fac"], gr.inputs["Fac"])
+        soil = n.new("ShaderNodeMix")
+        soil.data_type = "RGBA"
+        soil.blend_type = "MULTIPLY"
+        soil.inputs["Factor"].default_value = 0.8 * age
+        l.new(aged.outputs["Result"], soil.inputs["A"])
+        l.new(gr.outputs["Color"], soil.inputs["B"])
+        col = soil.outputs["Result"]
+    # recesses and the insides of hollow feet fall darker (ambient occlusion)
+    ao = n.new("ShaderNodeAmbientOcclusion")
+    ao.inputs["Distance"].default_value = 0.06 if press else 0.02
+    aor = n.new("ShaderNodeMapRange")
+    aor.inputs["To Min"].default_value = 0.55 if press else 0.8
+    l.new(ao.outputs["AO"], aor.inputs["Value"])
+    aoc = n.new("ShaderNodeCombineColor")
+    for ch in ("Red", "Green", "Blue"):
+        l.new(aor.outputs[0], aoc.inputs[ch])
+    shade = n.new("ShaderNodeMix")
+    shade.data_type = "RGBA"
+    shade.blend_type = "MULTIPLY"
+    shade.inputs["Factor"].default_value = 1.0
+    l.new(col, shade.inputs["A"])
+    l.new(aoc.outputs["Color"], shade.inputs["B"])
+    col = shade.outputs["Result"]
+    l.new(col, bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.8
+    bsdf.inputs["Specular IOR Level"].default_value = 0.32
+    # relief: the flake edges and a fine grit
+    h = mix_val(fine.outputs["Distance"], grit.outputs["Fac"], 0.45)
+    bump = n.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.22
+    bump.inputs["Distance"].default_value = 0.00035
+    l.new(h, bump.inputs["Height"])
+    l.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return m
+
+
+def chip_tex_material(name="block_chip", tex="Chipboard008", tile=0.24, age=0.0, press=False, value=1.0, hue=0.5, sat=1.0):
+    """Pressed wood chips from a CC0 scan (ambientCG Chipboard00x, 2K JPG maps in tools/render/textures/), projected on
+    every face (box projection: blocks and moulded shells need no UVs), each object at its own random offset so no two
+    blocks match. `tile` is the size in metres one texture repeat covers; `value` darkens or lightens it; `age` greys and
+    soils it for used pallets; `press` adds the deeper recess shading of a moulded presswood pallet; `hue` (0.5 = as
+    scanned) and `sat` shift its colour."""
+    folder = os.path.join(args.textures, tex)
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    n.clear()
+    out = n.new("ShaderNodeOutputMaterial")
+    bsdf = n.new("ShaderNodeBsdfPrincipled")
+    l.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    tc = n.new("ShaderNodeTexCoord")
+    oi = n.new("ShaderNodeObjectInfo")
+    off = n.new("ShaderNodeVectorMath"); off.operation = "MULTIPLY"
+    l.new(oi.outputs["Random"], off.inputs[0]); off.inputs[1].default_value = (7.3, 3.1, 5.7)
+    mp = n.new("ShaderNodeVectorMath"); mp.operation = "MULTIPLY_ADD"
+    l.new(tc.outputs["Object"], mp.inputs[0]); mp.inputs[1].default_value = (1 / tile,) * 3
+    l.new(off.outputs[0], mp.inputs[2])
+
+    def img(kind, colorspace):
+        t = n.new("ShaderNodeTexImage")
+        t.image = bpy.data.images.load(os.path.join(folder, f"{tex}_2K-JPG_{kind}.jpg"), check_existing=True)
+        t.image.colorspace_settings.name = colorspace
+        t.projection = "BOX"
+        t.projection_blend = 0.25
+        l.new(mp.outputs[0], t.inputs["Vector"])
+        return t
+
+    col_t = img("Color", "sRGB")
+    rough_t = img("Roughness", "Non-Color")
+    disp_t = img("Displacement", "Non-Color")
+    col = col_t.outputs["Color"]
+    if value != 1.0 or hue != 0.5 or sat != 1.0:
+        hsv = n.new("ShaderNodeHueSaturation")
+        hsv.inputs["Hue"].default_value = hue
+        hsv.inputs["Saturation"].default_value = sat
+        hsv.inputs["Value"].default_value = value
+        l.new(col, hsv.inputs["Color"])
+        col = hsv.outputs["Color"]
+    if age > 0:
+        aged = n.new("ShaderNodeMix")
+        aged.data_type = "RGBA"
+        aged.inputs["Factor"].default_value = 0.55 * age
+        l.new(col, aged.inputs["A"])
+        aged.inputs["B"].default_value = (*srgb("#857C6E"), 1)
+        col = aged.outputs["Result"]
+    ao = n.new("ShaderNodeAmbientOcclusion")
+    ao.inputs["Distance"].default_value = 0.06 if press else 0.02
+    aor = n.new("ShaderNodeMapRange")
+    aor.inputs["To Min"].default_value = 0.5 if press else 0.8
+    l.new(ao.outputs["AO"], aor.inputs["Value"])
+    aoc = n.new("ShaderNodeCombineColor")
+    for ch in ("Red", "Green", "Blue"):
+        l.new(aor.outputs[0], aoc.inputs[ch])
+    shade = n.new("ShaderNodeMix")
+    shade.data_type = "RGBA"
+    shade.blend_type = "MULTIPLY"
+    shade.inputs["Factor"].default_value = 1.0
+    l.new(col, shade.inputs["A"])
+    l.new(aoc.outputs["Color"], shade.inputs["B"])
+    l.new(shade.outputs["Result"], bsdf.inputs["Base Color"])
+    l.new(rough_t.outputs["Color"], bsdf.inputs["Roughness"])
+    bsdf.inputs["Specular IOR Level"].default_value = 0.3
+    bump = n.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.35
+    bump.inputs["Distance"].default_value = 0.0008 * tile / 0.32
+    l.new(disp_t.outputs["Color"], bump.inputs["Height"])
+    l.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return m
+
+
 def plain_material(name, hexcol, metallic=0.0, roughness=0.5):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -304,6 +531,7 @@ MATS = {
     "hard": wood_material("hard", "hard"),
     "block": wood_material("block_pine", "pine", tint=0.96),
     "block_hard": wood_material("block_hard", "hard", tint=0.97),
+    "block_chip": chip_tex_material("block_chip"),       # pressed-chip blocks of EPAL-family pallets (2026-12-01)
 }
 NAIL = plain_material("nail", "#B4B3AE", metallic=0.9, roughness=0.38)
 STEEL = plain_material("galvanised", "#B6BABD", metallic=1.0, roughness=0.32)
@@ -478,7 +706,7 @@ def build_part(p, recipe, z_offset=0.0):
         bv.harden_normals = True
     hard = recipe["_wood"] == "hard"
     if p.get("wood") == "block":
-        mat = MATS["block_hard"] if hard else MATS["block"]
+        mat = MATS["block_hard"] if hard else MATS["block_chip"] if recipe.get("_chip") else MATS["block"]
     else:
         mat = MATS["hard"] if p.get("wood") == "hard" else MATS["pine"]
     ob.data.materials.append(mat)
@@ -578,6 +806,38 @@ def decal(mark, centre, normal, face_w, face_h):
     return link(bpy.data.objects.new("decal_" + mark, me), "decal")
 
 
+_staple_mats = {}
+
+
+def staple(centre, normal, colour, shift=0.0):
+    """EPAL's control staple (mandatory; EPAL's marking sheets, checked 2026-12-01): a steel strip driven into the
+    middle block below its mark, its ends coated in a colour (yellow on EPAL 1-3, blue on CP pallets). 32 x 4.5 mm,
+    standing 1.2 mm proud. `centre` in mm (world), on the block face; `shift` moves it to the viewer's right (mm)."""
+    if colour not in _staple_mats:
+        _staple_mats[colour] = plain_material("staple_" + colour, colour, roughness=0.45)
+    if "steel" not in _staple_mats:
+        _staple_mats["steel"] = plain_material("staple_steel", "#B6BABD", metallic=1.0, roughness=0.32)
+    n = Vector(normal).normalized()
+    up = Vector((0, 0, 1))
+    right = up.cross(n).normalized()
+    for a0, a1, mat in ((-16, -6, _staple_mats[colour]), (-6, 6, _staple_mats["steel"]), (6, 16, _staple_mats[colour])):
+        c = Vector(centre) + right * (shift + (a0 + a1) / 2) + n * 0.6
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1.0)
+        sx, sz, sd = (a1 - a0) * MM, 4.5 * MM, 1.2 * MM
+        M = Matrix((
+            (right.x * sx, n.x * sd, 0, c.x * MM),
+            (right.y * sx, n.y * sd, 0, c.y * MM),
+            (right.z * sx, n.z * sd, sz, c.z * MM),
+            (0, 0, 0, 1)))
+        bmesh.ops.transform(bm, matrix=M, verts=bm.verts)
+        me = bpy.data.meshes.new("staple")
+        bm.to_mesh(me)
+        bm.free()
+        me.materials.append(mat)
+        link(bpy.data.objects.new("staple", me), "steel")
+
+
 def marks_for(recipe):
     m = BRAND.get("marks", {})
     rid = recipe["id"]
@@ -628,6 +888,11 @@ def place_marks(recipe, z_offset=0.0, marks=None):
                 centre = (mid, edge, zc) if axis == "y" else (edge, mid, zc)
                 normal = (0, face, 0) if axis == "y" else (face, 0, 0)
                 decal(mark, centre, normal, a1 - a0, b["z"][1] - b["z"][0])
+                if slot == "C" and recipe.get("_chip"):          # EPAL-family: the control staple below the mark
+                    sz = b["z"][0] + 9 + z_offset
+                    sc = (mid, edge, sz) if axis == "y" else (edge, mid, sz)
+                    staple(sc, normal, "#24317A" if str(recipe.get("id", "")).startswith("cp") else "#C2870F",
+                           shift=0.16 * (a1 - a0))
         elif stringers:
             edge = min(s["x"][0] for s in stringers) if face < 0 else max(s["x"][1] for s in stringers)
             s = next(s for s in stringers if abs((s["x"][0] if face < 0 else s["x"][1]) - edge) < 0.5)
@@ -645,8 +910,12 @@ def place_marks(recipe, z_offset=0.0, marks=None):
 
 
 # ================================================================ build
+CHIP_BLOCKS = ("epal", "cp")     # recipe ids whose blocks are pressed wood chips (EPAL-family, decision 2026-12-01)
+
+
 def prep(recipe):
     recipe["_wood"] = "hard" if any(p.get("wood") == "hard" for p in recipe["parts"]) else "pine"
+    recipe["_chip"] = str(recipe.get("id", "")).startswith(CHIP_BLOCKS)
     return recipe
 
 

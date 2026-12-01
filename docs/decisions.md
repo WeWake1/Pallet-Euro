@@ -2,6 +2,55 @@
 
 Owner answers, newest first. Never re-ask anything answered here.
 
+## 2026-12-01 (site round 1 verdict; EPAL blocks are compressed wood)
+
+The owner committed site round 1 ("Round 1 of whole website prototype") and wrote: "I am not a huge fan of these, anyways save this as round one, and come up with more with another round of it all." Before that, a fix: **"the 9 blocks used in the pallet are not just solid wood, instead they are made up of compressed wood, so go through all the EPAL pallets and check which have compressed wood blocks and then make them in blender, just like you made all the other pallets with the same realistic look. And when we make this change then we will have to update everything, the hero, the animation, the products etc. But first once show me how it turns out in a photo and then you can proceed with all."**
+
+| # | Question | Answer |
+|---|---|---|
+| 127 | Entrance: C "Exact fit"? | "C is nice", but **another round with more entrances**. |
+| 128 | Category layout: 1 Index? | **"I hate them all."** Another round: **simple, bold and clearer.** |
+| 129 | Inner pages: A Showroom with B's drawings? | **"I don't like any of the inner pages."** Another round. |
+| 130 | "Others": which items? | Later. |
+| 131 | Used EPAL: does the EPAL application cover repair? Grades, sizes, quantities? | **"All."** Read by Claude as: the application covers production and repair, and used/repaired pallets in all grades and sizes (to confirm with the owner; no public EPAL claims before the licence anyway, hard rule 2). |
+| 132 | Compressed wood pallets: made or sourced? | **"Don't mention either, just list it."** |
+| 133 | Category pictures | **The used pallet is good, "but can be slightly more realistic". The compressed wood pallet is "completely wrong"**: look up its dimensions and model online and make a proper one. |
+| 134 | The Mark, second cut | **Yes: framing and length are good.** |
+| 135 | Minimum order, lead time, reply time, hours | **Note it and remind the owner later.** |
+| 136 | About: the five order steps | **Yes.** |
+| 137 | Write the other five guides next? | **Yes, but first finish another round of the whole site prototype;** guides may be written in the background. |
+| 138 | Keyword research (OpenSEO) | Not answered yet. |
+
+Checked the same day (for the block fix): EPAL's own product photos and marking sheets show **compressed wood-chip blocks** on the EPAL 1, EPAL 2, EPAL 3 and CP1 (`epal-pallets.org`: `02_01_EPAL1/Content/01_01_Produkbild…Diagonal.jpg`, `EPAL1_KL_EN.jpg`, `02_02_EPAL2/…diagonal.jpg`, `EPAL2_KL_EN.jpg`, `EPAL_3_022017.jpg`, `EPAL3_KL_EN.jpg`, the CP1 marking sheet). EPAL's text pages do not mention block material either way. The marks are burnt into the chip surface. The sheets also show the **EPAL control staple** on the central block (yellow, silver and black on EPAL 1/2/3; blue, silver and black on CP), which the renders do not have yet, and a small "2" or "3" beside the oval on EPAL 2 and 3. So: chip blocks on all EPAL-family pallets (EPAL 1–3, CP1–CP9); pinewood, hardwood and GMA keep solid blocks.
+
+Shown to the owner the same day: a review board (the EPAL 1 with pressed-chip blocks: whole, corner block, middle block; the rebuilt compressed wood pallet; the more realistic used pallet). Answers:
+
+| # | Question | Answer |
+|---|---|---|
+| 139 | Chip blocks: the look to re-render everywhere? | **Yes, re-render everything** (hero, the Mark film, all EPAL-family catalogue pictures and 3D models, categories, guide). |
+| 140 | Add EPAL's control staple to the middle blocks? | **Yes.** |
+| 141 | The rebuilt compressed wood pallet and the used pallet: right now? | **Both are right.** |
+| 142 | Round 2 of the pages and category layouts: what should change most? | **All four: more photoreal and motion; bolder and simpler; more distinctive; closer to a reference** (no site named: the standing references are Jay Wood, We Are Pallets, Golden Pallet). |
+
+How the blocks are made (Claude's calls): the chip blocks use a CC0 scan (ambientCG Chipboard008, 2K JPG maps, box-projected, a random offset per block; `palletkit.chip_tex_material`); the compressed wood pallet uses Chipboard003 (warmer, coarser), shifted toward INKA's golden tan. A procedural chip material was tried first and dropped (it read as terrazzo, then as MDF). The category pictures get a stronger key light than the catalogue so pressed shapes and chips read.
+
+Claude's calls for site round 2 (built 2026-12-01; round 1 archived at `/prototype/site-r1/`):
+- **References studied first** (screenshots of every main page; not saved in the repo, which is public): Golden Pallet (`goldenpallet.eu`: huge bold capitals over full-width photographs, a tan colour block, product tiles, one statement per screen), We Are Pallets (`wearepallets.com`: very large photographs, plain text lists of products, generous white), Jay Wood (`jaywoodindustry.com`: white space, large light type, the pallet as an object). Nothing copied: only the principles.
+- **Entrances G–K** (C "Exact fit" was liked, #127): G Exact fit, in depth (the hole has a wall thickness: its face and back edge grow at different speeds as the camera passes through, showing the lit cut), H Conveyor (the EPAL 1 end profile, again and again, streams under the name and carries the blue away), I Through the name (the letters become windows onto the page, then the camera flies through the E of EURO), J Dock door (a roller shutter rolls up over its drum, slat by slat), K Pressed (a plate presses the name into the blue). Round 1's A–F stay viewable in the archive.
+- **Category layouts 4–6** ("simple, bold, clearer", #128): 4 One a screen (each category a full screen: huge name, huge pallet; the next slides over it on computers), 5 Big list (five huge names; the picture follows the pointer), 6 Five tiles (EPAL twice the size, on deep blue).
+- **Inner pages: one markup, three looks** (#129, #142): D Billboard (after Golden Pallet), E Gallery (after We Are Pallets), F Monument (after Jay Wood). Every page is built from five blocks (head, band, items, split, list; `src/components/proto/site/v2/`), so each word is in the HTML once and the looks differ by layout, type and colour. Motion: heads rise in, photographs settle, and on computers scene photographs drift slower than the page.
+- Used pallets: "every grade and size" (from #131, "All"); compressed wood: listed without saying made or sourced (#132).
+
+### Open questions (site round 2, asked 2026-12-01)
+
+143. Entrance: which one? Claude recommends **G "Exact fit, in depth"** (the idea you liked, now with real depth), with J "Dock door" as the alternative.
+144. Categories: **4 "One a screen"**? (Recommended: the boldest and simplest, and every category gets a full screen of attention.) Or 5 Big list, 6 Five tiles.
+145. Inner pages: which look? Claude recommends **D "Billboard"** (closest to Golden Pallet: bold, photoreal, deep blue), or E / F, or a mix per page.
+146. Reminder for later (#135): minimum order, lead time, reply time, working hours (the FAQ, About and Contact placeholders wait on these).
+147. Keyword research (#138): set up OpenSEO on this PC with your DataForSEO key, in the background while you review? (Recommended: yes.)
+
+Compressed wood pallet, real form (INKA, `inka-paletten.com/de/pressholz-palette` and the F8 LF page and plan; Litco's 1200 × 800 page): one-piece moulded shell, no nails or boards; 1200 × 800 × 135 mm (INKA F8 LF; F86 and F8-5 are 120 mm), fork entry height 100 mm, nine conical hollow feet so empty pallets nest (50 per 2.00 m stack), stadium-shaped foot openings, a raised rim round the deck and curved stiffening channels pressed into it; about 10.5 kg; made from chipped, dried recycled wood pressed under heat and pressure; INKA: "ISPM15 / IPPC: konform da schädlingsfrei", Litco: "not regulated by ISPM-15 ... considered 'processed wood'". INKA's plan: feet 196 / 200 / 196 mm wide along the 1200 side with 230 mm openings; 205 mm openings along the 800 side.
+
 ## 2026-11-30 (the rest of the site: hero B for now, categories, entrance, Mark second cut, inner pages)
 
 The owner: a designer is making the logo, so meanwhile finish the rest of the website (all pages, the home page), keep one hero for now ("perhaps the hero B of round 11"), show product categories instead of the EPAL / CP cards, add an entrance screen ("our theme colour in the background and our name right in the middle", "to engrave our brand name"), fix the Mark film ("a bit too zoomed in", "add more frames", "skip" the camera going inside the pallet), and make several versions of every page "just like how we did with the heros". SEO stays the top priority. Later the same day: "don't do anything in hurry, take your time and do everything properly in detail."

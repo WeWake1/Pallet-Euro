@@ -1,0 +1,11 @@
+---
+// Round-2 statement band (v2.css .bx): one big sentence, a line under it, optional actions (slot).
+interface Props { big: string; sub?: string; tone?: 'blue' | 'ink'; tag?: 'h2' | 'p' }
+const { big, sub, tone = 'blue', tag = 'h2' } = Astro.props;
+const Tag = tag;
+---
+<section class="bx" data-tone={tone}>
+  <Tag class="bx-big">{big}</Tag>
+  {sub && <p class="bx-sub">{sub.includes('{{') ? <mark>{sub}</mark> : sub}</p>}
+  {Astro.slots.has('default') && <div class="h-act"><slot /></div>}
+</section>

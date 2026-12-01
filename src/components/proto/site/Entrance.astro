@@ -1,93 +1,106 @@
 ---
-// PROTOTYPE (2026-11-30) · the entrance: deep blue, the name in the middle, then the home page (owner's idea; rules
-// agreed in decision #126: home page only, once per visit, about 2 s on computers and 1.25 s on phones, any click,
-// tap, key or wheel skips it, never with reduced motion, and never without JS: the page underneath is complete HTML).
-// Six ways in (?entrance=A..F), all CSS and inline SVG, no downloads:
-//   A Sliced      the blue is nine deck boards; gaps open and the boards slide apart, carrying the name away in strips
-//   B Doors       two container doors with the name across them; the lock bars turn, the right door opens first
-//   C Exact fit   a hole cut to the EPAL 1's end profile opens under the name and we fly through it (the hero's idea)
-//   D Engraved    a laser line rasters the name in, line by line; the blue lifts away
-//   E Horizon     a hairline draws across; the name rises above it, "packaging" drops below; the blue splits
-//   F Forks       a fork slides in under the name, takes the weight, and lifts the whole blue away
-// The name is set in the site's face until the designer's logo arrives (a drop-in replacement for .nm).
+// PROTOTYPE (2026-12-01) · the entrance, round 2: deep blue, the name in the middle, then the home page. Rules as agreed
+// (decision #126): home page only, once per visit, about 2 s on computers and 1.25 s on phones, any click, tap, key or
+// wheel skips it, never with reduced motion, never without JS (the page underneath is complete HTML).
+// Round 1 (A-F) is archived at /prototype/site-r1/; the owner liked C "Exact fit" and asked for more (#127). Round 2
+// (?entrance=G..K), all CSS and inline SVG, no downloads:
+//   G Exact fit, in depth  C with a real wall: the hole cut to the EPAL 1's end profile has thickness, and the camera
+//                          pushes through it in 3D (CSS perspective), past the cut edges, into the hero
+//   H Conveyor             the pallet's end profile, again and again, streams past under the name, speeding up, and
+//                          carries the blue away with it
+//   I Through the name     the letters turn into windows onto the page, then we fly through the E of EURO
+//   J Dock door            a roller shutter with the name across it rolls up, slat by slat, over its drum
+//   K Pressed              a plate comes down on the name and presses it into the blue; the blue lifts away
+// The name is set in the site's face until the designer's logo arrives (a drop-in replacement for .nm and the SVG text).
 import geometry from '../../../data/pallet-geometry.json';
 
 interface Props { prototype?: boolean }
 const { prototype = true } = Astro.props;
 
 const NAME = '<span class="nm"><span class="w">Pallet Euro</span><span class="s">packaging</span></span>';
-const BANDS = 9;
+const SLATS = 12;
 
-// C: the EPAL 1 seen from its short end, in mm (y across, z up), from the production geometry: every part that
-// reaches the end face x = -600 (bottom boards, corner-row blocks, the end stringer board, the deck boards).
+// the EPAL 1 seen from its short end, in mm (y across, z up), from the production geometry: every part that reaches the
+// end face x = -600 (bottom boards, corner-row blocks, the end stringer board, the deck boards)
 type Part = { x: [number, number]; y: [number, number]; z: [number, number] };
-const parts = (geometry as unknown as Record<string, { parts: Part[] }>).epal1.parts.filter((p) => p.x[0] <= -599.5);
-const K = 0.5;                                   // px per mm in the 1600 x 900 view box
-const OX = 800, OY = 528;                        // the profile's centre bottom in the view box
-const holes = parts.map((p) => ({
-  x: OX + p.y[0] * K, y: OY - p.z[1] * K, w: (p.y[1] - p.y[0]) * K, h: (p.z[1] - p.z[0]) * K,
-}));
-const zoom = { x: OX, y: OY - 61 * K };          // the middle block: the camera flies through it
+const end = (geometry as unknown as Record<string, { parts: Part[] }>).epal1.parts.filter((p) => p.x[0] <= -599.5);
+const profile = (k: number, ox: number, oy: number) =>
+  end.map((p) => ({ x: ox + p.y[0] * k, y: oy - p.z[1] * k, w: (p.y[1] - p.y[0]) * k + 0.4, h: (p.z[1] - p.z[0]) * k + 0.4 }));
+// G: the hole, centred under the name; the camera flies through the middle block (z 22-100 mm)
+const GK = 0.62, GX = 800, GY = 610;
+const gHole = profile(GK, GX, GY);
+const gAim = { x: GX, y: GY - 61 * GK };
+// H: one profile as a reusable outline (local coordinates, 800 x 144 mm at 0.16 px/mm)
+const HK = 0.16;
+const hShape = profile(HK, 64, 23);
 ---
 <div class="ent" aria-hidden="true" data-entrance-root data-prototype={prototype ? '' : undefined}>
-  <!-- A · Sliced -->
-  <div class="v a" data-e="A">
-    {Array.from({ length: BANDS }, (_, i) => (
-      <div class="band" style={`--i:${i};--dir:${i % 2 ? 1 : -1}`}><div class="slice"><Fragment set:html={NAME} /></div></div>
-    ))}
+  <!-- G · Exact fit, in depth -->
+  <div class="v g" data-e="G">
+    <svg class="g-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <mask id="ent-g-face" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5600" height="4900">
+          <rect x="-2000" y="-2000" width="5600" height="4900" fill="#fff" />
+          <g class="fit" style={`transform-origin:${gAim.x}px ${gAim.y}px`}><g class="fh" style={`transform-origin:${gAim.x}px ${gAim.y}px`}>{gHole.map((h) => <rect x={h.x} y={h.y} width={h.w} height={h.h} fill="#000" />)}</g></g>
+        </mask>
+        <mask id="ent-g-ring" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5600" height="4900">
+          <g class="fit" style={`transform-origin:${gAim.x}px ${gAim.y}px`}><g class="fh" style={`transform-origin:${gAim.x}px ${gAim.y}px`}>{gHole.map((h) => <rect x={h.x} y={h.y} width={h.w} height={h.h} fill="#fff" />)}</g></g>
+          <g class="fit" style={`transform-origin:${gAim.x}px ${gAim.y}px`}><g class="bh" style={`transform-origin:${gAim.x}px ${gAim.y}px`}>{gHole.map((h) => <rect x={h.x} y={h.y} width={h.w} height={h.h} fill="#000" />)}</g></g>
+        </mask>
+        <linearGradient id="ent-g-cut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a78d8" /><stop offset="0.5" stop-color="#2a59c2" /><stop offset="1" stop-color="#173f9c" /></linearGradient>
+      </defs>
+      <rect x="-2000" y="-2000" width="5600" height="4900" fill="url(#ent-g-cut)" mask="url(#ent-g-ring)" />
+      <rect x="-2000" y="-2000" width="5600" height="4900" fill="#0b3a9e" mask="url(#ent-g-face)" />
+    </svg>
+    <div class="g-name"><Fragment set:html={NAME} /></div>
   </div>
 
-  <!-- B · Doors -->
-  <div class="v b" data-e="B">
-    {['l', 'r'].map((side) => (
-      <div class:list={['door', side]}>
-        <div class="slice"><Fragment set:html={NAME} /></div>
-        <span class="rod r1"><i></i></span><span class="rod r2"><i></i></span>
+  <!-- H · Conveyor -->
+  <div class="v h" data-e="H">
+    <div class="sheet">
+      <div class="h-name"><Fragment set:html={NAME} /></div>
+      <div class="h-belt" aria-hidden="true">
+        <div class="h-strip">
+          {Array.from({ length: 22 }, () => (
+            <svg viewBox="0 0 256 46" class="h-prof">{hShape.map((r) => <rect x={r.x} y={r.y} width={r.w} height={r.h} />)}</svg>
+          ))}
+        </div>
+      </div>
+      <span class="h-rail"></span>
+    </div>
+  </div>
+
+  <!-- I · Through the name -->
+  <div class="v i" data-e="I">
+    <svg class="i-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" data-i-svg>
+      <defs><mask id="ent-i" maskUnits="userSpaceOnUse" x="-6000" y="-6000" width="13600" height="12900">
+        <rect x="-6000" y="-6000" width="13600" height="12900" fill="#fff" />
+        <g class="i-zoom" data-i-zoom><text class="i-text i-win" x="800" y="485" text-anchor="middle" data-i-text>PALLET EURO</text></g>
+      </mask></defs>
+      <rect x="-6000" y="-6000" width="13600" height="12900" fill="#0b3a9e" mask="url(#ent-i)" />
+      <text class="i-text i-solid" x="800" y="485" text-anchor="middle">PALLET EURO</text>
+      <text class="i-sub" x="800" y="560" text-anchor="middle">packaging</text>
+    </svg>
+  </div>
+
+  <!-- J · Dock door -->
+  <div class="v j" data-e="J">
+    <span class="j-drum"></span>
+    {Array.from({ length: SLATS }, (_, i) => (
+      <div class="j-slat" style={`--i:${i}`}>
+        <div class="j-fold">
+          <div class="slice"><Fragment set:html={NAME} /></div>
+          {i === SLATS - 1 && <span class="j-grip"></span>}
+        </div>
       </div>
     ))}
   </div>
 
-  <!-- C · Exact fit -->
-  <div class="v c" data-e="C">
-    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <mask id="ent-fit" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
-          <rect width="1600" height="900" fill="#fff" />
-          <g class="hole" style={`transform-origin:${zoom.x}px ${zoom.y}px`}>
-            {holes.map((h) => <rect x={h.x} y={h.y} width={h.w + 0.4} height={h.h + 0.4} fill="#000" />)}
-          </g>
-        </mask>
-      </defs>
-      <rect class="wall" width="1600" height="900" mask="url(#ent-fit)" />
-    </svg>
-    <div class="slice"><Fragment set:html={NAME} /></div>
-  </div>
-
-  <!-- D · Engraved -->
-  <div class="v d" data-e="D">
+  <!-- K · Pressed -->
+  <div class="v k" data-e="K">
     <div class="sheet">
-      <span class="nm">
-        <span class="word">
-          <span class="w hatch">Pallet Euro</span>
-          <span class="w solid">Pallet Euro</span>
-          <span class="headline"><i></i></span>
-        </span>
-        <span class="s">packaging</span>
-      </span>
-    </div>
-  </div>
-
-  <!-- E · Horizon -->
-  <div class="v e" data-e="E">
-    <div class="half t"><span class="clip"><span class="w">Pallet Euro</span></span></div>
-    <div class="half bt"><span class="clip"><span class="s">packaging</span></span></div>
-    <span class="hair"></span>
-  </div>
-
-  <!-- F · Forks -->
-  <div class="v f" data-e="F">
-    <div class="sheet">
-      <div class="load"><Fragment set:html={NAME} /><span class="fork"><b class="blade"></b><b class="shank"></b><b class="heel"></b></span></div>
+      <div class="k-name"><Fragment set:html={NAME} /></div>
+      <span class="k-plate"></span>
     </div>
   </div>
 </div>
@@ -101,10 +114,30 @@ const zoom = { x: OX, y: OY - 61 * K };          // the middle block: the camera
   const end = () => html.classList.remove('pe-enter', 'pe-skip');
   const hold = (window as unknown as { __peHold?: boolean }).__peHold;   // review script (tools/shot/site.mjs) only
   const arm = (ms: number) => { clearTimeout(timer); if (!hold) timer = window.setTimeout(end, ms); };
+  // G: aim the perspective at the middle block, wherever the slice-fitted SVG puts it on this screen
+  const aimG = () => {
+    const cam = root.querySelector<HTMLElement>('[data-g-cam]');
+    const dot = root.querySelector<SVGRectElement>('[data-g-aim]');
+    if (!cam || !dot || !dot.getBoundingClientRect().width) return;
+    const r = dot.getBoundingClientRect();
+    cam.style.perspectiveOrigin = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
+  };
+  // I: fly through the stem of the E of EURO (measured on the rendered text)
+  const aimI = () => {
+    const t = root.querySelector<SVGTextElement>('[data-i-text]');
+    const g = root.querySelector<SVGGElement>('[data-i-zoom]');
+    if (!t || !g) return;
+    try {
+      const e = t.getExtentOfChar(7);
+      g.style.transformOrigin = `${e.x + e.width * 0.27}px ${e.y + e.height * 0.5}px`;   // inside the E's stem
+    } catch { /* not laid out yet */ }
+  };
+  const aim = () => { aimG(); aimI(); };
   const play = () => {
     html.classList.remove('pe-enter', 'pe-skip');
     void root.offsetWidth;                       // restart every CSS animation
     html.classList.add('pe-enter');
+    aim();
     arm(total());
   };
   const skip = () => {
@@ -112,7 +145,9 @@ const zoom = { x: OX, y: OY - 61 * K };          // the middle block: the camera
     html.classList.add('pe-skip');
     arm(320);
   };
-  if (html.classList.contains('pe-enter')) arm(total());
+  if (html.classList.contains('pe-enter')) { aim(); arm(total()); }
+  document.fonts?.ready.then(aim);
+  addEventListener('resize', aim);
   for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, skip, { passive: true });
   if (root.hasAttribute('data-prototype')) {
     addEventListener('switch:entrance', play);
@@ -124,133 +159,105 @@ const zoom = { x: OX, y: OY - 61 * K };          // the middle block: the camera
   /* ---------- shared ---------- */
   .ent {
     --dur: 2s;
-    --ent-total: 2.25;                           /* seconds until the overlay is removed (the last stagger ends) */
+    --ent-total: 2.2;
     --b: #0b3a9e;
     --in: cubic-bezier(0.22, 1, 0.36, 1);
     --io: cubic-bezier(0.76, 0, 0.24, 1);
     display: none; position: fixed; inset: 0; z-index: 1000; overflow: hidden; color: #fff;
     font-family: 'Urbanist Variable', system-ui, sans-serif; transition: opacity 0.3s;
   }
-  @media (max-width: 900px) { .ent { --dur: 1.25s; --ent-total: 1.45; } }
+  @media (max-width: 900px) { .ent { --dur: 1.25s; --ent-total: 1.4; } }
   :global(html.pe-enter) .ent { display: block; }
   :global(html.pe-skip) .ent { opacity: 0; }
   .v { display: none; position: absolute; inset: 0; }
-  :global(html[data-entrance="A"]) .v.a, :global(html[data-entrance="B"]) .v.b, :global(html[data-entrance="C"]) .v.c,
-  :global(html[data-entrance="D"]) .v.d, :global(html[data-entrance="E"]) .v.e, :global(html[data-entrance="F"]) .v.f { display: block; }
-
+  :global(html[data-entrance="G"]) .v.g, :global(html[data-entrance="H"]) .v.h, :global(html[data-entrance="I"]) .v.i,
+  :global(html[data-entrance="J"]) .v.j, :global(html[data-entrance="K"]) .v.k { display: block; }
   .ent :global(.nm) { display: flex; flex-direction: column; align-items: center; text-align: center; }
   .ent :global(.w) { display: block; font-size: clamp(38px, 8.4vw, 132px); font-weight: 760; line-height: 0.9; letter-spacing: 0.015em; text-transform: uppercase; white-space: nowrap; }
   .ent :global(.s) { display: block; margin-top: 0.95em; font-size: clamp(12px, 1.2vw, 19px); font-weight: 560; letter-spacing: 0.62em; margin-right: -0.62em; text-transform: lowercase; opacity: 0.8; }
-  .slice { position: absolute; display: grid; place-items: center; }
+  .sheet { position: absolute; inset: 0; background: var(--b); }
 
-  /* ---------- A · Sliced ---------- */
-  .a .band { position: absolute; left: 0; right: 0; top: calc(var(--i) * 100dvh / 9); height: calc(100dvh / 9 + 1px); overflow: hidden; background: var(--b);
-    animation: a-gap var(--dur) both, a-go var(--dur) both; animation-delay: 0s, calc(var(--i) * var(--dur) * 0.018); }
-  .a .slice { left: 0; width: 100vw; top: calc(var(--i) * -100dvh / 9); height: 100dvh; }
-  .a .slice :global(.nm) { animation: a-name var(--dur) both; }
-  @keyframes a-name { 0% { opacity: 0; transform: translateY(26px); } 24%, 100% { opacity: 1; transform: none; } }
-  @keyframes a-gap { 0%, 30% { clip-path: inset(0 0 0 0); } 42%, 100% { clip-path: inset(7% 0 7% 0); } }
-  @keyframes a-go {
-    0%, 44% { transform: translateX(0); animation-timing-function: var(--io); }
-    96%, 100% { transform: translateX(calc(var(--dir) * 104%)); }
+  /* ---------- G · Exact fit, in depth ---------- */
+  /* two outlines of the same hole: the face of the wall and its back edge; between them the lit cut of the wall. As
+     the camera nears, the face grows faster than the back edge (it is closer), so the cut widens, then we are through */
+  .g-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .g .fh, .g .bh, .g .fit { transform-box: view-box; }
+  @media (max-width: 700px) { .g .fit { transform: scale(0.62); } }   /* the opening fits a phone's width */
+  .g .fh { animation: g-face var(--dur) both; }
+  .g .bh { animation: g-back var(--dur) both; }
+  .g-name { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 24vh; animation: g-name var(--dur) both; }
+  @keyframes g-name { 0% { opacity: 0; transform: translateY(18px); } 22%, 50% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); } 68%, 100% { opacity: 0; transform: scale(1.8); } }
+  @keyframes g-face {
+    0%, 20% { transform: scale(0.0001); animation-timing-function: var(--in); }
+    40% { transform: scale(1); animation-timing-function: linear; }
+    52% { transform: scale(1.12); animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.45); }
+    86%, 100% { transform: scale(42); }
+  }
+  @keyframes g-back {
+    0%, 20% { transform: scale(0.0001); animation-timing-function: var(--in); }
+    40% { transform: scale(0.93); animation-timing-function: linear; }
+    52% { transform: scale(1.02); animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.45); }
+    86% { transform: scale(7); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+    100% { transform: scale(48); }
   }
 
-  /* ---------- B · Doors ---------- */
-  .b { perspective: 1700px; perspective-origin: 50% 50%; }
-  .door { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; backface-visibility: hidden;
-    background:
-      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 26px, rgba(0, 0, 0, 0.09) 26px 30px, rgba(255, 255, 255, 0) 30px 56px),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.08)),
-      var(--b); }
-  .door > * { backface-visibility: hidden; }
-  .door::after { content: ''; position: absolute; inset: 0; background: #031848; opacity: 0; pointer-events: none; }
-  .door.l { left: 0; transform-origin: 0 50%; box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.35); animation: b-left var(--dur) both; }
-  .door.r { right: 0; transform-origin: 100% 50%; box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.12); animation: b-right var(--dur) both; }
-  .door.l::after { animation: b-shade-l var(--dur) both; }
-  .door.r::after { animation: b-shade-r var(--dur) both; }
-  .door .slice { top: 0; bottom: 0; width: 100vw; }
-  .door.l .slice { left: 0; }
-  .door.r .slice { left: -50vw; }
-  .door .slice :global(.nm) { animation: b-name var(--dur) both; }
-  .rod { position: absolute; top: 0; bottom: 0; width: 5px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.1)); }
-  .door.l .r1 { left: 22%; } .door.l .r2 { left: 62%; }
-  .door.r .r1 { left: 34%; } .door.r .r2 { left: 74%; }
-  .rod i { position: absolute; top: 61%; left: -5px; width: 15px; height: 64px; border-radius: 3px; background: rgba(255, 255, 255, 0.34); transform-origin: 50% 12%; animation: b-handle var(--dur) both; }
-  @keyframes b-name { 0% { opacity: 0; transform: translateY(20px); } 22%, 100% { opacity: 1; transform: none; } }
-  @keyframes b-handle { 0%, 26% { transform: rotate(0); } 38%, 100% { transform: rotate(-78deg); } }
-  /* CSS's y axis points down, so a negative rotateY swings the right door's free edge toward the viewer (outward) */
-  @keyframes b-right { 0%, 40% { transform: rotateY(0); opacity: 1; animation-timing-function: cubic-bezier(0.55, 0, 0.25, 1); } 88% { opacity: 1; } 94%, 100% { transform: rotateY(-100deg); opacity: 0; } }
-  @keyframes b-left { 0%, 52% { transform: rotateY(0); opacity: 1; animation-timing-function: cubic-bezier(0.55, 0, 0.25, 1); } 94% { opacity: 1; } 100% { transform: rotateY(100deg); opacity: 0; } }
-  @keyframes b-shade-r { 0%, 40% { opacity: 0; } 85%, 100% { opacity: 0.55; } }
-  @keyframes b-shade-l { 0%, 52% { opacity: 0; } 98%, 100% { opacity: 0.55; } }
+  /* ---------- H · Conveyor ---------- */
+  .h .sheet { animation: h-out var(--dur) both; }
+  .h-name { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 22vh; animation: h-name var(--dur) both; }
+  .h-belt { position: absolute; left: 0; right: 0; top: 60%; height: clamp(60px, 8vw, 124px); overflow: hidden; }
+  .h-strip { display: flex; gap: 2.2vw; height: 100%; width: max-content; animation: h-run var(--dur) both; }
+  .h-prof { height: 100%; width: auto; flex: none; }
+  .h-prof rect { fill: rgba(255, 255, 255, 0.92); }
+  .h-rail { position: absolute; left: 0; right: 0; top: calc(60% + clamp(60px, 8vw, 124px) + 8px); height: 2px; background: rgba(255, 255, 255, 0.4); }
+  @keyframes h-name { 0% { opacity: 0; transform: translateY(16px); } 20%, 100% { opacity: 1; transform: none; } }
+  @keyframes h-run { 0% { transform: translateX(0); animation-timing-function: cubic-bezier(0.45, 0, 0.9, 0.35); } 100% { transform: translateX(-210vw); } }
+  @keyframes h-out { 0%, 58% { transform: translateX(0); animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.5); } 100% { transform: translateX(-105%); } }
 
-  /* ---------- C · Exact fit ---------- */
-  .c svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .c .wall { fill: var(--b); }
-  .c .hole { transform-box: view-box; animation: c-hole var(--dur) both; }
-  .c .slice { inset: 0; padding-bottom: 20vh; animation: c-name var(--dur) both; }
-  @keyframes c-hole {
-    0%, 26% { transform: scale(0.0001); animation-timing-function: var(--in); }
-    42% { transform: scale(1); animation-timing-function: linear; }
-    54% { transform: scale(1.12); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4); }
-    100% { transform: scale(34); }
+  /* ---------- I · Through the name ---------- */
+  .i-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .i-text { font-family: 'Urbanist Variable', system-ui, sans-serif; font-size: 168px; font-weight: 800; letter-spacing: 3px; }
+  .i-solid { fill: #fff; animation: i-solid var(--dur) both; }
+  .i-sub { fill: rgba(255, 255, 255, 0.8); font-family: 'Urbanist Variable', system-ui, sans-serif; font-size: 24px; font-weight: 560; letter-spacing: 15px; animation: i-sub var(--dur) both; }
+  .i-zoom { transform-box: view-box; animation: i-zoom var(--dur) both; }
+  .i-win { animation: i-win var(--dur) both; }
+  @keyframes i-win { 0%, 36% { fill: #fff; } 42%, 100% { fill: #000; } }
+  @keyframes i-solid { 0% { opacity: 0; } 16%, 34% { opacity: 1; } 46%, 100% { opacity: 0; } }
+  @keyframes i-sub { 0%, 10% { opacity: 0; } 22%, 40% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes i-zoom { 0%, 48% { transform: scale(1); animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.4); } 100% { transform: scale(90); } }
+
+  /* ---------- J · Dock door ---------- */
+  .j { --sh: calc(100% / 12); }
+  .j-drum { position: absolute; left: 0; right: 0; top: 0; height: 10px; z-index: 2; background: linear-gradient(#051c52, rgba(5, 28, 82, 0)); }
+  .j-slat { position: absolute; left: 0; right: 0; top: calc(var(--i) * 100dvh / 12); height: calc(100dvh / 12 + 1px); perspective: 600px;
+    animation: j-up calc(var(--dur) * 0.56 * (var(--i) + 1) / 12) linear both; animation-delay: calc(var(--dur) * 0.4); }
+  .j-fold { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 0;
+    background: linear-gradient(180deg, #1d4cb2 0%, #0b3a9e 18%, #0b3a9e 70%, #06308a 92%, #04276f 100%);
+    animation: j-fold calc(var(--dur) * 0.56 / 12) linear both; animation-delay: calc(var(--dur) * 0.4 + var(--dur) * 0.56 * var(--i) / 12); }
+  .j-fold .slice { position: absolute; left: 0; width: 100vw; top: calc(var(--i) * -100dvh / 12); height: 100dvh; display: grid; place-items: center; }
+  .j-fold .slice :global(.nm) { animation: j-name var(--dur) both; }
+  .j-grip { position: absolute; left: 50%; bottom: 22%; width: 120px; height: 10px; margin-left: -60px; border-radius: 3px; background: rgba(255, 255, 255, 0.22); }
+  @keyframes j-name { 0% { opacity: 0; transform: translateY(14px); } 22%, 100% { opacity: 1; transform: none; } }
+  @keyframes j-up { from { transform: translateY(0); } to { transform: translateY(calc(-100dvh / 12 * (var(--i) + 1))); } }
+  @keyframes j-fold { from { transform: rotateX(0); filter: brightness(1); } to { transform: rotateX(-88deg); filter: brightness(0.6); } }
+
+  /* ---------- K · Pressed ---------- */
+  .k .sheet { animation: k-lift var(--dur) both; box-shadow: 0 40px 80px -20px rgba(3, 18, 60, 0.45); }
+  .k-name { position: absolute; inset: 0; display: grid; place-items: center; }
+  .k-name :global(.nm) { animation: k-name var(--dur) both; }
+  .k-name :global(.w) { animation: k-press var(--dur) both; }
+  .k-plate { position: absolute; left: 50%; top: 50%; width: min(78vw, 1060px); height: clamp(150px, 20vw, 260px); border-radius: 10px;
+    background: linear-gradient(180deg, #2d5fcb, #1d4cb2); box-shadow: 0 30px 70px -20px rgba(2, 14, 50, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    animation: k-plate var(--dur) both; }
+  @keyframes k-name { 0% { opacity: 0; } 14%, 100% { opacity: 1; } }
+  @keyframes k-plate {
+    0%, 16% { opacity: 0; transform: translate(-50%, -50%) scale(1.35); animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0); }
+    30% { opacity: 1; transform: translate(-50%, -50%) scale(1.0); }
+    38% { opacity: 1; transform: translate(-50%, -50%) scale(1.0); animation-timing-function: var(--in); }
+    54%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.3); }
   }
-  @keyframes c-name {
-    0% { opacity: 0; transform: translateY(18px); }
-    22%, 50% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
-    72%, 100% { opacity: 0; transform: scale(1.9); }
+  @keyframes k-press {
+    0%, 31% { color: #fff; text-shadow: none; }
+    36%, 100% { color: #0b3a9e; text-shadow: 0 -3px 0 rgba(0, 8, 36, 0.75), 0 3px 0 rgba(255, 255, 255, 0.42), 0 0 1px rgba(255, 255, 255, 0.4); }
   }
-
-  /* ---------- D · Engraved ---------- */
-  .d .sheet { position: absolute; inset: 0; display: grid; place-items: center; background: var(--b); animation: d-lift var(--dur) both; }
-  .d .word { position: relative; display: grid; }
-  .d .word > .w { grid-area: 1 / 1; }
-  .d .hatch { color: transparent; background: repeating-linear-gradient(180deg, #fff 0 1.4px, rgba(255, 255, 255, 0) 1.4px 4.2px); -webkit-background-clip: text; background-clip: text; animation: d-hatch var(--dur) both; }
-  .d .solid { animation: d-solid var(--dur) both; }
-  .d .headline { position: absolute; left: -4%; right: -4%; top: 0; height: 1px; background: rgba(255, 255, 255, 0.9); box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.25); animation: d-head var(--dur) both; }
-  .d .headline i { position: absolute; top: -2px; left: 0; width: 5px; height: 5px; border-radius: 50%; background: #fff; animation: d-spot 0.11s linear infinite alternate; }
-  .d .s { animation: d-sub var(--dur) both; }
-  @keyframes d-hatch { 0%, 6% { clip-path: inset(0 0 100% 0); } 46%, 100% { clip-path: inset(0 0 0 0); } }
-  @keyframes d-head { 0%, 6% { top: 0; opacity: 1; } 46% { top: 100%; opacity: 1; } 52%, 100% { top: 100%; opacity: 0; } }
-  @keyframes d-spot { from { left: 0; } to { left: calc(100% - 5px); } }
-  @keyframes d-solid { 0%, 48% { opacity: 0; } 60%, 100% { opacity: 1; } }
-  @keyframes d-sub { 0%, 54% { opacity: 0; transform: translateY(-6px); } 64%, 100% { opacity: 0.8; transform: none; } }
-  @keyframes d-lift { 0%, 70% { transform: translateY(0); animation-timing-function: var(--io); } 100% { transform: translateY(-101%); } }
-
-  /* ---------- E · Horizon ---------- */
-  .e .half { position: absolute; left: 0; right: 0; height: 50%; display: flex; justify-content: center; background: var(--b); }
-  .e .t { top: 0; align-items: flex-end; animation: e-up var(--dur) both; }
-  .e .bt { bottom: 0; align-items: flex-start; animation: e-down var(--dur) both; }
-  .e .clip { display: block; overflow: hidden; }
-  .e .t .clip { padding: 0 0 0.16em; }
-  .e .bt .clip { padding: 0.9em 0 0; }
-  .e .t .w { animation: e-rise var(--dur) both; }
-  .e .bt .s { margin-top: 0; animation: e-drop var(--dur) both; }
-  .e .hair { position: absolute; left: 6%; right: 6%; top: 50%; height: 1px; background: rgba(255, 255, 255, 0.6); transform-origin: 50% 50%; animation: e-hair var(--dur) both; }
-  @keyframes e-hair { 0% { transform: scaleX(0); opacity: 1; } 20% { transform: scaleX(1); opacity: 1; } 50% { opacity: 1; } 58%, 100% { transform: scaleX(1); opacity: 0; } }
-  @keyframes e-rise { 0%, 14% { transform: translateY(105%); } 38%, 100% { transform: none; } }
-  @keyframes e-drop { 0%, 20% { transform: translateY(-140%); opacity: 0; } 42%, 100% { transform: none; opacity: 0.8; } }
-  @keyframes e-up { 0%, 56% { transform: translateY(0); animation-timing-function: var(--io); } 100% { transform: translateY(-101%); } }
-  @keyframes e-down { 0%, 56% { transform: translateY(0); animation-timing-function: var(--io); } 100% { transform: translateY(101%); } }
-
-  /* ---------- F · Forks ---------- */
-  .f .sheet { position: absolute; inset: 0; display: grid; place-items: center; background: var(--b); animation: f-lift var(--dur) both; }
-  .f .load { position: relative; padding-bottom: 0.4em; animation: f-take var(--dur) both; }
-  .f .load :global(.nm) { animation: f-name var(--dur) both; }
-  /* a fork seen from the side: a blade that tapers to its tip under the load, a heavier shank rising from a rounded heel */
-  .f .fork { --t: clamp(13px, 1.35vw, 21px); position: absolute; left: -10%; right: 4%; bottom: calc(-0.3em - var(--t)); height: var(--t); animation: f-fork var(--dur) both; }
-  .f .fork b { position: absolute; display: block; background: #fff; }
-  .f .blade { inset: 0; clip-path: polygon(0 0, 100% 0, 100% 42%, 97% 62%, 0 100%); }
-  .f .shank { left: 0; bottom: 0; width: calc(var(--t) * 1.25); height: 100vh; }
-  .f .heel { left: calc(var(--t) * 1.25); bottom: calc(var(--t) - 1px); width: calc(var(--t) * 0.9); height: calc(var(--t) * 0.9);
-    background: radial-gradient(circle at 100% 0, transparent calc(var(--t) * 0.9 - 0.5px), #fff calc(var(--t) * 0.9)); }
-  @keyframes f-name { 0% { opacity: 0; transform: translateY(16px); } 20%, 100% { opacity: 1; transform: none; } }
-  @keyframes f-fork { 0%, 18% { transform: translateX(-100vw); animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); } 42%, 100% { transform: translateX(0); } }
-  @keyframes f-take { 0%, 44% { transform: translateY(0); animation-timing-function: var(--in); } 54%, 100% { transform: translateY(-14px); } }
-  @keyframes f-lift { 0%, 58% { transform: translateY(0); animation-timing-function: cubic-bezier(0.7, 0, 0.3, 1); } 100% { transform: translateY(-104%); } }
-  .f .sheet { box-shadow: 0 30px 60px -10px rgba(3, 18, 60, 0.35); }
-
-  @media (max-width: 900px) {
-    .door .rod i { height: 46px; }
-  }
+  @keyframes k-lift { 0%, 66% { transform: translateY(0); animation-timing-function: var(--io); } 100% { transform: translateY(-104%); } }
 </style>

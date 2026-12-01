@@ -1,0 +1,62 @@
+---
+// PROTOTYPE (2026-12-01) · shell for the inner pages, round 2 (round 1: /prototype/site-r1/): header, breadcrumbs with
+// BreadcrumbList schema, footer, the page's JSON-LD, and the three looks (?variant=D|E|F or the arrow keys; kept while
+// moving between pages): D Billboard, E Gallery, F Monument (v2.css). One markup per page: every word once in the HTML.
+import Proto from '../../../../layouts/Proto.astro';
+import Switcher from '../../Switcher.astro';
+import '../../home/home.css';
+import './v2.css';
+import SiteHeader from '../SiteHeader.astro';
+import SiteFooter from '../SiteFooter.astro';
+
+interface Crumb { name: string; href?: string }
+interface Props { title: string; current?: string; crumbs?: Crumb[]; schema?: object[] }
+const { title, current = '', crumbs = [], schema = [] } = Astro.props;
+const site = 'https://palleteuro.com';
+const trail = [{ name: 'Home', href: '/' }, ...crumbs];
+const breadcrumb = {
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, ...(c.href ? { item: site + c.href } : {}) })),
+};
+const graph = { '@context': 'https://schema.org', '@graph': [breadcrumb, ...schema] };
+---
+<Proto title={`${title} · Pallet Euro (prototype)`} persist>
+  <script is:inline slot="head">
+    (function () { var d = document.documentElement; if (!/^[DEF]$/.test(d.dataset.variant || '')) d.dataset.variant = 'D'; })();
+  </script>
+  <div class="pe v2">
+    <SiteHeader current={current} />
+    {crumbs.length > 0 && (
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          {trail.map((c, i) => (
+            <li>{c.href && i < trail.length - 1 ? <a href={'/prototype' + c.href}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
+          ))}
+        </ol>
+      </nav>
+    )}
+    <main><slot /></main>
+    <SiteFooter />
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+  <Switcher persist round="Inner pages · round 2" variants={[{ key: 'D', name: 'Billboard' }, { key: 'E', name: 'Gallery' }, { key: 'F', name: 'Monument' }]} />
+</Proto>
+
+<script>
+  // Photographs marked [data-drift] move a little slower than the page on computers (never on phones, never with
+  // reduced motion: CLAUDE.md hard rule 7).
+  const els = [...document.querySelectorAll<HTMLElement>('[data-drift]')];
+  if (els.length && matchMedia('(min-width: 901px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let queued = false;
+    const tick = () => {
+      queued = false;
+      for (const el of els) {
+        const r = el.parentElement!.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) continue;
+        el.style.transform = `translate3d(0, ${(r.top * -0.12).toFixed(1)}px, 0) scale(1.1)`;
+      }
+    };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(tick); } }, { passive: true });
+    tick();
+  }
+</script>

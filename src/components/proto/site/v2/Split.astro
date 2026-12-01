@@ -1,0 +1,10 @@
+---
+// Round-2 split (v2.css .sx): a picture (slot "media") beside a heading and text (default slot). `pad`: the media is a
+// drawing or object that needs room round it, not a full-bleed photograph.
+interface Props { heading: string; flip?: boolean; pad?: boolean; id?: string }
+const { heading, flip = false, pad = false, id } = Astro.props;
+---
+<section class="sx" data-flip={flip ? '' : undefined} id={id}>
+  <div class="sx-media" data-pad={pad ? '' : undefined}><slot name="media" /></div>
+  <div class="sx-copy"><h2>{heading}</h2><slot /></div>
+</section>

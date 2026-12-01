@@ -1,74 +1,77 @@
 ---
-// PROTOTYPE (2026-11-30) · the five product categories on the home page (decision #123), in place of the EPAL / CP cards.
-// Three layouts to choose from (?cats=1..3):
-//   1 Index    one row per category: name, what is in it, the picture; a hairline between rows (reads like a catalogue)
-//   2 Line-up  the five pictures on one floor line, at true relative scale (one camera for all five), names beneath
-//   3 Expand   five tall panels side by side; the one you point at opens (EPAL open first); phones get a plain list
-// Every category name, line and link is in the static HTML in all three. Pictures: tools/render/hero/categories.py.
+// PROTOTYPE (2026-12-01) · the five product categories on the home page, round 2. The owner hated all three of round 1
+// ("simple and bold and clearer", decision #128; round 2 should be bolder, simpler, more photoreal and more distinctive,
+// #142). Round 1 is archived at /prototype/site-r1/. Three layouts (?cats=4..6):
+//   4 One a screen   each category owns a full screen: a huge pallet picture and a huge name, nothing else but a line
+//                    and a link; the next category slides up as you scroll (a sticky stack on computers, plain on phones)
+//   5 Big list       five huge names, one per line, the full width of the page; the picture of the one you point at
+//                    floats beside the pointer; phones: each name with its picture under it
+//   6 Five tiles     five large tiles, pictures as big as the tiles allow, the name bold across the bottom of each; the
+//                    EPAL tile twice the size (it is the company's core)
+// Every name, line and link is in the static HTML in all three. Pictures: tools/render/hero/categories.py.
 import Icon from '../Icon.astro';
 import { CATEGORIES, OTHERS, categoryPath } from '../../../data/categories';
 
 interface Props { base?: string }
 const { base = '/prototype' } = Astro.props;
 const href = (c: { slug: string }) => base + categoryPath(c);
-const pic = (img: string, sizes: string, cls = '', eager = false) =>
-  `<img class="${cls}" src="${img}.webp" srcset="${img}-sm.webp 1200w, ${img}.webp 1600w" sizes="${sizes}" width="1600" height="1200" alt="" loading="${eager ? 'eager' : 'lazy'}" decoding="async" />`;
+const pic = (img: string, sizes: string, alt = '', eager = false) =>
+  `<img src="${img}.webp" srcset="${img}-sm.webp 1200w, ${img}.webp 1600w" sizes="${sizes}" width="1600" height="1200" alt="${alt}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" />`;
+const short: Record<string, string> = { epal: 'EPAL', used: 'Used EPAL', custom: 'Custom', compressed: 'Compressed', collar: 'Collars' };
 ---
 <section class="cats" id="range" aria-labelledby="cats-h">
-  <div class="head" data-reveal>
-    <h2 class="h2" id="cats-h">From the Euro pallet outwards.</h2>
-    <p>New EPAL pallets are what Pallet Euro is built around. Around them: used EPAL pallets, pallets made to your size, compressed wood pallets and collars.</p>
-  </div>
-
-  <!-- 1 · Index -->
-  <div class="cv" data-c="1">
-    <ul class="index">
+  <!-- 4 · One a screen -->
+  <div class="cv" data-c="4">
+    <h2 class="sr-only" id="cats-h">Products</h2>
+    <ol class="stack">
       {CATEGORIES.map((c, i) => (
-        <li data-reveal style={`transition-delay:${i * 60}ms`}>
+        <li class:list={['card', `k-${c.key}`]} style={`--i:${i}`}>
           <a href={href(c)}>
-            <div class="t"><h3>{c.name}</h3><span class="k">{c.kicker}</span></div>
-            <span class="l">{c.line}</span>
-            <span class="p"><Fragment set:html={pic(c.img, '(max-width: 900px) 70vw, 300px')} /><span class="sr-only">{c.alt}</span></span>
-            <span class="go"><Icon name="arrow-right" size={22} /></span>
-          </a>
-        </li>
-      ))}
-    </ul>
-    <a class="others" href={base + '/products/' + OTHERS.slug + '/'}>{OTHERS.name} <Icon name="arrow-right" size={18} /></a>
-  </div>
-
-  <!-- 2 · Line-up -->
-  <div class="cv" data-c="2">
-    <ul class="lineup">
-      {CATEGORIES.map((c, i) => (
-        <li data-reveal style={`transition-delay:${i * 80}ms`}>
-          <a href={href(c)}>
-            <span class="p"><Fragment set:html={pic(c.img, '(max-width: 900px) 80vw, 24vw')} /></span>
-            <span class="floor"></span>
+            <span class="no">{String(i + 1).padStart(2, '0')} / 05</span>
             <h3>{c.name}</h3>
             <span class="k">{c.kicker}</span>
-            <span class="l">{c.line}</span>
-            <span class="more">See the range <Icon name="arrow-right" size={16} /></span>
+            <span class="p"><Fragment set:html={pic(c.img, '(max-width: 900px) 100vw, 62vw', c.alt)} /></span>
+            <span class="go">See the range <Icon name="arrow-right" size={22} /></span>
           </a>
         </li>
       ))}
-    </ul>
-    <a class="others" href={base + '/products/' + OTHERS.slug + '/'}>{OTHERS.name} <Icon name="arrow-right" size={18} /></a>
+    </ol>
+    <a class="others big" href={base + '/products/' + OTHERS.slug + '/'}>{OTHERS.name} <Icon name="arrow-right" size={22} /></a>
   </div>
 
-  <!-- 3 · Expand -->
-  <div class="cv" data-c="3">
-    <ul class="panels" data-panels>
+  <!-- 5 · Big list -->
+  <div class="cv" data-c="5">
+    <div class="bl-head"><span class="label">Products</span><a class="more" href={base + '/products/'}>All products <Icon name="arrow-right" size={18} /></a></div>
+    <ul class="biglist" data-biglist>
       {CATEGORIES.map((c, i) => (
-        <li class:list={{ open: i === 0 }} data-reveal style={`transition-delay:${i * 60}ms`}>
+        <li>
+          <a href={href(c)} data-i={i}>
+            <span class="n">{c.name}</span>
+            <span class="k">{c.kicker}</span>
+            <span class="p"><Fragment set:html={pic(c.img, '(max-width: 900px) 90vw, 30vw', c.alt)} /></span>
+          </a>
+        </li>
+      ))}
+      <li class="oth"><a href={base + '/products/' + OTHERS.slug + '/'}><span class="n">Plastic pallets &amp; packaging</span><span class="k">Strapping · film · protection</span></a></li>
+    </ul>
+    <div class="float" aria-hidden="true" data-float>
+      {CATEGORIES.map((c) => <Fragment set:html={pic(c.img, '34vw')} />)}
+    </div>
+  </div>
+
+  <!-- 6 · Five tiles -->
+  <div class="cv" data-c="6">
+    <div class="ft-head">
+      <h2 class="ft-h">Five ways<br />to ship on wood.</h2>
+      <a class="more" href={base + '/products/'}>All products <Icon name="arrow-right" size={18} /></a>
+    </div>
+    <ul class="tiles">
+      {CATEGORIES.map((c, i) => (
+        <li class:list={[`t-${c.key}`, { lead: i === 0 }]}>
           <a href={href(c)}>
-            <span class="p"><Fragment set:html={pic(c.img, '(max-width: 900px) 90vw, 46vw')} /></span>
-            <div class="txt">
-              <h3>{c.name}</h3>
-              <span class="k">{c.kicker}</span>
-              <span class="l">{c.line}</span>
-              <span class="more">See the range <Icon name="arrow-right" size={16} /></span>
-            </div>
+            <span class="p"><Fragment set:html={pic(c.img, i === 0 ? '(max-width: 900px) 100vw, 60vw' : '(max-width: 900px) 100vw, 30vw', c.alt)} /></span>
+            <span class="t"><span class="n">{short[c.key]}</span><span class="nm">{c.name}</span></span>
+            <span class="arr"><Icon name="arrow-up-right" size={26} /></span>
           </a>
         </li>
       ))}
@@ -78,98 +81,113 @@ const pic = (img: string, sizes: string, cls = '', eager = false) =>
 </section>
 
 <script>
-  // 3 · Expand: the panel under the pointer (or with focus) opens; the last one opened stays open.
-  for (const list of document.querySelectorAll<HTMLElement>('[data-panels]')) {
-    const items = [...list.children] as HTMLElement[];
-    const open = (li: HTMLElement) => items.forEach((x) => x.classList.toggle('open', x === li));
-    for (const li of items) {
-      // pointermove, not pointerenter: Chrome sends enter events when the page scrolls under a resting mouse
-      li.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !li.classList.contains('open')) open(li); });
-      li.addEventListener('focusin', () => open(li));
-    }
+  // 5 · Big list: on computers the picture of the name under the pointer follows the pointer
+  for (const list of document.querySelectorAll<HTMLElement>('[data-biglist]')) {
+    const float = list.parentElement!.querySelector<HTMLElement>('[data-float]')!;
+    const imgs = [...float.querySelectorAll('img')];
+    let x = 0, y = 0, tx = 0, ty = 0, raf = 0, on = false;
+    const loop = () => {
+      x += (tx - x) * 0.16; y += (ty - y) * 0.16;
+      float.style.transform = `translate(${x}px, ${y}px)`;
+      raf = on || Math.abs(tx - x) + Math.abs(ty - y) > 0.5 ? requestAnimationFrame(loop) : 0;
+    };
+    list.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const a = (e.target as Element).closest<HTMLElement>('a[data-i]');
+      const r = list.parentElement!.getBoundingClientRect();
+      tx = e.clientX - r.left; ty = e.clientY - r.top;
+      if (!on) { x = tx; y = ty; }
+      on = !!a;
+      float.classList.toggle('on', on);
+      imgs.forEach((im, k) => im.classList.toggle('show', !!a && Number(a.dataset.i) === k));
+      if (!raf) raf = requestAnimationFrame(loop);
+    });
+    list.addEventListener('pointerleave', () => { on = false; float.classList.remove('on'); });
   }
 </script>
 
 <style>
-  .cats { padding: 150px var(--pad) 130px; }
-  .head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: end; margin-bottom: 64px; }
-  .head p { font-size: 18px; line-height: 1.6; color: var(--ink-2); max-width: 30em; }
+  .cats { position: relative; }
   .cv { display: none; }
-  :global(html[data-cats="1"]) .cv[data-c="1"], :global(html[data-cats="2"]) .cv[data-c="2"], :global(html[data-cats="3"]) .cv[data-c="3"] { display: block; }
-  h3 { font-weight: 650; letter-spacing: -0.02em; }
-  .k { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); }
-  .l { display: block; font-size: 16px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
-  .p :global(img) { display: block; width: 100%; height: auto; }
-  .others { display: inline-flex; align-items: center; gap: 10px; margin-top: 36px; font-size: 18px; font-weight: 650; color: var(--ink); text-decoration: none; border-bottom: 1.5px solid var(--line); padding-bottom: 6px; transition: color 0.25s, border-color 0.25s; }
+  :global(html[data-cats="4"]) .cv[data-c="4"], :global(html[data-cats="5"]) .cv[data-c="5"], :global(html[data-cats="6"]) .cv[data-c="6"] { display: block; }
+  .k { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue); }
+  .label { font-size: 13px; font-weight: 750; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue); }
+  .others { display: inline-flex; align-items: center; gap: 10px; margin: 36px var(--pad) 0; font-size: 18px; font-weight: 650; color: var(--ink); text-decoration: none; border-bottom: 1.5px solid var(--line); padding-bottom: 6px; transition: color 0.25s, border-color 0.25s; }
   .others:hover { color: var(--blue); border-color: var(--blue); }
-  .others :global(svg) { transition: transform 0.35s var(--ease); }
-  .others:hover :global(svg) { transform: translateX(4px); }
 
-  /* ---------- 1 · Index ---------- */
-  .index { border-top: 1px solid var(--line); }
-  .index li { border-bottom: 1px solid var(--line); }
-  .index a { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) 260px 40px; gap: 40px; align-items: center; padding: 14px 8px 14px 4px; color: var(--ink); text-decoration: none; transition: background 0.4s var(--ease); }
-  .index a::before { content: ''; position: absolute; inset: 0 -20px; background: var(--mist); opacity: 0; transition: opacity 0.4s var(--ease); z-index: -1; border-radius: 4px; }
-  .index a:hover::before { opacity: 1; }
-  .index h3 { font-size: clamp(28px, 2.7vw, 42px); line-height: 1.05; }
-  .index .t .k { margin-top: 12px; }
-  .index .p { position: relative; height: 150px; }
-  .index .p :global(img) { position: absolute; left: 50%; top: 50%; width: 120%; max-width: none; transform: translate(-50%, -50%); transition: transform 0.7s var(--ease); }
-  .index a:hover .p :global(img) { transform: translate(-54%, -52%) scale(1.06); }
-  .index .go { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; color: var(--blue); box-shadow: inset 0 0 0 1.5px #d6def0; transition: background 0.3s, color 0.3s, transform 0.4s var(--ease); }
-  .index a:hover .go { background: var(--blue); color: #fff; transform: translateX(4px); }
+  /* ---------- 4 · One a screen ---------- */
+  .stack { counter-reset: none; }
+  .card { position: sticky; top: var(--head-h); height: calc(100vh - var(--head-h)); height: calc(100svh - var(--head-h)); background: var(--bgc, #f3f2ef); overflow: hidden; }
+  .card:nth-child(2) { --bgc: #ecebe7; } .card:nth-child(3) { --bgc: #f5f4f1; } .card:nth-child(4) { --bgc: #efe9df; } .card:nth-child(5) { --bgc: #f2f1ee; }
+  .card.k-epal { --bgc: #0b3a9e; color: #fff; }
+  .card a { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr auto; height: 100%; padding: 32px var(--pad) 48px; color: inherit; text-decoration: none; }
+  .card .no { grid-column: 1; font-size: 14px; font-weight: 700; letter-spacing: 0.12em; opacity: 0.6; }
+  .card h3 { grid-column: 1; grid-row: 2; align-self: center; font-size: clamp(56px, 7.4vw, 132px); line-height: 0.92; font-weight: 650; letter-spacing: -0.045em; text-wrap: balance; }
+  .card .k { grid-column: 1; grid-row: 3; align-self: end; margin-bottom: 70px; }
+  .k-epal .k { color: rgba(255, 255, 255, 0.75); }
+  .card .p { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin-right: calc(-1 * var(--pad)); transition: transform 1.2s var(--ease); }
+  .card .p :global(img) { display: block; width: 112%; max-width: none; height: auto; margin-left: -6%; }
+  .card a:hover .p { transform: scale(1.03) translateX(-1%); }
+  .card .go { grid-column: 1; grid-row: 3; align-self: end; display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 650; }
+  .card .go :global(svg) { transition: transform 0.35s var(--ease); }
+  .card a:hover .go :global(svg) { transform: translateX(6px); }
+  .others.big { margin: 0; display: flex; justify-content: space-between; padding: 40px var(--pad); border: 0; border-top: 1px solid var(--line); font-size: clamp(22px, 2.2vw, 32px); background: #fff; position: relative; z-index: 2; }
 
-  /* ---------- 2 · Line-up ---------- */
-  .lineup { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 18px; }
-  .lineup a { display: flex; flex-direction: column; height: 100%; color: var(--ink); text-decoration: none; }
-  .lineup .p { margin: 0 -14% -10%; position: relative; z-index: 1; transition: transform 0.6s var(--ease); }
-  .lineup a:hover .p { transform: translateY(-10px); }
-  .lineup .floor { display: block; height: 1px; margin-bottom: 22px; background: var(--ink); opacity: 0.18; transition: opacity 0.3s, background 0.3s; }
-  .lineup a:hover .floor { background: var(--blue); opacity: 1; }
-  .lineup h3 { font-size: 22px; line-height: 1.15; }
-  .lineup .k { margin-top: 10px; font-size: 11.5px; line-height: 1.45; }
-  .lineup .l { margin-top: 12px; font-size: 15px; }
-  .lineup .more { margin-top: auto; padding-top: 16px; font-size: 15px; color: var(--blue); }
+  /* ---------- 5 · Big list ---------- */
+  .cv[data-c="5"] { position: relative; padding: 120px 0 110px; }
+  .bl-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 var(--pad) 28px; }
+  .biglist { border-top: 1px solid var(--ink); }
+  .biglist li { border-bottom: 1px solid var(--line); }
+  .biglist a { position: relative; z-index: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 18px var(--pad) 22px; color: var(--ink); text-decoration: none; transition: color 0.3s, padding 0.5s var(--ease); }
+  .biglist .n { font-size: clamp(40px, 5.6vw, 96px); line-height: 0.95; font-weight: 650; letter-spacing: -0.045em; white-space: nowrap; }
+  .biglist .k { flex: none; text-align: right; max-width: 18em; }
+  .biglist .p { display: none; }
+  .biglist a:hover { color: var(--blue); padding-left: calc(var(--pad) + 18px); }
+  .biglist .oth .n { font-size: clamp(26px, 3vw, 46px); color: var(--ink-2); }
+  .float { position: absolute; left: 0; top: 0; z-index: 2; width: min(34vw, 520px); pointer-events: none; opacity: 0; transform: translate(-999px, 0); transition: opacity 0.3s; }
+  .float.on { opacity: 1; }
+  .float :global(img) { position: absolute; left: 0; top: 0; width: 100%; height: auto; translate: -50% -58%; opacity: 0; scale: 0.92; transition: opacity 0.25s, scale 0.5s var(--ease); }
+  .float :global(img.show) { opacity: 1; scale: 1; }
 
-  /* ---------- 3 · Expand ---------- */
-  .panels { display: flex; gap: 12px; height: clamp(520px, 44vw, 640px); }
-  .panels li { flex: 1 1 0; min-width: 0; border-radius: 22px; background: var(--mist); overflow: hidden; transition: flex-grow 0.8s var(--ease), background 0.6s var(--ease); }
-  .panels li.open { flex-grow: 3.4; background: var(--blue); }
-  .panels a { position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; padding: 28px; color: var(--ink); text-decoration: none; }
-  .panels .p { position: absolute; left: 50%; top: 42%; width: 140%; transform: translate(-50%, -50%) scale(0.62); transition: transform 0.8s var(--ease), width 0.8s var(--ease); pointer-events: none; }
-  .panels li.open .p { width: 86%; transform: translate(-50%, -50%) scale(1); }
-  .panels .txt { position: relative; display: block; }
-  .panels h3 { font-size: 22px; line-height: 1.12; transition: color 0.4s, font-size 0.6s var(--ease); }
-  .panels .k, .panels .l, .panels .more { display: none; }
-  .panels li.open h3 { color: #fff; font-size: clamp(28px, 2.6vw, 40px); }
-  .panels li.open .k { display: block; margin-top: 10px; color: rgba(255, 255, 255, 0.72); animation: rise 0.6s var(--ease) both 0.15s; }
-  .panels li.open .l { display: block; max-width: 30em; margin-top: 12px; color: rgba(255, 255, 255, 0.88); animation: rise 0.6s var(--ease) both 0.22s; }
-  .panels li.open .more { display: inline-flex; margin-top: 18px; color: #fff; animation: rise 0.6s var(--ease) both 0.3s; }
-  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  /* ---------- 6 · Five tiles ---------- */
+  .cv[data-c="6"] { padding: 120px var(--pad) 120px; }
+  .cv[data-c="6"] .others { margin: 32px 0 0; }
+  .ft-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 40px; }
+  .ft-h { font-size: clamp(48px, 6vw, 104px); line-height: 0.95; font-weight: 650; letter-spacing: -0.045em; }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(320px, 36vh)); gap: 10px; }
+  .tiles li.lead { grid-column: span 2; grid-row: span 2; }
+  .tiles a { position: relative; display: block; height: 100%; overflow: hidden; background: #f1f0ed; color: var(--ink); text-decoration: none; }
+  .tiles .t-epal a { background: #0b3a9e; color: #fff; }
+  .tiles .t-compressed a { background: #ece6db; }
+  .tiles .t-used a { background: #e9e8e5; }
+  .tiles .p { position: absolute; inset: 0 0 30% 0; display: grid; place-items: center; transition: transform 1s var(--ease); }
+  .tiles .p :global(img) { width: 106%; max-width: none; height: auto; }
+  .tiles .lead .p { inset: 0 0 22% 0; }
+  .tiles .lead .p :global(img) { width: 96%; }
+  .tiles a:hover .p { transform: scale(1.05) translateY(-2%); }
+  .tiles .t { position: absolute; left: 24px; right: 24px; bottom: 20px; display: grid; gap: 4px; }
+  .tiles .n { font-size: clamp(28px, 2.6vw, 46px); line-height: 0.95; font-weight: 700; letter-spacing: -0.035em; }
+  .tiles .lead .n { font-size: clamp(56px, 7vw, 128px); }
+  .tiles .nm { font-size: 15px; font-weight: 600; opacity: 0.65; }
+  .tiles .arr { position: absolute; right: 20px; top: 20px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 999px; background: rgba(255, 255, 255, 0.9); color: var(--blue); transition: transform 0.4s var(--ease), background 0.3s; }
+  .tiles a:hover .arr { transform: rotate(45deg); background: #fff; }
 
-  @media (max-width: 1100px) {
-    .cats { padding: 100px var(--pad); }
-    .head { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 40px; }
-    .index a { grid-template-columns: minmax(0, 1fr) 200px; gap: 8px 24px; padding: 22px 0; }
-    .index .t { grid-column: 1; }
-    .index .l { grid-column: 1; }
-    .index .p { grid-column: 2; grid-row: 1 / span 2; height: 140px; }
-    .index .go { display: none; }
-    .lineup { grid-template-columns: repeat(5, 78vw); gap: 0 20px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad) 8px; scrollbar-width: none; }
-    .lineup li { scroll-snap-align: center; }
-    .lineup .p { margin: 0 -6% -6%; }
-    .panels { flex-direction: column; height: auto; }
-    .panels li, .panels li.open { flex: none; background: var(--mist); }
-    .panels a { padding: 0 22px 26px; }
-    .panels .p, .panels li.open .p { position: relative; left: auto; top: auto; width: 100%; transform: none; margin: -4% 0 -6%; }
-    .panels h3, .panels li.open h3 { color: var(--ink); font-size: 26px; }
-    .panels .k, .panels li.open .k { display: block; margin-top: 10px; color: var(--blue); animation: none; }
-    .panels .l, .panels li.open .l { display: block; margin-top: 10px; color: var(--ink-2); animation: none; }
-    .panels .more, .panels li.open .more { display: inline-flex; margin-top: 14px; color: var(--blue); animation: none; }
-  }
-  @media (max-width: 640px) {
-    .index a { grid-template-columns: minmax(0, 1fr); }
-    .index .p { grid-column: 1; grid-row: auto; height: 190px; order: -1; margin: -6px 0 -10px; }
-    .index .p :global(img) { width: 100%; }
+  @media (max-width: 900px) {
+    .card { position: relative; top: auto; height: auto; }
+    .card a { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 56px var(--pad) 44px; gap: 14px; }
+    .card .no, .card h3, .card .k, .card .go { grid-column: 1; grid-row: auto; margin: 0; }
+    .card h3 { font-size: clamp(48px, 13vw, 76px); }
+    .card .p { grid-column: 1; grid-row: auto; order: 3; margin: 0 calc(-1 * var(--pad)); }
+    .card .go { order: 4; }
+    .biglist a { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .biglist .n { white-space: normal; }
+    .biglist .k { text-align: left; }
+    .biglist .p { display: block; width: 100%; margin-top: 4px; }
+    .biglist .p :global(img) { width: 100%; height: auto; }
+    .float { display: none; }
+    .tiles { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    .tiles li.lead { grid-column: auto; grid-row: auto; }
+    .tiles a { height: auto; aspect-ratio: 4 / 3.2; }
+    .ft-head { flex-direction: column; align-items: flex-start; }
   }
 </style>

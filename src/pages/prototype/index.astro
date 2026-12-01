@@ -21,7 +21,7 @@ import HomeGuides from '../../components/proto/site/HomeGuides.astro';
 import Faq from '../../components/proto/site/Faq.astro';
 import ContainerFilm from '../../components/proto/r5/ContainerFilm.astro';
 ---
-<Proto title="Home · Pallet Euro (prototype)" params={{ entrance: 'A', cats: '1' }}>
+<Proto title="Home · Pallet Euro (prototype)" params={{ entrance: 'G', cats: '4' }}>
   <script is:inline slot="head">
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('pe-enter');
   </script>
@@ -42,10 +42,10 @@ import ContainerFilm from '../../components/proto/r5/ContainerFilm.astro';
   </div>
   <Picker replay="Play entrance again" switches={[
     { param: 'entrance', label: 'Entrance', options: [
-      { key: 'A', name: 'Sliced' }, { key: 'B', name: 'Doors' }, { key: 'C', name: 'Exact fit' },
-      { key: 'D', name: 'Engraved' }, { key: 'E', name: 'Horizon' }, { key: 'F', name: 'Forks' }] },
+      { key: 'G', name: 'Exact fit, in depth' }, { key: 'H', name: 'Conveyor' }, { key: 'I', name: 'Through the name' },
+      { key: 'J', name: 'Dock door' }, { key: 'K', name: 'Pressed' }] },
     { param: 'cats', label: 'Categories', options: [
-      { key: '1', name: 'Index' }, { key: '2', name: 'Line-up' }, { key: '3', name: 'Expand' }] },
+      { key: '4', name: 'One a screen' }, { key: '5', name: 'Big list' }, { key: '6', name: 'Five tiles' }] },
   ]} />
 </Proto>
 

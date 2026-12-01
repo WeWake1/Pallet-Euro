@@ -1,0 +1,315 @@
+---
+// PROTOTYPE (2026-11-30) · Products hub (/products/): the five categories (#123), every pallet in the catalogue, the
+// "Others" link, and help choosing. Three directions (Page.astro). Title and description are drafts until the keyword
+// research. Every product links to its own page (/products/<slug>/, decision #45).
+import { Image } from 'astro:assets';
+import Page from '../../../../components/proto/site-r1/Page.astro';
+import Icon from '../../../../components/proto/Icon.astro';
+import Plan from '../../../../components/proto/site-r1/Plan.astro';
+import { CATEGORIES, OTHERS, categoryPath } from '../../../../data/categories';
+import { GUIDES, guidePath } from '../../../../data/guides';
+import { ITEMS, size, footprint } from '../../../../components/proto/site-r1/catalogue';
+
+const B = '/prototype/site-r1';
+const groups = CATEGORIES.map((c) => ({ c, items: ITEMS.filter((i) => i.category === c.key) }));
+const pic = (img: string, sizes: string, alt = '') =>
+  `<img src="${img}.webp" srcset="${img}-sm.webp 1200w, ${img}.webp 1600w" sizes="${sizes}" width="1600" height="1200" alt="${alt}" loading="lazy" decoding="async" />`;
+const epalCount = ITEMS.filter((i) => i.epal).length;
+const schema = [{
+  '@type': 'CollectionPage',
+  name: 'Pallets and packaging',
+  hasPart: CATEGORIES.map((c) => ({ '@type': 'CollectionPage', name: c.name, url: 'https://palleteuro.com' + categoryPath(c) })),
+}];
+---
+<Page title="Products" current="products" crumbs={[{ name: 'Products', href: '/products/' }]} schema={schema}>
+
+  <!-- ================= A · Showroom ================= -->
+  <div class="variant" data-variant="A">
+    <section class="a-head">
+      <div>
+        <span class="label">Products</span>
+        <h1>Pallets, from EPAL to made to size.</h1>
+        <p class="lede">New and used EPAL pallets, pinewood pallets built to your size, compressed wood pallets and pallet collars, each with its sizes, loads and drawing.</p>
+        <div class="actions">
+          <a class="btn primary" href={B + '/contact/'}>Request a quote</a>
+          <a class="more" href={B + '/guides/'}>Help choosing <Icon name="arrow-right" size={18} /></a>
+        </div>
+      </div>
+      <div class="a-pic lineup-pic">
+        {CATEGORIES.map((c) => <span><Fragment set:html={pic(c.img, '(max-width: 1100px) 40vw, 16vw')} /></span>)}
+      </div>
+    </section>
+
+    {groups.map(({ c, items }, i) => (
+      <section class:list={['a-sec', 'a-cat', { mist: i % 2 === 1 }]} aria-labelledby={`a-${c.slug}`}>
+        <div class:list={['a-cat-row', { flip: i % 2 === 1 }]}>
+          <a class="a-cat-pic" href={B + categoryPath(c)} tabindex="-1" aria-hidden="true"><Fragment set:html={pic(c.img, '(max-width: 1100px) 92vw, 46vw')} /></a>
+          <div class="a-cat-txt" data-reveal>
+            <span class="label">{c.kicker}</span>
+            <h2 class="h2" id={`a-${c.slug}`}><a href={B + categoryPath(c)}>{c.name}</a></h2>
+            <p>{c.line}</p>
+            {items.length > 0 && (
+              <ul class="a-mini">
+                {items.slice(0, 6).map((p) => <li><a href={p.path}><b>{p.code}</b><span>{size(p)}</span></a></li>)}
+                {items.length > 6 && <li class="more-n"><a href={B + categoryPath(c)}>+{items.length - 6} more</a></li>}
+              </ul>
+            )}
+            <a class="btn outline" href={B + categoryPath(c)}>See the range <Icon name="arrow-right" size={18} /></a>
+          </div>
+        </div>
+      </section>
+    ))}
+
+    <section class="a-sec" aria-labelledby="a-all">
+      <div class="a-sec-head">
+        <h2 class="h2" id="a-all">All {ITEMS.length} pallets in the catalogue.</h2>
+        <p>Every pallet with its own page: sizes, loads where they are set, a drawing, and what fits in a container.</p>
+      </div>
+      {groups.filter((g) => g.items.length).map(({ c, items }) => (
+        <div class="a-grid-group">
+          <h3>{c.name}</h3>
+          <div class="a-grid">
+            {items.map((p) => (
+              <a class="a-card a-prod" href={p.path}>
+                <div class="pic">{p.views[0] && <Image src={p.views[0]} alt={`${p.code} ${p.name}, ${size(p)}`} widths={[360, 540]} sizes="(max-width: 640px) 46vw, (max-width: 1100px) 30vw, 22vw" />}</div>
+                <div class="t"><b>{p.code}</b><span>{p.name}</span><span class="muted tnum">{size(p)}</span></div>
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+      <a class="a-others" href={`${B}/products/${OTHERS.slug}/`}>
+        <span><b>{OTHERS.name}</b><span>{OTHERS.line}</span></span><Icon name="arrow-right" size={22} />
+      </a>
+    </section>
+
+    <section class="a-sec mist" aria-labelledby="a-help">
+      <div class="a-sec-head">
+        <h2 class="h2" id="a-help">Not sure which one?</h2>
+        <p>Start with the guides, or send us the load, the destination and the quantity and we will suggest the pallet.</p>
+      </div>
+      <ul class="a-guides">
+        {GUIDES.slice(0, 3).map((g) => <li><a href={B + guidePath(g)}><span class="label">{g.topic}</span><b>{g.title}</b><Icon name="arrow-right" size={20} /></a></li>)}
+      </ul>
+    </section>
+  </div>
+
+  <!-- ================= B · Drawing office ================= -->
+  <div class="variant" data-variant="B">
+    <section class="b-head">
+      <h1>Product range</h1>
+      <p class="lede">New and used EPAL pallets, pinewood pallets built to your size, compressed wood pallets and pallet collars. Every pallet below has its own sheet: sizes, loads where they are set, the drawing.</p>
+      <dl class="b-tb" style="--cols:4">
+        <div><dt>Categories</dt><dd>{CATEGORIES.length}</dd></div>
+        <div><dt>Pallets in the catalogue</dt><dd>{ITEMS.length}</dd></div>
+        <div><dt>EPAL family</dt><dd>{epalCount} · EPAL 1–3, CP1–CP9</dd></div>
+        <div><dt>Custom sizes</dt><dd>Pinewood, to your drawing</dd></div>
+      </dl>
+    </section>
+
+    <section class="b-sec" aria-labelledby="b-cats">
+      <p class="b-no"><b>01</b>Categories</p>
+      <div>
+        <h2 id="b-cats">Five categories</h2>
+        <table class="b-table b-cats">
+          <thead><tr><th scope="col">Category</th><th scope="col">What is in it</th><th scope="col" class="r">Pallets</th><th scope="col"><span class="sr-only">Picture</span></th></tr></thead>
+          <tbody>
+            {groups.map(({ c, items }) => (
+              <tr>
+                <td><a href={B + categoryPath(c)}>{c.name}</a></td>
+                <td class="muted">{c.kicker}</td>
+                <td class="r">{items.length || '—'}</td>
+                <td class="thumb"><Fragment set:html={pic(c.img, '160px')} /></td>
+              </tr>
+            ))}
+            <tr><td><a href={`${B}/products/${OTHERS.slug}/`}>{OTHERS.short}</a></td><td class="muted"><mark>{'{{to confirm}}'}</mark></td><td class="r">—</td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="b-sec" aria-labelledby="b-find">
+      <p class="b-no"><b>02</b>Size finder</p>
+      <div>
+        <h2 id="b-find">Every pallet, by size</h2>
+        <p class="b-intro">Plan views to one scale. Filter by footprint, or show only the EPAL family.</p>
+        <div class="b-filter" role="group" aria-label="Filter by footprint" data-filter>
+          {[['all', 'All'], ['1200 × 800', '1200 × 800'], ['1200 × 1000', '1200 × 1000'], ['square', 'Square'], ['other', 'Other']].map(([k, n], i) => (
+            <button type="button" data-fp={k} aria-pressed={i === 0 ? 'true' : 'false'}>{n}</button>
+          ))}
+          <label><input type="checkbox" data-epal /> EPAL family only</label>
+        </div>
+        <table class="b-table b-find">
+          <thead><tr><th scope="col">Plan</th><th scope="col">Code</th><th scope="col">Pallet</th><th scope="col">L × W × H, mm</th><th scope="col">Entry</th></tr></thead>
+          <tbody>
+            {ITEMS.filter((p) => p.recipe).map((p) => (
+              <tr data-fp={footprint(p)} data-epal={p.epal ? '1' : '0'}>
+                <td class="plan-c"><Plan recipe={p.recipe} L={p.L} scale={18} /></td>
+                <td><a href={p.path}>{p.code}</a></td>
+                <td>{p.name}</td>
+                <td class="tnum">{p.L} × {p.W} × {p.H}</td>
+                <td class="muted">{p.entry}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="b-sec" aria-labelledby="b-help">
+      <p class="b-no"><b>03</b>Reference</p>
+      <div>
+        <h2 id="b-help">Before you choose</h2>
+        <ul class="b-refs">
+          {GUIDES.slice(0, 4).map((g) => <li><a href={B + guidePath(g)}><span>{g.title}</span><Icon name="arrow-right" size={18} /></a></li>)}
+        </ul>
+        <div class="b-cta">
+          <a class="b-btn" href={B + '/contact/'}>Request a quote <Icon name="arrow-right" size={18} /></a>
+          <a class="b-btn line" href={B + '/contact/'}>Send us your drawing</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= C · Statement ================= -->
+  <div class="variant" data-variant="C">
+    <section class="c-hero">
+      <img src="/dev/r7/frieze/20.webp" alt="An EPAL 1 pallet at eye level in a sandstone courtyard with pointed arches" width="1920" height="1080" fetchpriority="high" />
+      <div class="in">
+        <h1>EPAL and wooden pallets</h1>
+        <p class="lede">New and used EPAL pallets, pinewood pallets built to your size, compressed wood pallets and pallet collars.</p>
+      </div>
+    </section>
+
+    {groups.map(({ c, items }, i) => (
+      <section class:list={['c-row', { flip: i % 2 === 1 }]} aria-labelledby={`c-${c.slug}`}>
+        <div class="pic c-catpic"><Fragment set:html={pic(c.img, '(max-width: 1100px) 100vw, 50vw', c.alt)} /></div>
+        <div class="txt">
+          <span class="label">{c.kicker}</span>
+          <h2 class="c-cond c-cat-h" id={`c-${c.slug}`}>{c.name}</h2>
+          <p class="c-cat-p">{c.line}</p>
+          <a class="c-btn blue" href={B + categoryPath(c)}>{items.length ? `See all ${items.length}` : 'See more'} <Icon name="arrow-right" size={18} /></a>
+        </div>
+      </section>
+    ))}
+
+    <section class="c-band">
+      <p class="c-cond">Made to your size.</p>
+      <p>Send the size, the load and the quantity: pinewood pallets are built to your drawing.</p>
+      <div class="c-actions"><a class="c-btn" href={B + '/contact/'}>Request a quote</a><a class="c-btn ghost" href={`${B}/products/${OTHERS.slug}/`}>Plastic pallets & packaging</a></div>
+    </section>
+
+    <section class="c-sec" aria-labelledby="c-all">
+      <h2 class="c-cond h" id="c-all">Every size</h2>
+      <ul class="c-list">
+        {ITEMS.map((p) => (
+          <li><a href={p.path}><b class="c-cond">{p.code}</b><span>{p.name}</span><span class="tnum">{p.L} × {p.W} × {p.H}</span><Icon name="arrow-right" size={20} /></a></li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Page>
+
+<script>
+  // B · size finder: show the rows that match the footprint button and the EPAL box (rows stay in the HTML)
+  for (const box of document.querySelectorAll<HTMLElement>('[data-filter]')) {
+    const table = box.nextElementSibling as HTMLTableElement;
+    const rows = [...table.tBodies[0].rows];
+    let fp = 'all';
+    const epal = box.querySelector<HTMLInputElement>('[data-epal]')!;
+    const apply = () => rows.forEach((r) => { r.hidden = !((fp === 'all' || r.dataset.fp === fp) && (!epal.checked || r.dataset.epal === '1')); });
+    box.querySelectorAll<HTMLButtonElement>('[data-fp]').forEach((b) => b.addEventListener('click', () => {
+      fp = b.dataset.fp!;
+      box.querySelectorAll('[data-fp]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      apply();
+    }));
+    epal.addEventListener('change', apply);
+  }
+</script>
+
+<style>
+  /* A */
+  .lineup-pic { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; padding: 70px 10px 60px; }
+  .lineup-pic span { margin: 0 -22%; }
+  .lineup-pic :global(img) { display: block; width: 100%; height: auto; }
+  .a-cat { padding-top: 70px; padding-bottom: 70px; }
+  .a-cat-row { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: center; }
+  .a-cat-row.flip .a-cat-pic { order: 2; }
+  .a-cat-pic { display: block; border-radius: 28px; background: #fff; overflow: hidden; }
+  .a-cat.mist .a-cat-pic { background: #fff; }
+  .a-cat:not(.mist) .a-cat-pic { background: var(--mist); }
+  .a-cat-pic :global(img) { display: block; width: 100%; height: auto; transition: transform 0.9s var(--ease); }
+  .a-cat-pic:hover :global(img) { transform: scale(1.04); }
+  .a-cat-txt .h2 { margin-top: 12px; }
+  .a-cat-txt .h2 a { color: inherit; text-decoration: none; }
+  .a-cat-txt p { margin-top: 16px; font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+  .a-mini { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 28px; }
+  .a-mini a { display: inline-flex; gap: 8px; align-items: baseline; padding: 9px 14px; border-radius: 12px; background: rgba(11, 58, 158, 0.06); color: var(--ink); text-decoration: none; font-size: 14px; transition: background 0.25s; }
+  .a-mini a:hover { background: var(--blue-soft); }
+  .a-mini b { font-weight: 700; }
+  .a-mini span { color: var(--ink-3); }
+  .a-mini .more-n a { color: var(--blue); font-weight: 650; }
+  .a-cat-txt > .btn { margin-top: 8px; }
+  .a-grid-group + .a-grid-group { margin-top: 56px; }
+  .a-grid-group h3 { margin-bottom: 18px; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+  .a-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  .a-prod .pic { aspect-ratio: 4 / 3; background: #fff; }
+  .a-prod .pic :global(img) { width: 100%; height: 100%; object-fit: contain; }
+  .a-prod .t { display: grid; gap: 2px; padding: 2px 20px 18px; font-size: 14.5px; }
+  .a-prod .t b { font-size: 17px; }
+  .a-others { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 56px; padding: 28px 32px; border-radius: 22px; background: var(--blue); color: #fff; text-decoration: none; transition: background 0.3s; }
+  .a-others:hover { background: var(--blue-deep); }
+  .a-others > span { display: grid; gap: 6px; }
+  .a-others b { font-size: 22px; font-weight: 650; }
+  .a-others span span { color: rgba(255, 255, 255, 0.8); }
+  .a-guides { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .a-guides a { display: grid; gap: 10px; height: 100%; padding: 26px 26px 24px; border-radius: 22px; background: #fff; color: var(--ink); text-decoration: none; transition: box-shadow 0.3s; }
+  .a-guides a:hover { box-shadow: 0 0 0 1.5px var(--blue); }
+  .a-guides b { font-size: 20px; font-weight: 650; line-height: 1.25; }
+  .a-guides :global(svg) { color: var(--blue); }
+  /* B */
+  .b-table .r { text-align: right; }
+  .b-cats td { vertical-align: middle; }
+  .b-cats .thumb { width: 150px; padding: 0; }
+  .b-cats .thumb :global(img) { display: block; width: 150px; height: auto; margin: -8px 0; }
+  .b-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 0; margin: 26px 0 20px; }
+  .b-filter button { height: 40px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 650; color: var(--ink-2); background: #fff; box-shadow: inset 0 0 0 1px var(--line); margin-right: -1px; cursor: pointer; }
+  .b-filter button[aria-pressed='true'] { background: var(--ink); color: #fff; box-shadow: inset 0 0 0 1px var(--ink); position: relative; }
+  .b-filter label { display: inline-flex; align-items: center; gap: 8px; margin-left: 22px; font-size: 14px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+  .b-filter input { width: 16px; height: 16px; accent-color: var(--blue); }
+  .b-find .plan-c { width: 90px; }
+  .b-find tr[hidden] { display: none; }
+  .b-refs { border-top: 1px solid var(--line); margin-top: 18px; }
+  .b-refs a { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 17px; font-weight: 600; }
+  .b-refs a:hover { color: var(--blue); }
+  .b-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+  /* C */
+  .c-catpic { background: var(--mist); }
+  .c-row .c-catpic :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 6% 4%; }
+  .c-cat-h { margin-top: 14px; font-size: clamp(48px, 5.4vw, 88px); color: var(--ink); }
+  .c-cat-p { margin: 20px 0 30px; max-width: 30em; font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+  .c-row .txt { align-items: flex-start; }
+  .c-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+  .c-list { margin-top: 40px; border-top: 2px solid var(--ink); }
+  .c-list a { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto 30px; gap: 24px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: color 0.2s, padding 0.4s var(--ease); }
+  .c-list a:hover { color: var(--blue); padding-left: 10px; }
+  .c-list b { font-size: 34px; }
+  .c-list span { font-size: 17px; }
+  .c-list .tnum { color: var(--ink-3); }
+  @media (max-width: 1100px) {
+    .a-cat-row { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .a-cat-row.flip .a-cat-pic { order: 0; }
+    .a-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .a-guides { grid-template-columns: minmax(0, 1fr); }
+    .lineup-pic { padding: 40px 8px 30px; }
+    .b-cats .thumb { display: none; }
+    .b-find .plan-c { width: 64px; }
+    .c-list a { grid-template-columns: 96px minmax(0, 1fr) 24px; gap: 12px; }
+    .c-list .tnum { grid-column: 2; }
+    .c-list b { font-size: 26px; }
+  }
+  @media (max-width: 640px) {
+    .b-find th:nth-child(5), .b-find td:nth-child(5) { display: none; }
+    .b-filter label { margin: 12px 0 0; width: 100%; }
+  }
+</style>

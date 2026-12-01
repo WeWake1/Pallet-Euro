@@ -1,0 +1,67 @@
+---
+// PROTOTYPE (2026-11-30) · "Before you order": the first four guides as an index (big titles, a line each), with one
+// large technical drawing beside them that changes to the guide under the pointer or focus. Phones: each drawing sits
+// under its title. Links point at the guide pages (internal links for search; the guides answer buyers' questions).
+import Icon from '../Icon.astro';
+import GuideDiagram from './GuideDiagram.astro';
+import { GUIDES, guidePath } from '../../../data/guides';
+
+interface Props { base?: string }
+const { base = '/prototype/site-r1' } = Astro.props;
+const list = GUIDES.slice(0, 4);
+---
+<section class="hg" aria-labelledby="hg-h">
+  <div class="intro" data-reveal>
+    <h2 class="h2" id="hg-h">Before you order.</h2>
+    <p>Short guides to the questions buyers ask us most, drawn to scale.</p>
+    <a class="more" href={base + '/guides/'}>All guides <Icon name="arrow-right" size={18} /></a>
+  </div>
+  <ol class="list" data-guides>
+    {list.map((g, i) => (
+      <li class:list={{ on: i === 0 }} data-reveal style={`transition-delay:${i * 70}ms`}>
+        <a href={base + guidePath(g)}>
+          <span class="topic">{g.topic}</span>
+          <h3>{g.title}</h3>
+          <span class="sum">{g.summary}</span>
+        </a>
+        <div class="dg"><GuideDiagram kind={g.diagram} /></div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<script>
+  for (const list of document.querySelectorAll<HTMLElement>('[data-guides]')) {
+    const items = [...list.children] as HTMLElement[];
+    const on = (li: HTMLElement) => items.forEach((x) => x.classList.toggle('on', x === li));
+    for (const li of items) {
+      // pointermove, not pointerenter: Chrome sends enter events when the page scrolls under a resting mouse
+      li.addEventListener('pointermove', () => { if (!li.classList.contains('on')) on(li); });
+      li.addEventListener('focusin', () => on(li));
+    }
+  }
+</script>
+
+<style>
+  .hg { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 72px; padding: 130px var(--pad) 140px; border-top: 1px solid var(--line); }
+  .intro { grid-column: 1; margin-bottom: 48px; }
+  .intro p { margin: 18px 0 20px; font-size: 18px; line-height: 1.6; color: var(--ink-2); max-width: 30em; }
+  .list { position: relative; grid-column: 1; border-top: 1px solid var(--line); }
+  .list li { border-bottom: 1px solid var(--line); }
+  .list a { display: block; padding: 26px 0 28px; color: var(--ink); text-decoration: none; }
+  .topic { font-size: 12px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); transition: color 0.3s; }
+  h3 { margin-top: 8px; font-size: clamp(24px, 2.3vw, 34px); line-height: 1.12; font-weight: 600; letter-spacing: -0.02em; transition: color 0.3s, transform 0.5s var(--ease); }
+  .sum { display: block; margin-top: 10px; max-width: 36em; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+  .list li.on h3 { color: var(--blue); transform: translateX(10px); }
+  .list li.on .topic { color: var(--blue); }
+  @media (min-width: 1101px) {
+    /* every drawing sits beside the list (the right column is 5/7 of the list's width), only the active one shows */
+    .dg { position: absolute; left: calc(100% + 72px); top: 0; width: calc(100% * 5 / 7); padding: 28px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 1px var(--line);
+      opacity: 0; transform: translateY(12px); transition: opacity 0.45s var(--ease), transform 0.6s var(--ease); pointer-events: none; }
+    .list li.on .dg { opacity: 1; transform: none; }
+  }
+  @media (max-width: 1100px) {
+    .hg { grid-template-columns: minmax(0, 1fr); padding: 96px var(--pad); }
+    .dg { margin: -8px 0 26px; padding: 16px; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); }
+  }
+</style>

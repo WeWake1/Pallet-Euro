@@ -45,15 +45,15 @@ def weathered(name, grey=0.5, grime=0.85, tint=0.92):
     l.new(src, fade.inputs["A"])
     fade.inputs["B"].default_value = (*C.srgb("#7F7768"), 1)
     nz = n.new("ShaderNodeTexNoise")
-    nz.inputs["Scale"].default_value = 5.0
+    nz.inputs["Scale"].default_value = 14.0
     nz.inputs["Detail"].default_value = 9.0
     nz.inputs["Roughness"].default_value = 0.65
     l.new(geo.outputs["Position"], nz.inputs["Vector"])
     rp = n.new("ShaderNodeValToRGB")
     rp.color_ramp.elements[0].position = 0.40
     rp.color_ramp.elements[0].color = (1, 1, 1, 1)
-    rp.color_ramp.elements[1].position = 0.78
-    rp.color_ramp.elements[1].color = (*C.srgb("#4F4538"), 1)
+    rp.color_ramp.elements[1].position = 0.9
+    rp.color_ramp.elements[1].color = (*C.srgb("#6E6253"), 1)
     l.new(nz.outputs["Fac"], rp.inputs["Fac"])
     dirt = n.new("ShaderNodeMix")
     dirt.data_type = "RGBA"
@@ -61,7 +61,42 @@ def weathered(name, grey=0.5, grime=0.85, tint=0.92):
     dirt.inputs["Factor"].default_value = grime
     l.new(fade.outputs["Result"], dirt.inputs["A"])
     l.new(rp.outputs["Color"], dirt.inputs["B"])
-    l.new(dirt.outputs["Result"], bsdf.inputs["Base Color"])
+    # use leaves dirt where boards meet and in the corners (ambient occlusion), and faint streaks along the grain
+    ao = n.new("ShaderNodeAmbientOcclusion")
+    ao.inputs["Distance"].default_value = 0.03
+    aor = n.new("ShaderNodeValToRGB")
+    aor.color_ramp.elements[0].position = 0.35
+    aor.color_ramp.elements[0].color = (*C.srgb("#5A4C3C"), 1)
+    aor.color_ramp.elements[1].position = 0.95
+    aor.color_ramp.elements[1].color = (1, 1, 1, 1)
+    l.new(ao.outputs["AO"], aor.inputs["Fac"])
+    crev = n.new("ShaderNodeMix")
+    crev.data_type = "RGBA"
+    crev.blend_type = "MULTIPLY"
+    crev.inputs["Factor"].default_value = 0.75 * grime
+    l.new(dirt.outputs["Result"], crev.inputs["A"])
+    l.new(aor.outputs["Color"], crev.inputs["B"])
+    stretch = n.new("ShaderNodeVectorMath")
+    stretch.operation = "MULTIPLY"
+    l.new(geo.outputs["Position"], stretch.inputs[0])
+    stretch.inputs[1].default_value = (1.5, 40.0, 40.0)
+    streak = n.new("ShaderNodeTexNoise")
+    streak.inputs["Scale"].default_value = 1.0
+    streak.inputs["Detail"].default_value = 6.0
+    l.new(stretch.outputs[0], streak.inputs["Vector"])
+    sr = n.new("ShaderNodeValToRGB")
+    sr.color_ramp.elements[0].position = 0.45
+    sr.color_ramp.elements[0].color = (1, 1, 1, 1)
+    sr.color_ramp.elements[1].position = 0.75
+    sr.color_ramp.elements[1].color = (*C.srgb("#8E8170"), 1)
+    l.new(streak.outputs["Fac"], sr.inputs["Fac"])
+    st = n.new("ShaderNodeMix")
+    st.data_type = "RGBA"
+    st.blend_type = "MULTIPLY"
+    st.inputs["Factor"].default_value = 0.6 * grime
+    l.new(crev.outputs["Result"], st.inputs["A"])
+    l.new(sr.outputs["Color"], st.inputs["B"])
+    l.new(st.outputs["Result"], bsdf.inputs["Base Color"])
     rough = bsdf.inputs["Roughness"]
     for lk in list(rough.links):
         l.remove(lk)
@@ -69,139 +104,100 @@ def weathered(name, grey=0.5, grime=0.85, tint=0.92):
     return m
 
 
-def presswood():
-    """Moulded wood chips: fine flakes of two or three browns, slightly smooth from the press."""
-    m = bpy.data.materials.new("presswood")
-    m.use_nodes = True
-    n, l = m.node_tree.nodes, m.node_tree.links
-    b = n["Principled BSDF"]
-    b.inputs["Roughness"].default_value = 0.58
-    b.inputs["Specular IOR Level"].default_value = 0.35
-    geo = n.new("ShaderNodeNewGeometry")
-    vor = n.new("ShaderNodeTexVoronoi")
-    vor.inputs["Scale"].default_value = 420.0
-    l.new(geo.outputs["Position"], vor.inputs["Vector"])
-    sep = n.new("ShaderNodeSeparateColor")
-    l.new(vor.outputs["Color"], sep.inputs["Color"])
-    ramp = n.new("ShaderNodeValToRGB")
-    els = ramp.color_ramp.elements
-    els[0].position, els[0].color = 0.0, (*C.srgb("#5E3F24"), 1)
-    els[1].position, els[1].color = 1.0, (*C.srgb("#A98257"), 1)
-    mid = els.new(0.5)
-    mid.color = (*C.srgb("#84603C"), 1)
-    l.new(sep.outputs["Red"], ramp.inputs["Fac"])
-    big = n.new("ShaderNodeTexNoise")              # broad tone drift across the moulding
-    big.inputs["Scale"].default_value = 2.5
-    big.inputs["Detail"].default_value = 4.0
-    l.new(geo.outputs["Position"], big.inputs["Vector"])
-    drift = n.new("ShaderNodeMix")
-    drift.data_type = "RGBA"
-    drift.blend_type = "MULTIPLY"
-    drift.inputs["Factor"].default_value = 0.25
-    l.new(ramp.outputs["Color"], drift.inputs["A"])
-    l.new(big.outputs["Color"], drift.inputs["B"])
-    l.new(drift.outputs["Result"], b.inputs["Base Color"])
-    bump = n.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.18
-    bump.inputs["Distance"].default_value = 0.0005
-    l.new(vor.outputs["Distance"], bump.inputs["Height"])
-    l.new(bump.outputs["Normal"], b.inputs["Normal"])
-    return m
-
-
 # ------------------------------------------------------------------ the compressed wood pallet (no recipe: built here)
-def rounded_rect(bm, lx, ly, r, z0, z1, seg=10):
-    pts = []
-    for cx, cy, a0 in ((lx / 2 - r, ly / 2 - r, 0), (-lx / 2 + r, ly / 2 - r, 90), (-lx / 2 + r, -ly / 2 + r, 180),
-                       (lx / 2 - r, -ly / 2 + r, 270)):
-        for k in range(seg + 1):
-            a = math.radians(a0 + 90 * k / seg)
-            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
-    bot = [bm.verts.new((x, y, z0)) for x, y in pts]
-    top = [bm.verts.new((x, y, z1)) for x, y in pts]
-    bm.faces.new(list(reversed(bot)))
-    bm.faces.new(top)
-    for i in range(len(pts)):
-        j = (i + 1) % len(pts)
-        bm.faces.new((bot[i], bot[j], top[j], top[i]))
+# Rebuilt 2026-12-01 after the owner found the first one "completely wrong". Form and sizes from INKA's F8 LF (product
+# page, photos and plan, inka-paletten.com; docs/decisions.md 2026-12-01): a one-piece moulded shell, 1200 x 800 x 135,
+# a raised rim, stiffening channels pressed into the deck (the X pattern of INKA's and Litco's photos), nine hollow
+# tapered feet with stadium-shaped openings, 100 mm fork clearance; feet about 196-200 mm long and 80-86 mm wide at the
+# floor along the 1200 and 800 sides. Built as a height map of the top surface over a 3 mm grid, then thickened.
+import numpy as np  # noqa: E402
+
+PW = dict(L=1200.0, W=800.0, H=135.0, plate=114.0, clear=100.0, t=8.0, rim_w=46.0, corner_r=40.0,
+          foot_a=58.0, foot_r=66.0, foot_run=26.0, chan_w=40.0, chan_d=26.0)
+FEET = [(x, y) for x in (-428.0, 0.0, 428.0) for y in (-288.0, 0.0, 288.0)]
 
 
-def obj_from(bm, name, material):
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    me = bpy.data.meshes.new(name)
-    bm.to_mesh(me)
-    bm.free()
-    ob = bpy.data.objects.new(name, me)
-    scene.collection.objects.link(ob)
-    ob.data.materials.append(material)
-    return ob
+def _bezier(p0, p1, p2, n=40):
+    t = np.linspace(0, 1, n)[:, None]
+    return (1 - t) ** 2 * np.array(p0) + 2 * (1 - t) * t * np.array(p1) + t ** 2 * np.array(p2)
 
 
-def smooth(ob, width, angle=40):
-    bv = ob.modifiers.new("bevel", "BEVEL")
-    bv.width = width
-    bv.segments = 4
-    bv.limit_method = "ANGLE"
-    bv.angle_limit = math.radians(angle)
-    bv.use_clamp_overlap = True
-    bv.harden_normals = True
-    for p in ob.data.polygons:
-        p.use_smooth = True
+def _channels():
+    """Centre lines of the pressed channels (mm): along each long edge, corner foot to middle foot to corner foot,
+    bowing inward; along each short edge likewise; and four curves from the corner feet sweeping to the centre foot."""
+    paths = []
+    for sy in (-1, 1):
+        for sx in (-1, 1):
+            paths.append(_bezier((sx * 428, sy * 288), (sx * 214, sy * 218), (0, sy * 288)))          # long edge, inner
+            paths.append(_bezier((sx * 428, sy * 250), (sx * 220, sy * 330), (0, sy * 252)))          # long edge, outer
+            paths.append(_bezier((sx * 428, sy * 288), (sx * 330, sy * 150), (sx * 428, 0)))          # short edge
+            paths.append(_bezier((sx * 428, sy * 288), (sx * 150, sy * 230), (0, 0)))                 # corner to centre
+    paths.append(_bezier((-428, 0), (0, 40), (428, 0)))                                                  # across the middle
+    paths.append(_bezier((-428, 0), (0, -40), (428, 0)))
+    return paths
+
+
+def _seg_dist(px, py, path):
+    d = np.full(px.shape, 1e9)
+    for (ax, ay), (bx, by) in zip(path[:-1], path[1:]):
+        vx, vy = bx - ax, by - ay
+        t = np.clip(((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy + 1e-9), 0, 1)
+        d = np.minimum(d, np.hypot(px - ax - t * vx, py - ay - t * vy))
+    return d
+
+
+def _smooth(e0, e1, x):
+    t = np.clip((x - e0) / (e1 - e0), 0, 1)
+    return t * t * (3 - 2 * t)
 
 
 def build_compressed():
-    """1200 x 800, 130 mm high: a 24 mm moulded deck with a 20 mm turned-down rim, nine hollow conical feet whose cups
-    open on top (so empty pallets nest). Proportions from common presswood designs; dimensions are illustrative."""
-    m = presswood()
-    L, Wd, Z1, T = 1.2, 0.8, 0.130, 0.024
-    Z0 = Z1 - T
-    xs, ys = (-0.49, 0.0, 0.49), (-0.30, 0.0, 0.30)
-    R_TOP, R_BOT, WALL = 0.082, 0.060, 0.009
-    bm = bmesh.new()
-    rounded_rect(bm, L, Wd, 0.05, Z0, Z1)
-    deck = obj_from(bm, "deck", m)
-    for x in xs:                                   # the cups open through the deck
-        for y in ys:
-            bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=R_TOP - WALL, depth=0.1, location=(x, y, Z1))
-            cutter = bpy.context.active_object
-            bo = deck.modifiers.new("hole", "BOOLEAN")
-            bo.operation = "DIFFERENCE"
-            bo.solver = "EXACT"
-            bo.object = cutter
-            bpy.context.view_layer.objects.active = deck
-            bpy.ops.object.modifier_apply(modifier=bo.name)
-            bpy.data.objects.remove(cutter, do_unlink=True)
-    smooth(deck, 0.006)
-    bm = bmesh.new()                               # the turned-down rim: a ring under the deck edge
-    rounded_rect(bm, L, Wd, 0.05, Z0 - 0.020, Z0 + 0.001)
-    rim = obj_from(bm, "rim", m)
-    inner = bmesh.new()
-    rounded_rect(inner, L - 0.036, Wd - 0.036, 0.032, Z0 - 0.03, Z0 + 0.01)
-    cut_ob = obj_from(inner, "rim_cut", m)
-    bo = rim.modifiers.new("ring", "BOOLEAN")
-    bo.operation = "DIFFERENCE"
-    bo.solver = "EXACT"
-    bo.object = cut_ob
-    bpy.context.view_layer.objects.active = rim
-    bpy.ops.object.modifier_apply(modifier=bo.name)
-    bpy.data.objects.remove(cut_ob, do_unlink=True)
-    smooth(rim, 0.004)
-    for x in xs:                                   # nine hollow feet, closed at the bottom
-        for y in ys:
-            bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=R_BOT, radius2=R_TOP, depth=Z0 + 0.004,
-                                            location=(x, y, (Z0 + 0.004) / 2), end_fill_type="NGON")
-            foot = bpy.context.active_object
-            bmf = bmesh.new()
-            bmf.from_mesh(foot.data)
-            top_face = max(bmf.faces, key=lambda f: f.calc_center_median().z)
-            bmesh.ops.delete(bmf, geom=[top_face], context="FACES_ONLY")
-            bmf.to_mesh(foot.data)
-            bmf.free()
-            so = foot.modifiers.new("wall", "SOLIDIFY")
-            so.thickness = WALL
-            so.offset = -1
-            foot.data.materials.append(m)
-            smooth(foot, 0.005, angle=50)
+    P = PW
+    step = 3.0
+    xs = np.arange(-P["L"] / 2, P["L"] / 2 + 0.01, step)
+    ys = np.arange(-P["W"] / 2, P["W"] / 2 + 0.01, step)
+    gx, gy = np.meshgrid(xs, ys)                                   # shape (ny, nx)
+    # rim: distance inside the rounded outline
+    R = P["corner_r"]
+    qx, qy = np.abs(gx) - (P["L"] / 2 - R), np.abs(gy) - (P["W"] / 2 - R)
+    sd = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - R
+    e = -sd                                                        # 0 at the edge, growing inward
+    skirt = P["clear"] + (P["H"] - P["clear"]) * _smooth(0.0, 5.0, e)              # the edge drops to 100 mm
+    lip = P["H"] - (P["H"] - P["plate"]) * _smooth(14.0, P["rim_w"], e)            # rounded lip down to the plate
+    z = np.where(e < 5.0, skirt, lip)
+    # channels pressed into the plate
+    cd = np.full(gx.shape, 1e9)
+    for path in _channels():
+        cd = np.minimum(cd, _seg_dist(gx, gy, path))
+    w = P["chan_w"]
+    groove = np.where(cd < w, P["chan_d"] * 0.5 * (1 + np.cos(np.pi * np.minimum(cd, w) / w)), 0.0)
+    z = z - groove * _smooth(P["rim_w"] - 6, P["rim_w"] + 14, e)
+    # nine hollow tapered feet (capsules along x at the top of the cup)
+    for fx, fy in FEET:
+        u, v = gx - fx, gy - fy
+        d = np.hypot(np.maximum(np.abs(u) - P["foot_a"], 0), v) - P["foot_r"]      # < 0 inside the top outline
+        k = _smooth(0.0, 1.0, np.clip(-d / P["foot_run"], 0, 1))                  # 0 at the top edge, 1 at the floor
+        cup = P["plate"] - (P["plate"] - P["t"]) * k
+        fillet = np.where((d > 0) & (d < 8), P["plate"] - 3.0 * (1 - d / 8.0), 1e9)   # soften the cup's top edge
+        z = np.minimum(z, np.where(d <= 0, cup, fillet))
+    ny, nx = gx.shape
+    verts = np.stack([gx.ravel(), gy.ravel(), z.ravel()], 1) * pk.MM
+    idx = np.arange(ny * nx).reshape(ny, nx)
+    faces = np.stack([idx[:-1, :-1].ravel(), idx[:-1, 1:].ravel(), idx[1:, 1:].ravel(), idx[1:, :-1].ravel()], 1)
+    me = bpy.data.meshes.new("presswood")
+    me.from_pydata(verts.tolist(), [], faces.tolist())
+    me.update()
+    for poly in me.polygons:
+        poly.use_smooth = True
+    ob = bpy.data.objects.new("presswood", me)
+    scene.collection.objects.link(ob)
+    so = ob.modifiers.new("shell", "SOLIDIFY")
+    so.thickness = P["t"] * pk.MM
+    so.offset = -1
+    so.use_even_offset = True
+    so.use_quality_normals = True
+    ob.data.materials.append(pk.chip_tex_material("presswood", tex="Chipboard003", tile=0.42, press=True, hue=0.518, sat=1.05, value=0.74))
+    return ob
 
 
 # ------------------------------------------------------------------ the item
@@ -213,7 +209,7 @@ else:
     C.build_pallet()
     if ITEM == "used":
         old = weathered("used", grey=0.62, grime=1.0, tint=0.9)
-        old_block = weathered("used_block", grey=0.68, grime=1.0, tint=0.86)
+        old_block = pk.chip_tex_material("used_chip", age=0.8)       # EPAL blocks are pressed chips (2026-12-01)
         woods = [ob for ob, kind in pk.OBJECTS if kind == "wood"]
         tops = sorted((ob for ob in woods if ob.matrix_world.translation.z > 0.12), key=lambda o: o.matrix_world.translation.y)
         fresh = tops[1] if len(tops) > 2 else None    # one replaced deck board, left in the fresh spruce
@@ -222,13 +218,17 @@ else:
                 continue
             is_block = ob.data.materials[0].name.startswith("block")
             ob.data.materials[0] = old_block if is_block else old
+        rust = pk.plain_material("rusty_nail", "#6E4B34", metallic=0.35, roughness=0.82)   # old nail heads
+        for ob, kind in pk.OBJECTS:
+            if kind == "nail":
+                ob.data.materials[0] = rust
 
 # ------------------------------------------------------------------ studio: the catalogue's softboxes, a shadow-catcher floor
 C.world("#F4F4F4", 0.45)
 floor = C.plane("floor", 30, 30)
 floor.is_shadow_catcher = True
-C.area("top", (0.0, -0.3, 3.0), 4.0, 420, look=(0, 0, 0.07))
-C.area("key", (-2.2, -2.6, 3.4), 3.5, 150, look=(0, 0, 0.07))
+C.area("top", (0.0, -0.3, 3.0), 4.0, 300, look=(0, 0, 0.07))      # less top light than the catalogue, more key:
+C.area("key", (-2.2, -2.6, 3.4), 3.5, 260, look=(0, 0, 0.07))     # pressed shapes and chips read (2026-12-01)
 C.area("fill", (3.0, -1.6, 1.8), 3.0, 35, look=(0, 0, 0.07))
 C.area("rim", (0.8, 3.2, 2.4), 2.5, 80, look=(0, 0, 0.07))
 
