@@ -11,7 +11,8 @@
   --blue-soft: #edf2fc;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --pad: 56px;
-  font-family: 'Urbanist Variable', system-ui, sans-serif;
+  --cond: var(--f-cond);
+  font-family: var(--f-text);
   color: var(--ink);
   background: var(--white);
   overflow-x: clip;

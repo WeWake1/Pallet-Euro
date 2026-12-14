@@ -4,12 +4,12 @@
      E Gallery    (after We Are Pallets)  huge sentence-case type on white, very large rounded photographs, plain lists
      F Monument   (after Jay Wood)        centred, white space, the pallet as an object on a plinth, a product rail
    Blocks: .hx head, .bx band, .ix items, .sx split, .lx list (components in this folder). Light theme only. */
-.v2 { --cond: 'Sofia Sans Condensed Variable', 'Arial Narrow', sans-serif; }
+.v2 { --cond: var(--f-cond); }
 .v2 main { overflow-x: clip; }
 .v2 img { max-width: 100%; height: auto; }
 .v2 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .v2 .tnum { font-variant-numeric: tabular-nums; }
-.v2 .kick { display: block; font-size: 13px; font-weight: 750; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue); }
+.v2 .kick { display: block; font-family: var(--f-label); font-size: 13px; font-weight: 750; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue); }
 .v2 .muted { color: var(--ink-3); }
 
 /* breadcrumbs */

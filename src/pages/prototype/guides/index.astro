@@ -3,6 +3,7 @@
 // just tweak it a bit more"; "instead of the Before you order ... simple straightforward wordings"): look D kept, with
 // five plain headings to choose from (?gh=A..E), numbered guides, the first one larger, bigger drawings whose ink turns
 // blue under the pointer. Titles are drafts until the keyword research (#147). Round 2: /prototype/site-r2/guides/.
+// Heading: "Pallet guides." (owner, #164, 14 Dec: "Pallet guides. is the best"; the five-heading switch is gone).
 import Shell from '../../../components/proto/site/v2/Shell.astro';
 import Band from '../../../components/proto/site/v2/Band.astro';
 import GuideDiagram from '../../../components/proto/site/GuideDiagram.astro';
@@ -10,22 +11,13 @@ import Icon from '../../../components/proto/Icon.astro';
 import { GUIDES, guidePath } from '../../../data/guides';
 
 const B = '/prototype';
-const headings = [
-  { key: 'A', text: 'Pallet guides.' },
-  { key: 'B', text: 'Guides for pallet buyers.' },
-  { key: 'C', text: 'EPAL pallet guides.' },
-  { key: 'D', text: 'How to buy the right pallet.' },
-  { key: 'E', text: 'Pallet buying guides.' },
-];
 const schema = [{ '@type': 'CollectionPage', name: 'Guides', hasPart: GUIDES.map((g) => ({ '@type': 'Article', headline: g.title, url: 'https://palleteuro.com' + guidePath(g) })) }];
 ---
-<Shell title="Guides" current="guides" crumbs={[{ name: 'Guides', href: '/guides/' }]} schema={schema}
-  params={{ gh: 'A' }}
-  switches={[{ param: 'gh', label: 'Heading', options: headings.map((h) => ({ key: h.key, name: h.text.replace(/\.$/, '') })) }]}>
+<Shell title="Guides" current="guides" crumbs={[{ name: 'Guides', href: '/guides/' }]} schema={schema}>
   <header class="hx" data-media="none">
     <div class="h-copy">
       <span class="kick">Guides</span>
-      <h1 class="h-title">{headings.map((h) => <span class="ght" data-gh={h.key}>{h.text}</span>)}</h1>
+      <h1 class="h-title">Pallet guides.</h1>
       <p class="h-lede">Short guides to the questions buyers ask most about EPAL pallets, heat treatment and shipping, with a drawing for each.</p>
     </div>
   </header>
@@ -54,10 +46,6 @@ const schema = [{ '@type': 'CollectionPage', name: 'Guides', hasPart: GUIDES.map
 </Shell>
 
 <style>
-  /* the heading the switch picks */
-  .ght { display: none; }
-  :global(html[data-gh="A"]) .ght[data-gh="A"], :global(html[data-gh="B"]) .ght[data-gh="B"], :global(html[data-gh="C"]) .ght[data-gh="C"],
-  :global(html[data-gh="D"]) .ght[data-gh="D"], :global(html[data-gh="E"]) .ght[data-gh="E"] { display: inline; }
 
   .gl { padding: 72px var(--pad) 110px; }
   .g-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

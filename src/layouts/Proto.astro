@@ -5,6 +5,11 @@ import '@fontsource-variable/urbanist';
 import '@fontsource-variable/albert-sans';
 import '@fontsource-variable/sofia-sans';
 import '@fontsource-variable/sofia-sans-condensed';
+// the logo's family (#154, 2026-12-14): Zalando Sans has a width axis (75 condensed .. 125 wide); the logo itself is
+// outlines in Zalando Sans Expanded. Global switch "Type" (?ty=): 1 the current faces, 2 the whole site in Zalando.
+import '@fontsource-variable/zalando-sans/wdth.css';
+import '@fontsource-variable/zalando-sans-expanded';
+import zCond from '@fontsource-variable/zalando-sans/files/zalando-sans-latin-wdth-normal.woff2?url';
 
 interface Props {
   title?: string;
@@ -12,6 +17,13 @@ interface Props {
   persist?: boolean;                 // keep the chosen ?variant= across prototype pages (inner-page directions)
 }
 const { title = 'Pallet Euro · design directions (prototype)', params = {}, persist = false } = Astro.props;
+// switches that apply to every prototype page and are kept while browsing (sessionStorage); Picker shows them too
+// wd: the wood in the renders (#172, #176, 14 Dec): B the rough-sawn, warmer test renders where they exist
+// (public/dev/home/mark-w, inner-w, home/cats-w), A the renders as they were
+const globals = { lc: 'C', ty: '1', wd: 'B' };
+// the same variable font under a second name that is always condensed (the font-stretch descriptor clamps the width
+// axis), so headings can say font-family: var(--f-cond) without each rule also setting font-stretch
+const faces = `@font-face{font-family:'PE Zalando Cond';font-style:normal;font-display:swap;font-weight:200 900;font-stretch:75%;src:url(${zCond}) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`;
 ---
 <!doctype html>
 <html lang="en">
@@ -21,7 +33,8 @@ const { title = 'Pallet Euro · design directions (prototype)', params = {}, per
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
-    <script is:inline define:vars={{ params, persist }}>
+    <style is:inline set:html={faces}></style>
+    <script is:inline define:vars={{ params, persist, globals }}>
       (function () {
         var q = new URLSearchParams(location.search), d = document.documentElement, k = q.get('variant');
         if (!k && persist) { try { k = sessionStorage.getItem('pe-direction'); } catch (e) {} }
@@ -33,12 +46,36 @@ const { title = 'Pallet Euro · design directions (prototype)', params = {}, per
           var v = (q.get(p) || params[p]).toUpperCase();
           d.dataset[p] = /^[A-Z0-9]{1,2}$/.test(v) ? v : params[p];
         }
+        for (var g in globals) {
+          var s = null;
+          try { s = sessionStorage.getItem('pe-g-' + g); } catch (e) {}
+          var w = (q.get(g) || s || globals[g]).toUpperCase();
+          w = /^[A-Z0-9]{1,2}$/.test(w) ? w : globals[g];
+          d.dataset[g] = w;
+          try { sessionStorage.setItem('pe-g-' + g, w); } catch (e) {}
+        }
       })();
     </script>
     <slot name="head" />
   </head>
   <body>
     <slot />
+    <script is:inline>
+      // Wood switch: before the films start and the lazy pictures load, point them at the re-rendered folders.
+      (function () {
+        addEventListener('switch:wd', function () { location.reload(); });
+        if (document.documentElement.dataset.wd !== 'B') return;
+        var R = [[/\/dev\/home\/mark-sm(?=\/|$)/g, '/dev/home/mark-w-sm'], [/\/dev\/home\/mark(?=\/|$)/g, '/dev/home/mark-w'],
+          [/\/dev\/inner\/(photo|generic)/g, '/dev/inner-w/$1'], [/\/dev\/home\/cats\//g, '/dev/home/cats-w/']];
+        var fix = function (v) { R.forEach(function (r) { v = v.replace(r[0], r[1]); }); return v; };
+        document.querySelectorAll('img, source, [data-film]').forEach(function (el) {
+          ['src', 'srcset', 'data-dir', 'data-phone-dir'].forEach(function (a) {
+            var v = el.getAttribute(a), n = v && fix(v);
+            if (n && n !== v) el.setAttribute(a, n);
+          });
+        });
+      })();
+    </script>
     <script>
       // Reveal [data-reveal] elements once, when they enter the viewport.
       const io = new IntersectionObserver(

@@ -23,6 +23,19 @@
   }
 }
 
+/* PROTOTYPE type switch (#154, 2026-12-14): ?ty=1 the faces used so far, ?ty=2 the logo's family everywhere:
+   Zalando Sans for text, the same font condensed for the big headings, Zalando Sans Expanded for small labels */
+:root {
+  --f-text: 'Urbanist Variable', system-ui, sans-serif;
+  --f-cond: 'Sofia Sans Condensed Variable', 'Arial Narrow', sans-serif;
+  --f-label: var(--f-text);
+}
+html[data-ty="2"] {
+  --f-text: 'Zalando Sans Variable', system-ui, sans-serif;
+  --f-cond: 'PE Zalando Cond', 'Arial Narrow', sans-serif;
+  --f-label: 'Zalando Sans Expanded Variable', system-ui, sans-serif;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

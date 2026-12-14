@@ -25,7 +25,9 @@ p.on('response', (r) => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.
 const wantsEntrance = targets.some((t) => t.startsWith('entrance:'));
 if (wantsEntrance) await p.evaluateOnNewDocument(() => { window.__peHold = true; });
 await p.goto(BASE + path, { waitUntil: 'networkidle0', timeout: 90000 });
-const tag = (s) => s.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 40) || 'shot';
+// PE_CLEAN=1: no prototype switcher and no sticky header over the shots (clean pictures for docs/prototypes)
+if (process.env.PE_CLEAN) await p.addStyleTag({ content: '#proto-picker { display: none !important; } header.sh { position: relative !important; }' });
+const tag =(s) => s.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 40) || 'shot';
 const dev = mobile ? 'phone' : 'desk';
 let n = 0;
 const name = (t) => `${out}/${String(++n).padStart(2, '0')}-${dev}-${tag(t)}.png`;

@@ -1,0 +1,32 @@
+---
+// PROTOTYPE (2026-12-14) · the home page's certificates, as the Certifications page's Wall of marks (owner, #171: the
+// old "Certified at every step" list was "very bland"; "put the newly made certifications page style A in the home page
+// too"). Same tiles as /certifications/ (CertWall.astro), in the home page's type; links to the full page.
+import Icon from '../Icon.astro';
+import CertWall from './CertWall.astro';
+
+interface Props { base?: string }
+const { base = '/prototype' } = Astro.props;
+---
+<section class="hcw" id="certified" aria-labelledby="hcw-h">
+  <div class="head">
+    <h2 class="big" id="hcw-h" data-reveal>Certificates<br />you can check.</h2>
+    <div class="side" data-reveal style="transition-delay:80ms">
+      <p>Every certificate is issued to Pallet Euro Packaging. Each shows its number, who issued it and until when it is valid, with a link to the register where you can check it yourself.</p>
+      <a class="more" href={base + '/certifications/'}>All certificates <Icon name="arrow-right" size={18} /></a>
+    </div>
+  </div>
+  <CertWall level="h3" look="home" />
+</section>
+
+<style>
+  .hcw { padding: 120px var(--pad) 130px; }
+  .head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px 56px; align-items: end; margin-bottom: 44px; }
+  .big { font-size: clamp(48px, 6vw, 104px); line-height: 0.95; font-weight: 650; letter-spacing: -0.045em; }
+  .side { display: grid; justify-items: start; gap: 18px; }
+  .side p { max-width: 30em; font-size: 17px; line-height: 1.6; color: var(--ink-2); }
+  @media (max-width: 900px) {
+    .hcw { padding: 80px var(--pad) 88px; }
+    .head { grid-template-columns: minmax(0, 1fr); margin-bottom: 32px; }
+  }
+</style>

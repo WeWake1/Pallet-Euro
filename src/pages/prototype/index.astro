@@ -1,12 +1,14 @@
 ---
 // PROTOTYPE (throwaway) · the whole home page (30 Nov 2026). The owner kept round 11's B "Exact fit" as the hero for now
 // (#122; round 11 archived at /prototype/round-11/) and asked for everything else:
-//   - an entrance before the home page: deep blue, the name in the middle (?entrance=A..F, see Entrance.astro)
+//   - an entrance before the home page: deep blue, the name in the middle (?entrance=G..O, see Entrance.astro; L-O are
+//     made of the final logo, #173, 14 Dec)
 //   - the five product categories in place of the EPAL / CP cards (?cats=4..6, see Categories.astro; the owner chose
 //     6 "Five tiles" on 2026-12-14, #144: it is the default, the other two stay for comparison)
 //   - the Mark scroll story, second cut: wider, smoother (497 frames), no flight under the deck (site/MarkFilm.astro)
 //   - new: the guides index ("Pallet guides", was "Before you order") and the buyers' questions, for search and for buyers
-// Kept sections: "Certified at every step", the container story ending on the quote card.
+// Certificates: the Certifications page's Wall of marks (#171, 14 Dec; was "Certified at every step"). Guides: cards with
+// their drawings (#170, 14 Dec). Kept: the container story ending on the quote card.
 // Here the entrance plays on every load so it can be judged; in production it plays once per visit (decision #126).
 import Proto from '../../layouts/Proto.astro';
 import Picker from '../../components/proto/Picker.astro';
@@ -17,12 +19,12 @@ import Entrance from '../../components/proto/site/Entrance.astro';
 import HeroLoop from '../../components/proto/r11/HeroLoop.astro';
 import MarkFilm from '../../components/proto/site/MarkFilm.astro';
 import Categories from '../../components/proto/site/Categories.astro';
-import CertifiedSteps from '../../components/proto/home/CertifiedSteps.astro';
+import HomeCerts from '../../components/proto/site/HomeCerts.astro';
 import HomeGuides from '../../components/proto/site/HomeGuides.astro';
 import Faq from '../../components/proto/site/Faq.astro';
 import ContainerFilm from '../../components/proto/r5/ContainerFilm.astro';
 ---
-<Proto title="Home · Pallet Euro (prototype)" params={{ entrance: 'G', cats: '6' }}>
+<Proto title="Home · Pallet Euro (prototype)" params={{ entrance: 'L', cats: '6' }}>
   <script is:inline slot="head">
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('pe-enter');
   </script>
@@ -34,7 +36,7 @@ import ContainerFilm from '../../components/proto/r5/ContainerFilm.astro';
         alt="EPAL 1 Euro pallets coming one after another out of a plaster wall, through a hole cut to the pallet's exact end shape" />
       <MarkFilm />
       <Categories />
-      <CertifiedSteps />
+      <HomeCerts />
       <HomeGuides />
       <Faq />
       <ContainerFilm />
@@ -43,8 +45,9 @@ import ContainerFilm from '../../components/proto/r5/ContainerFilm.astro';
   </div>
   <Picker replay="Play entrance again" switches={[
     { param: 'entrance', label: 'Entrance', options: [
-      { key: 'G', name: 'Exact fit, in depth' }, { key: 'H', name: 'Conveyor' }, { key: 'I', name: 'Through the name' },
-      { key: 'J', name: 'Dock door' }, { key: 'K', name: 'Pressed' }] },
+      { key: 'L', name: 'Logo · Stacked (new)' }, { key: 'M', name: 'Logo · Bars part (new)' }, { key: 'N', name: 'Logo · Home (new)' },
+      { key: 'O', name: 'Logo · Into the page (new)' }, { key: 'G', name: 'Exact fit, in depth' }, { key: 'H', name: 'Conveyor' },
+      { key: 'I', name: 'Through the name' }, { key: 'J', name: 'Dock door' }, { key: 'K', name: 'Pressed' }] },
     { param: 'cats', label: 'Categories', options: [
       { key: '6', name: 'Five tiles (chosen)' }, { key: '4', name: 'One a screen' }, { key: '5', name: 'Big list' }] },
   ]} />

@@ -1,0 +1,26 @@
+---
+// The lockup for the entrances (#173), in both cases (html[data-lc] shows one, as in Logo.astro): the symbol's five bars
+// as separate paths (.b, --i 0..4 top to bottom) and the name (.t), so an entrance can move each on its own.
+// White by default (currentColor). The name sits behind a clip at the symbol's right edge, so it can slide out from
+// behind the symbol.
+import { PARTS } from '../../../data/logo';
+interface Props { class?: string; id: string; stripes?: boolean }
+const { class: cls = '', id, stripes = false } = Astro.props;
+// stripes: each bar's full rectangle (no opening), hidden until an entrance shows it (O stretches them into the page)
+---
+{(['C', 'T'] as const).map((k) => (
+  <svg class:list={['el', cls]} data-lc={k} viewBox={PARTS[k].viewBox} style={`--ar:${PARTS[k].ar.toFixed(4)}`} fill="currentColor" aria-hidden="true">
+    <defs><clipPath id={`${id}-${k}`} clipPathUnits="userSpaceOnUse"><rect x="262" y="-40" width="2000" height="240" /></clipPath></defs>
+    <g class="sym">{PARTS[k].bars.map((d, i) => <path class="b" d={d} style={`--i:${i}`} />)}
+      {stripes && [0, 1, 2, 3, 4].map((i) => <rect class="s" x="0" y={i * 32} width="255" height="20" style={`--i:${i}`} />)}</g>
+    <g clip-path={`url(#${id}-${k})`}><path class="t" d={PARTS[k].text} /></g>
+  </svg>
+))}
+
+<style>
+  .el { display: block; width: 100%; height: auto; overflow: visible; }
+  .s { opacity: 0; }
+  .el[data-lc='T'] { display: none; }
+  :global(html[data-lc='T']) .el[data-lc='T'] { display: block; }
+  :global(html[data-lc='T']) .el[data-lc='C'] { display: none; }
+</style>

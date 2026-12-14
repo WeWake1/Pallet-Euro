@@ -125,15 +125,33 @@ def rasterise(svg, path):
 
 
 def main():
-    brand = json.load(open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "brand.json")))
+    """python3 make_stamps.py [brand.json] [--only ippc] [--web DIR]
+    --only ippc   redraw only the IPPC mark (2026-12-14: the PNG used until then was an older, hand-drawn wheat ear
+                  from the first Pallet Euro attempt; this traced symbol is the right one)
+    --web DIR     also write each mark as SVG into DIR (the website shows the vector, e.g. public/dev/stamps)
+    The IPPC PNG is drawn at 4x (1164 px wide), sharp enough for the Mark film's close-ups."""
+    pos = [a for a in sys.argv[1:] if a.endswith(".json")]
+    only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else ""
+    web = sys.argv[sys.argv.index("--web") + 1] if "--web" in sys.argv else ""
+    brand = json.load(open(pos[0] if pos else os.path.join(HERE, "brand.json")))
     os.makedirs(OUT, exist_ok=True)
     ip = brand["ippc"]
-    jobs = {f"ippc_{ip['country']}-{ip['code']}_{ip['treatment']}": ippc_svg(ip["country"], ip["code"], ip["treatment"])}
-    if brand.get("epal"):
+    ippc_name = f"ippc_{ip['country']}-{ip['code']}_{ip['treatment']}"
+    jobs = {ippc_name: ippc_svg(ip["country"], ip["code"], ip["treatment"])}
+    if brand.get("epal") and only != "ippc":
         jobs.update({"epal": epal_svg(), "epal2": epal_svg("2"), "epal3": epal_svg("3")})
         jobs.update({f"cp{n}": cp_svg(n) for n in range(1, 10)})
     for name, svg in jobs.items():
-        rasterise(svg, os.path.join(OUT, name + ".png"))
+        big = svg
+        if name == ippc_name:   # 4x instead of 2x
+            import re
+            m = re.search(r'width="(\d+)" height="(\d+)"', svg)
+            big = svg.replace(m.group(0), f'width="{int(m.group(1)) * 2}" height="{int(m.group(2)) * 2}"', 1)
+        rasterise(big, os.path.join(OUT, name + ".png"))
+        if web:
+            os.makedirs(web, exist_ok=True)
+            with open(os.path.join(web, name + ".svg"), "w") as f:
+                f.write(svg)
         print("stamp", name)
 
 

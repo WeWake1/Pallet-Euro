@@ -287,7 +287,7 @@ All inner pages share one markup (five blocks); the looks are layout, type and c
 The owner’s verdict (14 Dec, #144–#152): categories **6 Five tiles**; look **D**, adjusted page by page (Products: D’s tiles plus round 1 A’s “all 28 pallets” grid; Guides: D with plainer headings; new versions of Certifications, About and Contact). Contact D, E and F were “too shabby”. The entrance is still open (#143, asked again as #165).
 
 
-## The final logo · the designer’s symbol, rebuilt, and six typefaces (14 Dec 2026, awaiting #154–#159)
+## The final logo · the designer’s symbol, rebuilt, and six typefaces (14 Dec 2026; face 4 Zalando Sans Expanded chosen, #154)
 
 Folder: `site-round-3/` (`logo-board.webp`). The designer’s symbol is final (#153): five black bars, each with an opening cut from below, the openings widening downwards. The owner sent a screenshot of it in a white box and asked for it to be made properly without the box (black bars on light, white on dark), and for professional samples of the typeface, which is still open.
 
@@ -307,7 +307,7 @@ The symbol, measured from the screenshot and made exact (`tools/brand/final.py`)
 Every page of the prototype and `/` already use face 1 in title case (`src/data/logo.ts`). Claude’s recommendation: 1 Switzer, title case.
 
 
-## Site round 3 · look D, page by page (14 Dec 2026, awaiting the owner’s picks #160–#165)
+## Site round 3 · look D, page by page (14 Dec 2026; answered the same evening, #160–#165)
 
 Folder: `site-round-3/` (`products-hub.webp`, `about-ABC.webp`, `about-industries.webp`, `contact-ABC.webp`, `certifications-ABC.webp`, `guides.webp`, `phones.webp`). Round 2 is archived at `/prototype/site-r2/`.
 
@@ -319,3 +319,27 @@ Folder: `site-round-3/` (`products-hub.webp`, `about-ABC.webp`, `about-industrie
 - **Guides** (`?gh=`): D kept, the first guide larger; five plain headings: A “Pallet guides.”, B “Guides for pallet buyers.”, C “EPAL pallet guides.”, D “How to buy the right pallet.”, E “Pallet buying guides.”
 
 Checked at 1440 and 390 px: no console errors, no sideways overflow. Claude’s recommendation (not the owner’s): About B, Contact A, Certifications A with B’s pallet under it, Guides heading A.
+
+## Site round 4 · the seven fixes (14 Dec 2026, evening; awaiting #178–#189)
+
+The owner's fixes #170–#176 and answers #154–#169 (`docs/decisions.md`). Global switches on every prototype page: **Logo** (`?lc=C|T`), **Type** (`?ty=1|2`, 2 = the Zalando family), **Wood** (`?wd=B|A`, B = the re-rendered, rough-sawn wood where it exists).
+
+| Where | What changed |
+|---|---|
+| `/prototype/` | Certificates as the wall of marks (marks press in like stamps); "Pallet guides." as four cards; entrances **L Stacked, M Bars part, N Home, O Into the page** made of the final logo (`?entrance=L..O`, L default); the Mark re-rendered with pressed-chip blocks in the new wood |
+| `/prototype/certifications/` | `?cert=A|C`; under either, "Read the pallet." (B's picture, the numbers jump to the certificate) |
+| `/prototype/about/` | One page: B's opening, Who we are, The people behind it, Our factory (five stations, drawn), How we check our work, the before/after and the industries film, Company details |
+| `/prototype/contact/` | A with the logo on the blue panel, `?acc=1..3` (0 none) |
+| `/prototype/guides/` | "Pallet guides."; no heading switch |
+
+**The wood (#172, #176):** the approved look measured hue 30°, saturation 0.15 on the renders (pale cream) and read as a toy up close (glossy, 3 mm rounded edges, identical boards, a perfectly square build, bright nails). `palletkit --look rich` with the rough-sawn scan Wood061: matt raised fibres and saw marks, 1 mm edges, boards off square by up to 1.2 mm, dirt in the joints, flush dull nails, the colour of fresh pine (hue 33°, saturation 0.26). Re-rendered in it: the Mark (`mark-w`), the About/Certifications photo (`inner-w`) and the five category pictures (`cats-w`); wood saturation on those renders went from 0.13–0.19 to 0.19–0.32.
+
+| Picture (`site-round-4/`) | What it shows |
+|---|---|
+| `wood-compare.webp` | Old wood against the new: the Mark (corner, IPPC block, whole pallet), the About/Certifications photo, the EPAL category picture |
+| `entrances-LMNO.webp` | Entrances L, M, N and O frozen at 150, 500, 850, 1150, 1450 and 1900 ms (1440 × 900) |
+| `home-certs-guides.webp` | Home: "Certificates you can check." (the wall of marks) and "Pallet guides." (four cards) |
+| `phones.webp` | The same two sections on a phone (390 px): rows to swipe |
+| `about.webp` | About's new sections: Who we are, The people behind it, Our factory, How we check our work, Company details |
+| `contact-accents.webp` | Contact A with the logo accent 1, 2 and 3 |
+

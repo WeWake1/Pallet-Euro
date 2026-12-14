@@ -43,6 +43,9 @@ ap.add_argument("--anim", default="", help="render the board-by-board assembly a
 ap.add_argument("--bg", default="#FFFFFF", help="background colour of the output (the film uses the page colour)")
 ap.add_argument("--pine-tex", default="Wood096", help="ambientCG texture for pine/spruce (Wood096, Wood095, ...)")
 ap.add_argument("--exposure", type=float, default=1.4, help="brightness of the pallet against the background")
+ap.add_argument("--look", default=os.environ.get("PE_LOOK", "approved"), choices=["approved", "sawn", "real", "warm", "rich"],
+                help="wood look (2026-12-14 test, #172): approved = the 5 Nov look; sawn = rough-sawn surface; "
+                     "real = sawn plus an imperfect build; warm = real with a richer, less pale colour (env PE_LOOK)")
 ap.add_argument("--anim-res", type=int, default=1280)
 ap.add_argument("--anim-only", default="", help="comma-separated frame numbers to render (quick tests)")
 ap.add_argument("--anim-samples", type=int, default=40)
@@ -72,7 +75,7 @@ def out_of_type(node, kind):
 # Clean, fresh-sawn look (owner, Nov 2026): pale straight-grain spruce, the texture's own colour, only
 # slight differences between boards. knot_amt pulls dark knots toward knot_tone; tone = per-board tint
 # range (pale .. warm); fib = rough-sawn fibre shading range.
-GRAIN = {"Wood096": "v", "Wood095": "u"}
+GRAIN = {"Wood096": "v", "Wood095": "u", "Wood061": "u", "Wood098": "u", "Wood087": "u", "Wood046": "v"}
 # Where across each texture (u, 0..1 per tile) a board strip is free of knots, and strips with a few
 # knots. Measured from the colour map (dark-blob density per column). Owner: only a few knots per pallet.
 KNOT_MAP = {
@@ -90,6 +93,48 @@ WOODS = {
 }
 CURVE = 1.0        # photo_contrast gamma (1.0 = off); the high-key look gets its contrast from the top light
 EDGE_MM = 3.0      # every board and block edge is eased (rounded) by this much, as on real sawn timber
+
+# Wood looks tried on 2026-12-14 (#172: beside the other films the Mark's pallet "looks like a toy ... it's too smooth").
+# The approved look reads as a toy at close range: an even, glossy surface, 3 mm rounded edges on every part, the
+# same tone on every board, a perfectly square build and bright nail heads. Each look below fixes more of that:
+#   sawn  rough-sawn surface (raised fibres, band-saw marks, more relief), matt, 1 mm edges, boards that differ
+#         in tone, darker knots, duller nails set flush
+#   real  sawn + an imperfect build (each board a little off square, by up to 0.25 degrees and 1.2 mm) and
+#         dirt in the joints (ambient occlusion)
+#   warm  real with a richer, less pale colour (#176: "some of the pallets look really really pale")
+LOOK = args.look
+_SAWN = dict(contrast=0.0, val=(0.9, 1.05), hue=(0.494, 0.506), tone=((1.02, 1.0, 0.97), (0.86, 0.82, 0.77)),
+             fib=(0.86, 1.05), rough=(0.8, 0.96), knot_amt=0.1, bump=0.9, bump_dist=0.0012, fib_h=0.55, saw_h=0.4,
+             fib_scale=(8, 420, 420), fib_detail=6, spec=0.18, fib_rough=0.12, sheen=0.3)
+LOOKS = {"sawn": _SAWN, "real": dict(_SAWN, grime=0.8, jitter=True)}
+LOOKS["warm"] = dict(LOOKS["real"], val=(0.8, 0.95), sat=1.4, hue=(0.49, 0.502), contrast=0.04)
+# rich: the colour of fresh pine in daylight (yellow-tan, about hue 36, saturation 0.3 on screen) instead of the pale
+# cream the white studio and AgX make of the approved colour (measured on the renders: hue 30, saturation 0.15)
+LOOKS["rich"] = dict(LOOKS["real"], val=(0.8, 0.92), sat=2.1, hue=(0.506, 0.516), contrast=0.08,
+                     tone=((1.02, 0.97, 0.88), (0.88, 0.79, 0.66)))
+SURFACE_KEYS = ("bump", "bump_dist", "fib_h", "saw_h", "fib_scale", "fib_detail", "spec", "fib_rough", "sheen", "grime")
+if LOOK in LOOKS:
+    WOODS["pine"] = dict(WOODS["pine"], **LOOKS[LOOK])
+    WOODS["hard"] = dict(WOODS["hard"], **{k: v for k, v in LOOKS[LOOK].items() if k in SURFACE_KEYS})
+    EDGE_MM = 1.0
+JITTER = LOOKS.get(LOOK, {}).get("jitter", False)
+# other CC0 scans tried with the new looks (2026-12-14), their own colour pulled toward fresh spruce. Wood061 is a
+# rough-sawn surface (raised fibres), pale pink-grey as scanned: in "real" a fresh, pale spruce, in "warm" a deeper one.
+TEX_TUNE = {
+    "Wood061": {"real": dict(hue=(0.516, 0.528), sat=1.45, val=(0.86, 0.98), contrast=0.06,
+                             tone=((1.02, 1.0, 0.95), (0.86, 0.8, 0.72))),
+                "warm": dict(hue=(0.514, 0.526), sat=1.65, val=(0.78, 0.9), contrast=0.08,
+                             tone=((1.02, 0.99, 0.93), (0.84, 0.77, 0.68))),
+                "rich": dict(hue=(0.511, 0.523), sat=2.0, val=(0.76, 0.88), contrast=0.1,
+                             tone=((1.02, 0.97, 0.9), (0.86, 0.77, 0.66)))},
+    "Wood098": {"real": dict(val=(0.96, 1.1), sat=1.05)},   # knotty pine, already warm
+}
+if LOOK in LOOKS and LOOK in TEX_TUNE.get(args.pine_tex, {}):
+    WOODS["pine"].update(TEX_TUNE[args.pine_tex][LOOK])
+# env PE_GRIME=0 turns the joint dirt off (an AmbientOcclusion node: it can triple the render time of wide shots)
+if os.environ.get("PE_GRIME") is not None:
+    for _w in WOODS.values():
+        _w["grime"] = float(os.environ["PE_GRIME"])
 
 
 def wood_material(name, kind="pine", tint=1.0):
@@ -202,10 +247,10 @@ def wood_material(name, kind="pine", tint=1.0):
     # rough-sawn fibres: fine noise stretched along the grain (object space, metres)
     fsc = n.new("ShaderNodeVectorMath"); fsc.operation = "MULTIPLY"
     l.new(tc.outputs["Object"], fsc.inputs[0])
-    fsc.inputs[1].default_value = (12, 260, 260)   # the grain runs along object X (see uv() above)
+    fsc.inputs[1].default_value = spec.get("fib_scale", (12, 260, 260))   # the grain runs along object X (see uv() above)
     fib = n.new("ShaderNodeTexNoise")
     fib.inputs["Scale"].default_value = 1.0
-    fib.inputs["Detail"].default_value = 3
+    fib.inputs["Detail"].default_value = spec.get("fib_detail", 3)
     fib.inputs["Roughness"].default_value = 0.6
     l.new(fsc.outputs[0], fib.inputs["Vector"])
     fmap = n.new("ShaderNodeMapRange")
@@ -231,15 +276,33 @@ def wood_material(name, kind="pine", tint=1.0):
     tint.inputs["Factor"].default_value = 1.0
     l.new(shade_rgb.outputs[0], tint.inputs[6]); l.new(tone.outputs["Color"], tint.inputs[7])
     l.new(out_of_type(tint, "RGBA"), toned.inputs[7])
-    l.new(out_of_type(toned, "RGBA"), bsdf.inputs["Base Color"])
+    base_out = out_of_type(toned, "RGBA")
+    if spec.get("grime"):   # dirt where parts meet: darken by ambient occlusion within 2 cm
+        ao = n.new("ShaderNodeAmbientOcclusion")
+        ao.samples = 8
+        ao.inputs["Distance"].default_value = 0.02
+        amap = n.new("ShaderNodeMapRange")
+        amap.inputs["To Min"].default_value, amap.inputs["To Max"].default_value = spec["grime"], 1.0
+        l.new(ao.outputs["AO"], amap.inputs["Value"])
+        arg = n.new("ShaderNodeCombineColor")
+        for i in range(3):
+            l.new(amap.outputs[0], arg.inputs[i])
+        dirt = n.new("ShaderNodeMix"); dirt.data_type = "RGBA"; dirt.blend_type = "MULTIPLY"
+        dirt.inputs["Factor"].default_value = 1.0
+        l.new(base_out, dirt.inputs[6]); l.new(arg.outputs[0], dirt.inputs[7])
+        base_out = out_of_type(dirt, "RGBA")
+    l.new(base_out, bsdf.inputs["Base Color"])
+    if spec.get("sheen"):   # the soft, fibrous highlight of rough-sawn timber at grazing angles
+        bsdf.inputs["Sheen Weight"].default_value = spec["sheen"]
+        bsdf.inputs["Sheen Roughness"].default_value = 0.6
     rmap = n.new("ShaderNodeMapRange")
     rmap.inputs["To Min"].default_value, rmap.inputs["To Max"].default_value = spec["rough"]
     l.new(rough.outputs["Color"], rmap.inputs["Value"])
     radd = n.new("ShaderNodeMath"); radd.operation = "MULTIPLY_ADD"; radd.use_clamp = True
-    l.new(fib.outputs["Fac"], radd.inputs[0]); radd.inputs[1].default_value = 0.2
+    l.new(fib.outputs["Fac"], radd.inputs[0]); radd.inputs[1].default_value = spec.get("fib_rough", 0.2)
     l.new(rmap.outputs[0], radd.inputs[2])
     l.new(radd.outputs[0], bsdf.inputs["Roughness"])
-    bsdf.inputs["Specular IOR Level"].default_value = 0.3
+    bsdf.inputs["Specular IOR Level"].default_value = spec.get("spec", 0.3)
     # band-saw marks: faint ridges across the grain every ~5 mm, slightly wavy
     saw = n.new("ShaderNodeTexWave"); saw.wave_type = "BANDS"; saw.bands_direction = "X"
     saw.inputs["Scale"].default_value = 63
@@ -247,14 +310,14 @@ def wood_material(name, kind="pine", tint=1.0):
     saw.inputs["Detail"].default_value = 1
     l.new(tc.outputs["Object"], saw.inputs["Vector"])
     hgt = n.new("ShaderNodeMath"); hgt.operation = "MULTIPLY_ADD"
-    l.new(fib.outputs["Fac"], hgt.inputs[0]); hgt.inputs[1].default_value = 0.25
+    l.new(fib.outputs["Fac"], hgt.inputs[0]); hgt.inputs[1].default_value = spec.get("fib_h", 0.25)
     l.new(disp.outputs["Color"], hgt.inputs[2])
     hgt2 = n.new("ShaderNodeMath"); hgt2.operation = "MULTIPLY_ADD"
-    l.new(saw.outputs["Fac"], hgt2.inputs[0]); hgt2.inputs[1].default_value = 0.18
+    l.new(saw.outputs["Fac"], hgt2.inputs[0]); hgt2.inputs[1].default_value = spec.get("saw_h", 0.18)
     l.new(hgt.outputs[0], hgt2.inputs[2])
     bump = n.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.4
-    bump.inputs["Distance"].default_value = 0.0005
+    bump.inputs["Strength"].default_value = spec.get("bump", 0.4)
+    bump.inputs["Distance"].default_value = spec.get("bump_dist", 0.0005)
     l.new(hgt2.outputs[0], bump.inputs["Height"])
     l.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return m
@@ -533,7 +596,9 @@ MATS = {
     "block_hard": wood_material("block_hard", "hard", tint=0.97),
     "block_chip": chip_tex_material("block_chip"),       # pressed-chip blocks of EPAL-family pallets (2026-12-01)
 }
-NAIL = plain_material("nail", "#B4B3AE", metallic=0.9, roughness=0.38)
+NAIL = (plain_material("nail", "#B4B3AE", metallic=0.9, roughness=0.38) if LOOK == "approved"
+        else plain_material("nail", "#8A8984", metallic=0.85, roughness=0.58))   # bright dots read as a toy
+NAIL_Z = 0.15 if LOOK == "approved" else -0.25   # head centre above the board (mm); -0.25 = set flush
 STEEL = plain_material("galvanised", "#B6BABD", metallic=1.0, roughness=0.32)
 
 ROOT = bpy.data.objects.new("pallet", None)
@@ -695,6 +760,13 @@ def build_part(p, recipe, z_offset=0.0):
     me.shade_smooth()
     me.set_sharp_from_angle(angle=math.radians(30))
     ob = bpy.data.objects.new(p["name"], me)
+    if JITTER and p.get("wood") != "block":   # boards a little off square (blocks keep their marks in place)
+        import zlib
+        rng = random.Random(zlib.crc32((NAME + p["name"]).encode()))
+        cw = Vector((c.x * MM, c.y * MM, 0))
+        d = Vector((rng.uniform(-1.2, 1.2) * MM, rng.uniform(-1.2, 1.2) * MM, 0))
+        M = Matrix.Translation(cw + d) @ Matrix.Rotation(math.radians(rng.uniform(-0.25, 0.25)), 4, "Z") \
+            @ Matrix.Translation(-cw) @ M
     ob.matrix_world = M
     if EDGE_MM > 0:
         bv = ob.modifiers.new("eased edges", "BEVEL")
@@ -725,7 +797,7 @@ def nail_head(x, y, z, down=False):
         bm.free()
         me.materials.append(NAIL)
     ob = bpy.data.objects.new("nail", me)
-    ob.location = (x * MM, y * MM, (z + (-0.15 if down else 0.15)) * MM)
+    ob.location = (x * MM, y * MM, (z + (-NAIL_Z if down else NAIL_Z)) * MM)
     if down:
         ob.rotation_euler.x = math.pi
     return link(ob, "nail")

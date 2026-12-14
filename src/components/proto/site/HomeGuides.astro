@@ -1,7 +1,9 @@
 ---
-// PROTOTYPE (2026-11-30; heading changed 2026-12-14) · the guides index: the first four guides as an index (big titles, a line each), with one
-// large technical drawing beside them that changes to the guide under the pointer or focus. Phones: each drawing sits
-// under its title. Links point at the guide pages (internal links for search; the guides answer buyers' questions).
+// PROTOTYPE (2026-11-30; rebuilt 2026-12-14) · "Pallet guides." on the home page: the first four guides as cards, each
+// with its drawing, in a row on computers, two by two on tablets, a row you swipe on phones. Rebuilt because the earlier
+// index left a tall empty column beside the list and its drawings crossed over while scrolling (owner, #170: "a lot of
+// dead space ... not properly made when you scroll down"). The heading is the one the owner chose for the guides (#164).
+// Links point at the guide pages (internal links for search; the guides answer buyers' questions).
 import Icon from '../Icon.astro';
 import GuideDiagram from './GuideDiagram.astro';
 import { GUIDES, guidePath } from '../../../data/guides';
@@ -11,59 +13,66 @@ const { base = '/prototype' } = Astro.props;
 const list = GUIDES.slice(0, 4);
 ---
 <section class="hg" aria-labelledby="hg-h">
-  <div class="intro" data-reveal>
-    {/* heading: the plain one recommended for the guides hub (owner, 2026-12-14: no more "Before you order"); it follows
-        whichever the owner picks there (?gh= on /prototype/guides/). "Drawn to scale" was dropped: the heat curve is schematic */}
-    <h2 class="h2" id="hg-h">Pallet guides.</h2>
-    <p>Short guides to the questions buyers ask us most, each with a drawing.</p>
-    <a class="more" href={base + '/guides/'}>All guides <Icon name="arrow-right" size={18} /></a>
+  <div class="head">
+    <h2 class="big" id="hg-h" data-reveal>Pallet guides.</h2>
+    <div class="side" data-reveal style="transition-delay:80ms">
+      <p>Short guides to the questions buyers ask us most, each with a drawing.</p>
+      <a class="more" href={base + '/guides/'}>All {GUIDES.length} guides <Icon name="arrow-right" size={18} /></a>
+    </div>
   </div>
-  <ol class="list" data-guides>
+  <ol class="cards">
     {list.map((g, i) => (
-      <li class:list={{ on: i === 0 }} data-reveal style={`transition-delay:${i * 70}ms`}>
+      <li data-reveal style={`--i:${i}`}>
         <a href={base + guidePath(g)}>
-          <span class="topic">{g.topic}</span>
-          <h3>{g.title}</h3>
-          <span class="sum">{g.summary}</span>
+          <span class="pic"><GuideDiagram kind={g.diagram} /></span>
+          <span class="tx">
+            <span class="k"><b class="tnum">{String(i + 1).padStart(2, '0')}</b>{g.topic}</span>
+            <span class="t">{g.title}</span>
+            <span class="s">{g.summary}</span>
+            <span class="go">Read the guide <Icon name="arrow-right" size={18} /></span>
+          </span>
         </a>
-        <div class="dg"><GuideDiagram kind={g.diagram} /></div>
       </li>
     ))}
   </ol>
 </section>
 
-<script>
-  for (const list of document.querySelectorAll<HTMLElement>('[data-guides]')) {
-    const items = [...list.children] as HTMLElement[];
-    const on = (li: HTMLElement) => items.forEach((x) => x.classList.toggle('on', x === li));
-    for (const li of items) {
-      // pointermove, not pointerenter: Chrome sends enter events when the page scrolls under a resting mouse
-      li.addEventListener('pointermove', () => { if (!li.classList.contains('on')) on(li); });
-      li.addEventListener('focusin', () => on(li));
-    }
-  }
-</script>
-
 <style>
-  .hg { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 72px; padding: 130px var(--pad) 140px; border-top: 1px solid var(--line); }
-  .intro { grid-column: 1; margin-bottom: 48px; }
-  .intro p { margin: 18px 0 20px; font-size: 18px; line-height: 1.6; color: var(--ink-2); max-width: 30em; }
-  .list { position: relative; grid-column: 1; border-top: 1px solid var(--line); }
-  .list li { border-bottom: 1px solid var(--line); }
-  .list a { display: block; padding: 26px 0 28px; color: var(--ink); text-decoration: none; }
-  .topic { font-size: 12px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); transition: color 0.3s; }
-  h3 { margin-top: 8px; font-size: clamp(24px, 2.3vw, 34px); line-height: 1.12; font-weight: 600; letter-spacing: -0.02em; transition: color 0.3s, transform 0.5s var(--ease); }
-  .sum { display: block; margin-top: 10px; max-width: 36em; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
-  .list li.on h3 { color: var(--blue); transform: translateX(10px); }
-  .list li.on .topic { color: var(--blue); }
-  @media (min-width: 1101px) {
-    /* every drawing sits beside the list (the right column is 5/7 of the list's width), only the active one shows */
-    .dg { position: absolute; left: calc(100% + 72px); top: 0; width: calc(100% * 5 / 7); padding: 28px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 1px var(--line);
-      opacity: 0; transform: translateY(12px); transition: opacity 0.45s var(--ease), transform 0.6s var(--ease); pointer-events: none; }
-    .list li.on .dg { opacity: 1; transform: none; }
+  .hg { padding: 120px var(--pad) 130px; border-top: 1px solid var(--line); }
+  .head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px 56px; align-items: end; margin-bottom: 44px; }
+  .big { font-size: clamp(48px, 6vw, 104px); line-height: 0.95; font-weight: 650; letter-spacing: -0.045em; }
+  .side { display: grid; justify-items: start; gap: 18px; }
+  .side p { max-width: 30em; font-size: 17px; line-height: 1.6; color: var(--ink-2); }
+
+  .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .cards li { transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); transition-delay: calc(var(--i) * 70ms); }
+  .cards a { display: flex; flex-direction: column; height: 100%; background: #f2f1ee; color: var(--ink); text-decoration: none; transition: background 0.35s; }
+  .cards a:hover { background: #ebe9e4; }
+  .pic { display: grid; place-items: center; margin: 16px 16px 0; aspect-ratio: 4 / 3; padding: 7%; background: #fff; color: var(--ink); transition: color 0.4s; }
+  .pic :global(.gd) { width: 100%; height: auto; max-height: 100%; transition: transform 0.9s var(--ease); }
+  .cards a:hover .pic { color: var(--blue); }
+  .cards a:hover .pic :global(.gd) { transform: scale(1.04); }
+  .tx { display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 20px 22px 22px; }
+  .k { display: flex; gap: 12px; font-size: 12.5px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+  .k b { color: var(--blue); }
+  .t { font-size: clamp(22px, 1.75vw, 28px); line-height: 1.08; font-weight: 700; letter-spacing: -0.025em; text-wrap: balance; transition: color 0.3s; }
+  .cards a:hover .t { color: var(--blue); }
+  .s { font-size: 15px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+  .go { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 6px; font-size: 15px; font-weight: 650; color: var(--blue); }
+  .go :global(svg) { transition: transform 0.35s var(--ease); }
+  .cards a:hover .go :global(svg) { transform: translateX(4px); }
+
+  @media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 900px) {
+    .hg { padding: 80px var(--pad) 88px; }
+    .head { grid-template-columns: minmax(0, 1fr); margin-bottom: 28px; }
   }
-  @media (max-width: 1100px) {
-    .hg { grid-template-columns: minmax(0, 1fr); padding: 96px var(--pad); }
-    .dg { margin: -8px 0 26px; padding: 16px; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); }
+  /* phones: one row to swipe, the next card peeking in */
+  @media (max-width: 640px) {
+    .cards { display: flex; gap: 8px; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad) 6px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--pad); scrollbar-width: none; }
+    .cards::-webkit-scrollbar { display: none; }
+    .cards li { flex: 0 0 84%; scroll-snap-align: start; }
+    .pic { margin: 12px 12px 0; }
+    .tx { padding: 18px 18px 20px; }
   }
 </style>

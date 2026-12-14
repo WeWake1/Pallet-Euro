@@ -2,6 +2,72 @@
 
 Owner answers, newest first. Never re-ask anything answered here.
 
+## 2026-12-14, evening (answers #154–#169; seven fixes)
+
+The owner's answers to #154–#169, and seven things to fix first:
+
+| # | Question | Answer |
+|---|---|---|
+| 154 | Typeface | **4 Zalando Sans Expanded** ("I like the 4th one zalando sans the most"). The owner asks: is it used everywhere on the site, or only in a few places? (Claude's answer and demo: #177.) |
+| 155 | Title case or capitals | The owner did not follow the question ("Do you mean if the main logo title in the corner should be full caps or not?"). Yes, that was it: **show both in the site header** and they pick. |
+| 156 | ™ until registered, then ® | **Yes.** |
+| 157 | No "packaging" line | **Yes: keep "packaging" out of the logo.** |
+| 158 | Three-bar small cut | **No: "three bars is too less, what about 4 bars? cuz even the smallest 5 bar one looks nice too."** Make a four-bar cut and show it beside the five bars at small sizes. |
+| 159 | Commercial faces | **Not needed:** face 4 is chosen. |
+| 160 | Products page as built | **Yes.** |
+| 161 | About B | **Keep B's opening only.** The rest "doesn't really tell much about the company rather it tells more about the product ... there must be some content about the company too". Keep "Where EPAL pallets work" and "Same size. Not the same pallet."; rework the rest. |
+| 162 | Contact A | **Yes, "good enough for now"**, and add "a few accents of our logo somewhere in it, perhaps in the blue side". |
+| 163 | Certifications A with B's pallet under it | **Keep both A and C for now**, each with **B's pallet picture below**. |
+| 164 | Guides heading | **"Pallet guides."** |
+| 165 | Entrance G | **New ones:** entrances made with the final logo (instruction 4 below). |
+| 166 | Company facts | **Keep placeholders for now.** |
+| 167 | Certificates | **The owner sends them later.** |
+| 168 | Keyword research | **Yes.** |
+| 169 | PC re-renders | The owner thinks they committed and pushed everything from the PC and asked Claude to check. Checked: GitHub's `main` ends at `eed5735` (round 3, committed from the Mac today); the PC's last commit is `fea82e2` (2026-12-01 21:59), before the re-render queue started (22:30). The Mark, industries film, hero B, container and anatomy frames on GitHub are the old solid-block ones. |
+
+Things to fix (instructions, 2026-12-14):
+
+| # | Instruction |
+|---|---|
+| 170 | **Home, "Pallet guides":** "a lot of dead space ... and is not properly made when you scroll down": fix it. |
+| 171 | **Home, certifications section:** "very bland": use the certifications page's A ("Wall of marks") style there, "or something like that". |
+| 172 | **The Mark** still shows the old EPAL pallet without the pressed-chip blocks; and beside the other animations "this pallet kinda looks like a toy ... maybe because of the texture, it's too smooth". Try things out and show the results. |
+| 173 | **Entrances:** "come up with a few more entrances as now that the logo is finalised, you can use that and try to create something cool. Give me a few renditions." |
+| 174 | **The IPPC mark** on the certifications page "is the old messed up one": fix it. |
+| 175 | **Host the site** on Hostinger: "connect to it and host it ... I have already connected hostinger to my github and have given it access to this repository and I think it has auto hosted some website ... check it out and proceed and host the latest one" (hPanel: palleteuro.com). |
+| 176 | **Pale pallets:** "some of the pallets look really really pale", especially the before/after on About ("Same size. Not the same pallet.") and perhaps the one at the start of the EPAL pallets page. |
+
+Claude's work on #170–#176 and the open answers (built 2026-12-14, evening):
+- **#170 Home "Pallet guides."** rebuilt (`HomeGuides.astro`): the first four guides as cards with their drawings, four in a row on computers, two by two on tablets, a row to swipe on phones (the old index had an empty column beside the list and drawings that crossed over while scrolling).
+- **#171 Home certificates:** the Certifications page's Wall of marks, now one component for both pages (`CertWall.astro`, used by `HomeCerts.astro` and `certifications.astro`). "Certificates you can check." with a link to the page; each mark presses in like a stamp as its tile arrives; on phones the home page shows the tiles as a row to swipe (the page keeps the full stack).
+- **#163 Certifications:** `?cert=A|C` (B is gone as a direction) and under either one B's "Read the pallet." picture; its numbers jump to the certificate in whichever style is showing.
+- **#164 Guides:** "Pallet guides." on the guides page and the home page; the heading switch is gone.
+- **#172 and #176, the wood.** Measured on the renders: the approved wood shows as hue 30°, saturation 0.15 (a pale cream; the white studio and AgX wash it out further), and up close it reads as a toy: an even, glossy surface, 3 mm rounded edges on every part, every board the same tone, a perfectly square build and bright nail heads. `palletkit.py --look` now offers `sawn`, `real`, `warm` and **`rich`**: a rough-sawn CC0 scan (ambientCG **Wood061**, raised fibres and band-saw marks; kept on the Mac in the git-ignored `tools/render/out/textures-rich/`, not yet in `tools/render/textures/`), 1 mm edges, boards that differ in tone, a build up to 1.2 mm and 0.25° off square, dirt in the joints, dull flush nails, and the colour of fresh pine (hue 33°, saturation 0.26). Test stills: `tools/render/hero/woodlook.py`. Re-rendered in `rich` for comparison, beside the old renders: **the Mark** (with the pressed-chip blocks and the corrected IPPC mark: `public/dev/home/mark-w`, `mark-w-sm`), **the About before/after and the Certifications picture** (`public/dev/inner-w`) and **the five category pictures** (`public/dev/home/cats-w`). A new global switch **"Wood"** (`?wd=B` new, the default; `A` as before) swaps them on every page (Proto.astro). Nothing else is re-rendered yet (render rule: one look approved first). **Results (rendered by 22:32):** wood saturation, old → new: the About photo 0.13 → 0.19, the category pictures 0.15–0.19 → 0.25–0.31, the Mark 0.18–0.24 → 0.23–0.32 (board: `docs/prototypes/site-round-4/wood-compare.webp`). The film was rendered at 32 samples (32 and 48 looked the same; 7–10 s a frame on the M4) and, since the rough wood compresses worse, re-encoded with cwebp `-m 6 -q 64` (no visible change at 100%): 19.5 MB on computers (the smooth film: 15.1 MB) and 3.2 MB on phones (2.3 MB). The About scene tried darker (`inspect.py --exposure 0.0` and `-0.25`): the wood gains little (0.21, 0.23) and the white studio turns grey, so it stays at 0.3. Still in the old wood until #178: the home hero loop (B "Exact fit"), the industries and container films, the anatomy films and the 28 catalogue renders.
+- **#173 Entrances:** four new ones made of the final logo (`EntLogo.astro`: the five bars and the name apart), `?entrance=L..O`, L the default for now: **L Stacked** (bars drop in, bottom first, like boards stacked; the name slides out from behind them; the blue lifts like a load on forks), **M Bars part** (the blue becomes the symbol at screen size, the page showing between the bars, then each bar parts at its opening), **N Home** (the logo assembles, then flies into its place in the header, turning black as the blue fades), **O Into the page** (the symbol's bars stretch to the edges and grow until they meet: the page). Rules as before (#126): 2 s on computers, 1.25 s on phones, any input skips, nothing with reduced motion.
+- **#174 IPPC mark:** the old PNG was a hand-drawn wheat ear from the first attempt. `tools/render/make_stamps.py --only ippc --web public/dev/stamps` now draws the traced IPPC symbol (stem, rail, five rungs, branch, I-P-P-C) at 4× and as SVG; the Certifications page and every new render use it.
+- **#175 Hosting:** palleteuro.com is already live and public: Hostinger builds every push to GitHub `main` (last: `eed5735`, 14 Dec 19:10, Astro, Node 24). Pages say `noindex`, robots.txt blocks crawlers, and there is no Ambica text or `IN-083` in the HTML. **But the site is not private:** anyone with the address sees the prototypes (EPAL ovals) and the production home page, which says "Licensed EPAL producer" (hard rule 2: no EPAL claims in public before the licence; "keep ... private staging"). hPanel offers no password option for this kind of site. Nothing was changed there; asked (#186). hPanel's "Fix vulnerabilities 23": `npm audit` here shows 4 moderate ones (dev tooling).
+- **#162 Contact A:** the symbol on the blue panel, `?acc=1..3` (1 large and cropped, tone on tone; 2 its bars across the foot of the panel; 3 a small white stamp by the heading; 0 none); the bars slide in one by one.
+- **#161 About** rebuilt as one page: B's opening, then **Who we are** (why the company exists, the facts at a glance), **The people behind it** (names, roles and a team photo to come), **Our factory** (its facts, and a drawing of the five stations every pallet passes: timber, cutting, nailing, heat treatment, marks and loading; the flow line runs through them once in view), **How we check our work** (to EPAL's drawing; inspected by EPAL; heat treated, then marked; traceable to us), the two kept sections, **Company details** (registered name, LLPIN, GSTIN, IEC, Udyam, offices, all placeholders). Round 3's A and C are gone.
+- **#168 Keyword research:** `../open-seo/.env.local` has no DataForSEO key yet, so no volumes. A free first pass from Google's suggestions for India is in `docs/seo/keywords-2026-12-14.md` ("manufacturer in India" is the buying phrase; sizes in cm, mm, inches and feet; container counts; ISPM 15 stamp; HSN code).
+- **#154, the typeface across the site (#177, Claude's answer):** the logo is set in Zalando Sans Expanded and stays so. For the site, the same family can do every job: **Zalando Sans** for text, its condensed width for the big headings, **Expanded** for small labels and kickers. A global switch **"Type"** shows it on every prototype page (`?ty=2`; `1` is the current Urbanist + Sofia Sans Condensed). One family is calmer, ties the site to the logo, and is free (SIL Open Font License) and variable (one file each), so it stays fast.
+- **#155:** both cases are in every prototype header: global switch **"Logo"** (`?lc=C` capitals, `T` title case).
+- **#158:** a **four-bar cut** for small sizes (`symbol-small4`, now the favicon); `/prototype/logo/` shows 5, 4 and 3 bars at 48, 32, 24 and 16 px with browser-tab mocks.
+
+Open questions (asked 2026-12-14, evening):
+
+178. Wood: the rough-sawn, warmer wood (switch "Wood" B) for every render from now on, and re-render the rest in it (hero B, the industries film, the container story, the anatomy films, then the 28 product renders)? (Recommended: yes.)
+179. Entrance: N "Home" (the logo flies into the header)? (Recommended: yes; L "Stacked" is the runner-up.)
+180. Header logo in capitals (C)? (Recommended: yes.)
+181. The Zalando family across the whole site (Type 2)? (Recommended: yes.)
+182. Home certificates as built (the wall of marks; a row to swipe on phones)? (Recommended: yes.)
+183. Home "Pallet guides." as built (four cards; a row to swipe on phones)? (Recommended: yes.)
+184. Certifications: A "Wall of marks" (the same tiles as the home page) with the pallet picture under it? (Recommended: yes.)
+185. About: this order of sections, with the placeholders filled as you send the facts (partners' names and roles, founding year, factory city and size, HT chamber, capacity, registration numbers)? (Recommended: yes.)
+186. Hosting: make palleteuro.com private until the licence: a holding page on the public address and the prototypes behind a password that you set in hPanel (Claude prepares the files, you type the password)? (Recommended: yes; until then, do not push.)
+187. Contact A accent 1 (the symbol, large and cropped, tone on tone)? (Recommended: yes.)
+188. Keyword volumes: you paste your DataForSEO key into `../open-seo/.env.local` (never in chat), then Claude pulls volumes for the 23-term shortlist, a few cents of the free credit? (Recommended: yes.)
+189. On the PC: run `git status`; if the re-rendered frames from 1 Dec are there, commit them, and push only once #186 is settled (until then every push to `main` goes live on palleteuro.com)? (Recommended: yes; the new wood would replace them anyway if #178 is yes. Reworded when the results were reported, 22:45: it first said "push", which clashed with #186.)
+
 ## 2026-12-14 (site round 2 verdict; the final logo)
 
 The owner came back (last working session 2026-12-01) with notes on site round 2 and the final logo: a screenshot of the designer's file (five black bars in a white box, "Pallet / Euro" beside it) and a sheet of type trials. On the logo: **"You have to make the logo yourself, I have just attached the scrrenshot. and I don't think that the white box is required instead we can just make the stripes white and vice versa aka everything black when it is on a white background. The type face is still not finalised, so I would like you to fully work on it and give me a few samples professionally. IF you have any questions do ask me!!"**

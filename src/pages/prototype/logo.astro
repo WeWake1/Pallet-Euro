@@ -36,13 +36,13 @@ const guides = [
   { y: 148, t: 'Baseline of “Euro” = foot of the fifth bar' },
 ];
 ---
-<Proto title="Logo · Pallet Euro (prototype)" params={{ face: '1', case: 'A' }}>
+<Proto title="Logo · Pallet Euro (prototype)" params={{ face: '4', case: 'A' }}>
   <Fragment set:html={`<style>.lks .lk { display: none; } ${showCss}</style>`} />
   <LockupDefs />
   <div class="lg">
     <header class="top">
       <span><b>Pallet Euro</b> · logo</span>
-      <span class="muted">Symbol: final, rebuilt without the box · Name: six typefaces to choose from</span>
+      <span class="muted">Symbol: final, rebuilt without the box · Name: 4, Zalando Sans Expanded (chosen 14 Dec); the others for reference</span>
     </header>
 
     <!-- the selected lockup, big -->
@@ -102,8 +102,8 @@ const guides = [
         <nav><span>Products</span><span>Certifications</span><span>About</span><span>Guides</span><span>Contact</span><b>Request a quote</b></nav>
       </div>
       <div class="tabs">
-        <div class="tab light"><svg viewBox="0 -53.5 255 255" aria-hidden="true"><use href="#lkd-small" /></svg><span>Pallet Euro Packaging</span><i>×</i></div>
-        <div class="tab dark"><svg viewBox="0 -53.5 255 255" aria-hidden="true"><use href="#lkd-small" /></svg><span>Pallet Euro Packaging</span><i>×</i></div>
+        <div class="tab light"><svg viewBox="0 -53.5 255 255" aria-hidden="true"><use href="#lkd-small4" /></svg><span>Pallet Euro Packaging</span><i>×</i></div>
+        <div class="tab dark"><svg viewBox="0 -53.5 255 255" aria-hidden="true"><use href="#lkd-small4" /></svg><span>Pallet Euro Packaging</span><i>×</i></div>
       </div>
       <div class="cards sel">
         <div class="vc front"><Lockups class="vcl" /><span class="dom">palleteuro.com</span></div>
@@ -113,12 +113,23 @@ const guides = [
 
     <!-- sizes -->
     <section class="sec" aria-labelledby="size-h">
-      <div class="sec-h"><h2 id="size-h">Small sizes</h2><p>The full symbol holds down to about 24 px high. Below that, a three-bar cut keeps the openings readable: the top, middle and bottom bars, thicker, with the same outline. It is the browser-tab icon.</p></div>
+      <div class="sec-h"><h2 id="size-h">Small sizes</h2><p>The full symbol holds down to about 24 px high. For the browser tab and anything smaller, a cut with fewer, thicker bars keeps the openings readable. Five, four and three bars side by side at the same sizes: the four-bar cut is the tab icon now.</p></div>
       <div class="sizes sel">
         <div class="row">{[72, 48, 32, 24].map((h) => <span class="sz"><Lockups class="szl" /><i>{h} px</i></span>)}</div>
         <div class="row syms">
           {[96, 48, 32, 24].map((h) => <span class="sz"><svg style={`height:${h}px`} viewBox={`0 0 ${sym.w} ${sym.h}`} aria-hidden="true"><use href="#lkd-symbol" /></svg><i>{h} px</i></span>)}
-          {[32, 24, 16].map((h) => <span class="sz cut"><svg style={`height:${h}px`} viewBox={`0 0 ${sym.w} ${sym.h}`} aria-hidden="true"><use href="#lkd-small" /></svg><i>{h} px, cut</i></span>)}
+        </div>
+        <div class="cuts">
+          {[['symbol', '5 bars', 'the symbol itself'], ['small4', '4 bars', 'the tab icon now'], ['small', '3 bars', 'the earlier cut']].map(([id, name, note]) => (
+            <div class="cutrow">
+              <p class="cutname"><b>{name}</b> {note}</p>
+              {[48, 32, 24, 16].map((h) => (
+                <span class="sz"><svg style={`height:${Math.round(h * sym.h / sym.w)}px;width:${h}px`} viewBox={`0 0 ${sym.w} ${sym.h}`} aria-hidden="true"><use href={`#lkd-${id}`} /></svg><i>{h} px</i></span>
+              ))}
+              <span class="tab light"><svg viewBox="0 -53.5 255 255" aria-hidden="true"><use href={`#lkd-${id}`} /></svg><span>Pallet Euro</span><i>×</i></span>
+              <span class="tab dark"><svg viewBox="0 -53.5 255 255" aria-hidden="true"><use href={`#lkd-${id}`} /></svg><span>Pallet Euro</span><i>×</i></span>
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -169,7 +180,7 @@ const guides = [
 </script>
 
 <style>
-  .lg { --pad: clamp(20px, 4vw, 56px); color: var(--ink, #0b1324); font-family: 'Urbanist Variable', system-ui, sans-serif; background: #fff; }
+  .lg { --pad: clamp(20px, 4vw, 56px); color: var(--ink, #0b1324); font-family: var(--f-text); background: #fff; }
   .muted { color: #7a8396; }
   .top { display: flex; justify-content: space-between; gap: 24px; padding: 22px var(--pad); font-size: 14px; border-bottom: 1px solid #e3e8ef; }
   .top b { font-weight: 750; }
@@ -244,6 +255,11 @@ const guides = [
   .sizes .row + .row { margin-top: 48px; padding-top: 40px; border-top: 1px solid #e3e8ef; }
   .sz { display: inline-flex; flex-direction: column; gap: 12px; }
   .sz i { font-style: normal; font-size: 13px; color: #7a8396; }
+  .cuts { margin-top: 48px; padding-top: 40px; border-top: 1px solid #e3e8ef; display: grid; gap: 34px; color: #000; }
+  .cutrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px 40px; }
+  .cutname { flex: 0 0 170px; margin: 0; font-size: 14px; color: #7a8396; }
+  .cutname b { display: block; font-size: 17px; color: var(--ink, #0b1324); }
+  .cutrow .tab { width: 190px; }
   .sz:nth-child(1) :global(.szl) { height: 72px; } .sz:nth-child(2) :global(.szl) { height: 48px; }
   .sz:nth-child(3) :global(.szl) { height: 32px; } .sz:nth-child(4) :global(.szl) { height: 24px; }
   .syms svg { width: auto; }

@@ -12,7 +12,19 @@
 //   J Dock door            a roller shutter with the name across it rolls up, slat by slat, over its drum
 //   K Pressed              a plate comes down on the name and presses it into the blue; the blue lifts away
 // The name is set in the site's face until the designer's logo arrives (a drop-in replacement for .nm and the SVG text).
+// Round 3 (2026-12-14, #173: "now that the logo is finalised, you can use that and try to create something cool. Give
+// me a few renditions"), ?entrance=L..O, each made of the final lockup (EntLogo.astro: the five bars and the name apart):
+//   L Stacked        the five bars drop in from the top, bottom one first, like boards stacked into a pallet; the name
+//                    slides out from behind them; then the blue lifts away like a load on forks
+//   M Bars part      the blue becomes the symbol at the size of the screen (five bars, their openings, the page showing
+//                    between them), then each bar parts at its opening, top to bottom
+//   N Home           the bars arrive from both sides and the name slides out; then the logo flies to its place in the
+//                    header, turning black, as the blue fades
+//   O Into the page  the name fades, the symbol's bars stretch to the screen's edges and grow until they meet: the page
 import geometry from '../../../data/pallet-geometry.json';
+import EntLogo from './EntLogo.astro';
+import { PARTS } from '../../../data/logo';
+const BARS = PARTS.C.bars;
 
 interface Props { prototype?: boolean }
 const { prototype = true } = Astro.props;
@@ -103,6 +115,42 @@ const hShape = profile(HK, 64, 23);
       <span class="k-plate"></span>
     </div>
   </div>
+
+  <!-- L · Stacked -->
+  <div class="v l" data-e="L">
+    <div class="sheet"><div class="lock l-lock"><EntLogo id="ent-l" /></div></div>
+  </div>
+
+  <!-- M · Bars part -->
+  <div class="v m" data-e="M">
+    <span class="m-fill"></span>
+    <svg class="m-bars" viewBox="0 0 255 148" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <clipPath id="ent-m-l" clipPathUnits="userSpaceOnUse"><rect x="-20" y="-20" width="147.5" height="190" /></clipPath>
+        <clipPath id="ent-m-r" clipPathUnits="userSpaceOnUse"><rect x="127.5" y="-20" width="150" height="190" /></clipPath>
+      </defs>
+      {BARS.map((d, i) => (
+        <g style={`--i:${i}`}>
+          <g class="mh ml"><path d={d} clip-path="url(#ent-m-l)" /></g>
+          <g class="mh mr"><path d={d} clip-path="url(#ent-m-r)" /></g>
+        </g>
+      ))}
+    </svg>
+    <div class="lock m-lock"><EntLogo id="ent-m" /></div>
+  </div>
+
+  <!-- N · Home -->
+  <div class="v n" data-e="N">
+    <span class="sheet n-sheet"></span>
+    <div class="lock n-pos" data-n-pos><div class="n-fly"><EntLogo id="ent-n" /></div></div>
+  </div>
+
+  <!-- O · Into the page -->
+  <div class="v o" data-e="O">
+    <span class="sheet o-sheet"></span>
+    <div class="lock o-lock"><EntLogo id="ent-o" stripes /></div>
+    <span class="o-white"></span>
+  </div>
 </div>
 
 <script>
@@ -132,7 +180,17 @@ const hShape = profile(HK, 64, 23);
       g.style.transformOrigin = `${e.x + e.width * 0.27}px ${e.y + e.height * 0.5}px`;   // inside the E's stem
     } catch { /* not laid out yet */ }
   };
-  const aim = () => { aimG(); aimI(); };
+  // N: the flight ends on the header's logo (whichever case is showing), at its size
+  const aimN = () => {
+    const pos = root.querySelector<HTMLElement>('[data-n-pos]');
+    const hd = [...document.querySelectorAll<SVGElement>('header .logo svg')].find((e) => e.getBoundingClientRect().width);
+    if (!pos || !hd || !pos.getBoundingClientRect().width) return;
+    const a = pos.getBoundingClientRect(), b = hd.getBoundingClientRect();
+    root.style.setProperty('--nx', `${b.left + b.width / 2 - (a.left + a.width / 2)}px`);
+    root.style.setProperty('--ny', `${b.top + b.height / 2 - (a.top + a.height / 2)}px`);
+    root.style.setProperty('--ns', `${b.width / a.width}`);
+  };
+  const aim = () => { aimG(); aimI(); aimN(); };
   const play = () => {
     html.classList.remove('pe-enter', 'pe-skip');
     void root.offsetWidth;                       // restart every CSS animation
@@ -164,14 +222,16 @@ const hShape = profile(HK, 64, 23);
     --in: cubic-bezier(0.22, 1, 0.36, 1);
     --io: cubic-bezier(0.76, 0, 0.24, 1);
     display: none; position: fixed; inset: 0; z-index: 1000; overflow: hidden; color: #fff;
-    font-family: 'Urbanist Variable', system-ui, sans-serif; transition: opacity 0.3s;
+    font-family: var(--f-text); transition: opacity 0.3s;
   }
   @media (max-width: 900px) { .ent { --dur: 1.25s; --ent-total: 1.4; } }
   :global(html.pe-enter) .ent { display: block; }
   :global(html.pe-skip) .ent { opacity: 0; }
   .v { display: none; position: absolute; inset: 0; }
   :global(html[data-entrance="G"]) .v.g, :global(html[data-entrance="H"]) .v.h, :global(html[data-entrance="I"]) .v.i,
-  :global(html[data-entrance="J"]) .v.j, :global(html[data-entrance="K"]) .v.k { display: block; }
+  :global(html[data-entrance="J"]) .v.j, :global(html[data-entrance="K"]) .v.k,
+  :global(html[data-entrance="L"]) .v.l, :global(html[data-entrance="M"]) .v.m, :global(html[data-entrance="N"]) .v.n,
+  :global(html[data-entrance="O"]) .v.o { display: block; }
   .ent :global(.nm) { display: flex; flex-direction: column; align-items: center; text-align: center; }
   .ent :global(.w) { display: block; font-size: clamp(38px, 8.4vw, 132px); font-weight: 760; line-height: 0.9; letter-spacing: 0.015em; text-transform: uppercase; white-space: nowrap; }
   .ent :global(.s) { display: block; margin-top: 0.95em; font-size: clamp(12px, 1.2vw, 19px); font-weight: 560; letter-spacing: 0.62em; margin-right: -0.62em; text-transform: lowercase; opacity: 0.8; }
@@ -215,9 +275,9 @@ const hShape = profile(HK, 64, 23);
 
   /* ---------- I · Through the name ---------- */
   .i-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .i-text { font-family: 'Urbanist Variable', system-ui, sans-serif; font-size: 168px; font-weight: 800; letter-spacing: 3px; }
+  .i-text { font-family: var(--f-text); font-size: 168px; font-weight: 800; letter-spacing: 3px; }
   .i-solid { fill: #fff; animation: i-solid var(--dur) both; }
-  .i-sub { fill: rgba(255, 255, 255, 0.8); font-family: 'Urbanist Variable', system-ui, sans-serif; font-size: 24px; font-weight: 560; letter-spacing: 15px; animation: i-sub var(--dur) both; }
+  .i-sub { fill: rgba(255, 255, 255, 0.8); font-family: var(--f-text); font-size: 24px; font-weight: 560; letter-spacing: 15px; animation: i-sub var(--dur) both; }
   .i-zoom { transform-box: view-box; animation: i-zoom var(--dur) both; }
   .i-win { animation: i-win var(--dur) both; }
   @keyframes i-win { 0%, 36% { fill: #fff; } 42%, 100% { fill: #000; } }
@@ -260,4 +320,75 @@ const hShape = profile(HK, 64, 23);
     36%, 100% { color: #0b3a9e; text-shadow: 0 -3px 0 rgba(0, 8, 36, 0.75), 0 3px 0 rgba(255, 255, 255, 0.42), 0 0 1px rgba(255, 255, 255, 0.4); }
   }
   @keyframes k-lift { 0%, 66% { transform: translateY(0); animation-timing-function: var(--io); } 100% { transform: translateY(-104%); } }
+
+  /* ---------- the final lockup (L-O) ---------- */
+  .lock { position: absolute; left: 50%; top: 50%; width: min(68vw, 840px); translate: -50% -50%; color: #fff; }
+  @media (max-width: 700px) { .lock { width: 84vw; } }
+  .lock :global(.b), .lock :global(.t) { transform-box: fill-box; }
+
+  /* ---------- L · Stacked ---------- */
+  .l .sheet { animation: l-lift var(--dur) both; box-shadow: 0 40px 80px -20px rgba(3, 18, 60, 0.45); }
+  .l :global(.b) { transform-origin: 50% 100%; animation: l-drop var(--dur) both; animation-delay: calc((4 - var(--i)) * var(--dur) * 0.05); }
+  .l :global(.t) { animation: l-word var(--dur) both; }
+  @keyframes l-drop {
+    0% { transform: translateY(-110vh); animation-timing-function: cubic-bezier(0.55, 0, 0.95, 0.5); }
+    14% { transform: translateY(0) scaleY(0.7); animation-timing-function: var(--in); }
+    21%, 100% { transform: none; }
+  }
+  @keyframes l-word { 0%, 36% { transform: translateX(-112%); opacity: 0; animation-timing-function: var(--in); } 56%, 100% { transform: none; opacity: 1; } }
+  @keyframes l-lift { 0%, 66% { transform: translateY(0); animation-timing-function: var(--io); } 100% { transform: translateY(-104%); } }
+
+  /* ---------- M · Bars part ---------- */
+  .m-fill { position: absolute; inset: 0; background: var(--b); animation: m-fill var(--dur) both; }
+  .m-bars { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--b); }
+  .m .mh { animation: m-part var(--dur) both; animation-delay: calc(var(--i) * var(--dur) * 0.025); }
+  .m .ml { --dx: -150px; }
+  .m .mr { --dx: 150px; }
+  .m-lock { animation: m-lock var(--dur) both; }
+  @keyframes m-lock { 0% { opacity: 0; transform: translateY(16px); } 12%, 30% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); } 40%, 100% { opacity: 0; transform: scale(1.6); } }
+  @keyframes m-fill { 0%, 36% { opacity: 1; } 43%, 100% { opacity: 0; } }
+  @keyframes m-part { 0%, 50% { transform: translateX(0); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); } 78%, 100% { transform: translateX(var(--dx)); } }
+
+  /* ---------- N · Home ---------- */
+  .n-sheet { animation: n-sheet var(--dur) both; }
+  .n-fly { transform-origin: 50% 50%; animation: n-fly var(--dur) both; }
+  .n :global(.b) { animation: n-bar var(--dur) both; animation-delay: calc(var(--i) * var(--dur) * 0.035); }
+  .n :global(.b:nth-child(odd)) { --from: -70vw; }
+  .n :global(.b:nth-child(even)) { --from: 70vw; }
+  .n :global(.t) { animation: n-word var(--dur) both; }
+  @keyframes n-bar { 0% { transform: translateX(var(--from)); animation-timing-function: var(--in); } 22%, 100% { transform: none; } }
+  @keyframes n-word { 0%, 22% { transform: translateX(-112%); opacity: 0; animation-timing-function: var(--in); } 42%, 100% { transform: none; opacity: 1; } }
+  .n-fly :global(.el) { animation: n-ink var(--dur) both; }
+  @keyframes n-fly {
+    0%, 42% { transform: translate(0, 0) scale(1); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+    84%, 100% { transform: translate(var(--nx, 0px), var(--ny, -42vh)) scale(var(--ns, 0.1)); }
+  }
+  /* white on the blue, black on the page: the colour turns while the blue fades, before the logo is small */
+  @keyframes n-ink { 0%, 54% { color: #fff; } 66%, 100% { color: #000; } }
+  @keyframes n-sheet { 0%, 54% { opacity: 1; } 68%, 100% { opacity: 0; } }
+
+  /* ---------- O · Into the page ---------- */
+  /* the symbol moves to the middle (the name is to its right): half the lockup less half the symbol */
+  .o-lock :global(.el[data-lc="C"]) { --o-shift: 252px; }
+  .o-lock :global(.el[data-lc="T"]) { --o-shift: 179px; }
+  .o-lock { animation: o-lockout var(--dur) both; }
+  .o-lock :global(.t) { animation: o-word var(--dur) both; }
+  .o-lock :global(.sym) { transform-box: view-box; animation: o-sym var(--dur) both; }
+  .o-lock :global(.b) { animation: o-bar var(--dur) both; }
+  /* each bar's full rectangle covers its opening, then stretches to the screen's edges and grows until they meet */
+  .o-lock :global(.s) { transform-box: fill-box; transform-origin: 50% 50%; animation: o-stripe var(--dur) both; animation-delay: calc(var(--i) * var(--dur) * 0.02); }
+  .o-white { position: absolute; inset: 0; background: #fff; opacity: 0; animation: o-white var(--dur) both; }
+  .o-sheet { animation: o-sheet var(--dur) both; }
+  @keyframes o-word { 0% { opacity: 0; } 12%, 28% { opacity: 1; transform: none; } 38%, 100% { opacity: 0; transform: translateX(6%); } }
+  @keyframes o-sym { 0%, 28% { transform: translateX(0); animation-timing-function: var(--io); } 44%, 100% { transform: translateX(var(--o-shift, 0px)); } }
+  @keyframes o-bar { 0% { opacity: 0; transform: translateY(10px); } 12%, 100% { opacity: 1; transform: none; } }
+  @keyframes o-stripe {
+    0%, 44% { opacity: 0; transform: none; }
+    48% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.7, 0, 0.3, 1); }
+    64% { opacity: 1; transform: scale(14, 1); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4); }
+    80%, 100% { opacity: 1; transform: scale(14, 120); }
+  }
+  @keyframes o-lockout { 0%, 79% { opacity: 1; } 81%, 100% { opacity: 0; } }
+  @keyframes o-sheet { 0%, 80% { opacity: 1; } 81%, 100% { opacity: 0; } }
+  @keyframes o-white { 0%, 78% { opacity: 0; } 80% { opacity: 1; } 100% { opacity: 0; } }
 </style>

@@ -1,18 +1,24 @@
 ---
-// The logo: the final symbol beside "Pallet Euro", in the typeface set in src/data/logo.ts (provisional until the
-// owner picks one on /prototype/logo/). Black on light, white on dark (tone="light"); no box.
-import { LOGO } from '../../data/logo';
+// The logo: the final symbol beside "Pallet Euro" in Zalando Sans Expanded (#154). Black on light, white on dark
+// (tone="light"); no box. Both cases are in the markup until the owner picks one (#155): html[data-lc] (C capitals,
+// the default, or T title case, the prototype's global "Logo" switch) shows one of them.
+import { LOGOS } from '../../data/logo';
 interface Props { tone?: 'dark' | 'light'; class?: string; href?: string }
 const { tone = 'dark', class: cls = '', href = '#' } = Astro.props;
 ---
 <a class:list={['logo', tone, cls]} href={href} aria-label="Pallet Euro Packaging, home">
-  <svg viewBox={LOGO.viewBox} style={`--ar:${LOGO.ar.toFixed(4)}`} fill="currentColor" aria-hidden="true"><path d={LOGO.d} /></svg>
+  {(['C', 'T'] as const).map((k) => (
+    <svg data-lc={k} viewBox={LOGOS[k].viewBox} style={`--ar:${LOGOS[k].ar.toFixed(4)}`} fill="currentColor" aria-hidden="true"><path d={LOGOS[k].d} /></svg>
+  ))}
 </a>
 
 <style>
-  .logo { --h: 40px; display: inline-flex; flex: none; align-items: center; color: #000; line-height: 0; text-decoration: none; }
+  .logo { --h: 36px; display: inline-flex; flex: none; align-items: center; color: #000; line-height: 0; text-decoration: none; }
   svg { display: block; height: var(--h); width: calc(var(--h) * var(--ar)); }
+  svg[data-lc='T'] { display: none; }
+  :global(html[data-lc='T']) svg[data-lc='T'] { display: block; }
+  :global(html[data-lc='T']) svg[data-lc='C'] { display: none; }
   .light { color: #fff; }
   /* narrow phones: keep the header's quote button on screen */
-  @media (max-width: 420px) { .logo { --h: 32px; } }
+  @media (max-width: 420px) { .logo { --h: 28px; } }
 </style>

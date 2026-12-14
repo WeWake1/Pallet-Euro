@@ -2,9 +2,16 @@
 // PROTOTYPE: a floating bar with several switches, each bound to a URL parameter and an attribute on <html>
 // (?entrance=C -> html[data-entrance="C"]). The layout sets the attributes before first paint (Proto `params`).
 // Keys: ← → change the first switch, Shift + ← → the second. Not part of any design.
-interface Switch { param: string; label: string; options: { key: string; name: string }[] }
+interface Switch { param: string; label: string; options: { key: string; name: string }[]; global?: boolean }
 interface Props { switches: Switch[]; replay?: string }
-const { switches, replay = '' } = Astro.props;
+const { switches: own, replay = '' } = Astro.props;
+// on every page, after the page's own switches: kept while browsing (Proto.astro reads them before first paint)
+const GLOBALS: Switch[] = [
+  { param: 'lc', label: 'Logo', global: true, options: [{ key: 'C', name: 'CAPITALS' }, { key: 'T', name: 'Title case' }] },
+  { param: 'ty', label: 'Type', global: true, options: [{ key: '1', name: 'Urbanist + Sofia' }, { key: '2', name: 'Zalando family' }] },
+  { param: 'wd', label: 'Wood', global: true, options: [{ key: 'B', name: 'Rough-sawn, warmer (new)' }, { key: 'A', name: 'Smooth (as before)' }] },
+];
+const switches = [...own, ...GLOBALS];
 ---
 <div id="proto-picker" role="toolbar" aria-label="Prototype switches">
   {switches.map((s) => (
@@ -31,6 +38,7 @@ const { switches, replay = '' } = Astro.props;
     const i = Math.max(0, keys.indexOf(html.dataset[s.param]));
     const k = keys[(i + dir + keys.length) % keys.length];
     html.dataset[s.param] = k;
+    if (s.global) { try { sessionStorage.setItem('pe-g-' + s.param, k); } catch (e) {} }
     const u = new URL(location.href);
     u.searchParams.set(s.param, k);
     history.replaceState(null, '', u);

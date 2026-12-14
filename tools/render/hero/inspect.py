@@ -28,7 +28,9 @@ pk = C.pk
 scene = C.scene
 MM = pk.MM
 
-C.setup_cycles(view="AgX", look="AgX - Medium High Contrast", exposure=0.3)
+# --exposure: 0.3 keeps the white studio white; lower it with the warmer "rich" wood, which 0.3 washes out (#176)
+EXPOSURE = float(sys.argv[sys.argv.index("--exposure") + 1]) if "--exposure" in sys.argv else 0.3
+C.setup_cycles(view="AgX", look="AgX - Medium High Contrast", exposure=EXPOSURE)
 C.seamless_studio(bg="#FFFFFF", floor="#F5F4F1", fade=(4.4, 9.0), fill="#EEF1F6", fill_strength=0.8, rough=0.7,
                   bg_strength=3.0)
 AIM = (0, 0, 0.07)

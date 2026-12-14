@@ -39,7 +39,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [breadcrumb, ...sche
     <SiteFooter />
   </div>
   <script type="application/ld+json" set:html={JSON.stringify(graph)} />
-  {switches.length > 0 && <Picker switches={switches} />}
+  <Picker switches={switches} />
 </Proto>
 
 <script>
