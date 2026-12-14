@@ -1,0 +1,131 @@
+---
+// PROTOTYPE (2026-12-01) · one product page (/products/<slug>/) for all 28 pallets, round 2 (round 1 archived at
+// /prototype/site-r1/). Looks D/E/F (v2/v2.css). Pictures and the 3D model come from the catalogue renderer (EPAL family
+// re-rendered with pressed-chip blocks and the control staple, 2026-12-01); the model loads only on tap (hard rule 7).
+// EPAL figures only where EPAL publishes them (EPAL 1, 2, 3). Names follow hard rule 5.
+import Shell from './v2/Shell.astro';
+import Head from './v2/Head.astro';
+import Items from './v2/Items.astro';
+import Band from './v2/Band.astro';
+import Split from './v2/Split.astro';
+import List from './v2/List.astro';
+import Drawing from './Drawing.astro';
+import ContainerPlan from './ContainerPlan.astro';
+import Icon from '../Icon.astro';
+import { CATEGORIES, categoryPath } from '../../../data/categories';
+import { RANGE } from '../../../data/certificates';
+import { CONTAINERS, floorFit } from '../../../lib/containers';
+import { ITEMS, size, type Item } from './catalogue';
+
+interface Props { p: Item }
+const { p } = Astro.props;
+const B = '/prototype/site-r2';
+const cat = CATEGORIES.find((c) => c.key === p.category)!;
+const off = RANGE.find((r) => r.code === p.code && r.swl);
+const kg = (n?: number) => (n ? n.toLocaleString('en-IN') + ' kg' : '');
+const named = p.name.startsWith(p.code) ? p.name : `${p.code} ${p.name.startsWith('Euro') ? p.name : p.name[0].toLowerCase() + p.name.slice(1)}`;
+const title = p.code === 'PC-1208' ? `Pallet collar, ${p.L} × ${p.W} mm` : `${named}, ${p.L} × ${p.W} mm`;
+const family = p.family;
+const lede =
+  p.code === 'EPAL 1' ? 'The Euro pallet, built to EPAL’s drawing: 11 boards, 9 pressed-chip blocks and 78 nails, heat treated to ISPM 15 and branded with the EPAL marks.'
+  : family === 'epal' ? `Built to EPAL’s drawing: ${off?.boards} boards, ${off?.blocks} pressed-chip blocks and ${off?.nails} nails, heat treated to ISPM 15 and branded with the EPAL marks.`
+  : family === 'cp' ? 'One of the nine CP pallets of the chemical industry, made to its CP drawing, with pressed-chip blocks and the EPAL marks.'
+  : p.code === 'GMA' ? 'The American GMA pallet, 48 × 40 in, for loads going to North America.'
+  : p.code === 'PC-1208' ? `A hinged wooden collar for 1200 × 800 pallets, ${p.H} mm high. Stack collars for a deeper box; fold them flat when empty.`
+  : `A ${family === 'hard' ? 'hardwood' : 'pinewood'} pallet, ${p.entry}. Built to this size, or to yours.`;
+const marks = family === 'epal' ? '“EPAL in oval” on the corner blocks; IPPC HT mark, EPAL ID and control staple on the middle block'
+  : family === 'cp' ? `IPPC mark on the left corner block; ${p.code}, EPAL ID and control staple on the middle block; “EPAL in oval” on the right`
+  : 'IPPC mark with HT';
+const specs: [string, string][] = [
+  ['Size, L × W × H', `${p.L} × ${p.W} × ${p.H} mm`],
+  ...(p.entry !== '-' ? [['Entry', p.entry] as [string, string]] : []),
+  ...(off ? [['Safe working load', kg(off.swl)], ['Bottom pallet of a stack', `max. ${kg(off.stack)}`], ['Weight', `approx. ${kg(off.kg)}`],
+    ['Boards · blocks · nails', `${off.boards} · ${off.blocks} · ${off.nails}`]] as [string, string][] : []),
+  ['Blocks', family === 'epal' || family === 'cp' ? 'Pressed wood chips' : family === 'hard' ? 'Hardwood' : p.code === 'PC-1208' ? '—' : 'Pinewood'],
+  ['Heat treatment', family === 'epal' || family === 'cp' ? 'ISPM 15 (HT)' : '{{ISPM 15 HT, to confirm}}'],
+  ['Marks', marks],
+];
+const fits = CONTAINERS.filter((c) => c.id !== '40hc').map((c) => ({ c, n: floorFit(c, p.L, p.W).count }));
+const related = ITEMS.filter((i) => i.category === p.category && i.slug !== p.slug).slice(0, 3);
+const glb = `/models/${p.slug}.glb`;
+const schema = [{
+  '@type': 'Product', name: title, sku: p.code, category: cat.name, brand: { '@type': 'Brand', name: 'Pallet Euro Packaging' }, description: lede,
+  depth: { '@type': 'QuantitativeValue', value: p.W, unitCode: 'MMT' }, width: { '@type': 'QuantitativeValue', value: p.L, unitCode: 'MMT' },
+  height: { '@type': 'QuantitativeValue', value: p.H, unitCode: 'MMT' },
+  ...(off ? { weight: { '@type': 'QuantitativeValue', value: off.kg, unitCode: 'KGM' } } : {}),
+}];
+const crumbs = [{ name: 'Products', href: '/products/' }, { name: cat.name, href: categoryPath(cat) }, { name: title, href: p.path.replace('/prototype/site-r2', '') }];
+const quote = `${B}/contact/?about=${p.slug}`;
+---
+<Shell title={title} current="products" crumbs={crumbs} schema={schema}>
+  <Head kicker={cat.name} title={title} lede={lede} media={p.views[0] ? { kind: 'object', img: p.views[0], alt: `${title}, studio picture`, white: true } : undefined}>
+    <a class="btn primary" href={quote}>Request a quote</a>
+    <button type="button" class="more three" data-3d={glb}><Icon name="cube" size={18} /> Turn it in 3D</button>
+  </Head>
+  <div class="mv-box" data-mv hidden><button type="button" class="mv-close" data-mv-close aria-label="Close the 3D view"><Icon name="x" size={20} /></button></div>
+
+  <Items kind="views" items={p.views.slice(1, 5).map((v) => ({ img: v, white: true, alt: '' }))} />
+
+  <List heading="Specification." rows={specs} note={off ? 'Figures: EPAL’s product page. Stacking on a solid, even surface.' : undefined} />
+
+  <Split heading="The drawing." pad>
+    <Drawing recipe={p.recipe} title={title} slot="media" />
+    <p>Drawn from the same geometry we build the pallet from: front, end and plan, in millimetres. Hidden parts dashed.</p>
+  </Split>
+
+  {p.code !== 'PC-1208' && (
+    <Split heading={`${fits[0].n} in a 20-foot. ${fits[1].n} in a 40-foot.`} pad flip>
+      <ContainerPlan id="40" L={p.L} W={p.W} slot="media" />
+      <p>On the floor, one tier, in the standard layout; {fits[2].n} in a 45-foot pallet-wide. No allowance for door clearance or overhang.</p>
+    </Split>
+  )}
+
+  {related.length > 0 && (
+    <Items kind="products" heading={`More ${cat.short.toLowerCase().startsWith('epal') ? 'EPAL pallets' : 'like this'}.`} more={{ href: B + categoryPath(cat), label: cat.name }}
+      items={related.map((r) => ({ href: r.path, title: r.code === 'PC-1208' ? 'Pallet collar' : r.code, meta: `${r.name} · ${size(r)}`, img: r.views[0], alt: `${r.code} ${r.name}`, white: true }))} />
+  )}
+
+  <Band big={`Quote for ${p.code === 'PC-1208' ? 'pallet collars' : p.code}.`} sub="Tell us how many, and where they go." tone="ink">
+    <a class="btn primary" href={quote}>Request a quote</a>
+  </Band>
+</Shell>
+
+<script>
+  // "Turn it in 3D": Google's <model-viewer> loads only on the tap (prototype: from a CDN; production: self-hosted)
+  let loader: Promise<unknown> | null = null;
+  const loadMV = () => (loader ??= new Promise((ok, fail) => {
+    const s = document.createElement('script');
+    s.type = 'module';
+    s.src = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js';
+    s.onload = ok; s.onerror = fail;
+    document.head.append(s);
+  }));
+  const box = document.querySelector<HTMLElement>('[data-mv]');
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-3d]')) {
+    b.addEventListener('click', async () => {
+      if (!box) return;
+      b.disabled = true;
+      await loadMV();
+      if (!box.querySelector('model-viewer')) {
+        const mv = document.createElement('model-viewer');
+        mv.setAttribute('src', b.dataset['3d']!);
+        mv.setAttribute('camera-controls', '');
+        mv.setAttribute('auto-rotate', '');
+        mv.setAttribute('shadow-intensity', '0.8');
+        mv.setAttribute('alt', '3D model of the pallet: drag to turn it');
+        box.append(mv);
+      }
+      box.hidden = false;
+      b.disabled = false;
+    });
+  }
+  document.querySelector('[data-mv-close]')?.addEventListener('click', () => { if (box) box.hidden = true; });
+</script>
+
+<style>
+  .three { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+  .mv-box { position: fixed; inset: 0; z-index: 70; display: grid; background: rgba(250, 250, 248, 0.97); }
+  .mv-box[hidden] { display: none; }
+  .mv-box :global(model-viewer) { width: 100%; height: 100%; }
+  .mv-close { position: absolute; right: 24px; top: 24px; z-index: 1; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
+</style>

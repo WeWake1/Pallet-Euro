@@ -214,9 +214,9 @@ Each is shown white over a Blender photo of a long wall of unmarked EPAL 1 palle
 
 Claude’s ranking (not the owner’s): A strongest (plain, honest, closest to the reference in spirit), with B’s lift as its motion; D the reserve; C reads as stairs; E is busy at small sizes.
 
-## Logo round 3 · “The Bridge” (28 Nov 2026; on hold: a designer is making the logo)
+## Logo round 3 · “The Bridge” (28 Nov 2026; superseded 14 Dec by the designer’s logo, now at `/prototype/logo-r3/`)
 
-The brief after two rejected rounds (#114–#117): pure abstract with a hidden picture, the pallet hidden and seen second, monumental, calm, precise, technical; bars, squares and blocks; no letters, no circles. Live at `/prototype/logo/` (`?variant=A` five bars, `B` six bars).
+The brief after two rejected rounds (#114–#117): pure abstract with a hidden picture, the pallet hidden and seen second, monumental, calm, precise, technical; bars, squares and blocks; no letters, no circles. Live at `/prototype/logo-r3/` (was `/prototype/logo/`) (`?variant=A` five bars, `B` six bars).
 
 Stacked bars, each an EPAL 1 seen from its long side. The fork openings are cut up from below and grow in equal steps, so they rise into two stepped arches: a bridge (two, because an EPAL pallet has two fork openings). The top bar stays whole. Only the bottom bar is a pallet at true proportions, so the pallet is what you notice second. Every number is EPAL’s: bars 1200 × 145 (a deck board), 42 apart (the deck gap), openings cut 78 high (a block), bottom legs 145 and openings 382.5.
 
@@ -258,7 +258,7 @@ Then the Mark (second cut: 0.75 m from the block, no flight under the deck, 497 
 
 Claude’s recommendation (not the owner’s): entrance C, categories 1, inner pages A with B’s drawing and specification table on product and category pages.
 
-## Site round 2 · bolder, simpler, closer to the references (1 Dec 2026, awaiting the owner’s picks #143–#145)
+## Site round 2 · bolder, simpler, closer to the references (1 Dec 2026; verdict 14 Dec: categories 6, look D page by page; archived at `/prototype/site-r2/`)
 
 Folder: `site-round-2/` (screenshots; `chip-blocks-review.webp` is the board that approved the pressed-chip EPAL blocks). The owner asked for more photoreal and motion, bolder and simpler, more distinctive, closer to the references (#142). The three reference sites were studied page by page first (screenshots kept out of this public repo).
 
@@ -283,3 +283,39 @@ Folder: `site-round-2/` (screenshots; `chip-blocks-review.webp` is the board tha
 | F | Monument: centred, white space, the pallet as an object, a sideways product rail | Jay Wood |
 
 All inner pages share one markup (five blocks); the looks are layout, type and colour. Claude’s recommendation (not the owner’s): entrance G, categories 4, inner pages D.
+
+The owner’s verdict (14 Dec, #144–#152): categories **6 Five tiles**; look **D**, adjusted page by page (Products: D’s tiles plus round 1 A’s “all 28 pallets” grid; Guides: D with plainer headings; new versions of Certifications, About and Contact). Contact D, E and F were “too shabby”. The entrance is still open (#143, asked again as #165).
+
+
+## The final logo · the designer’s symbol, rebuilt, and six typefaces (14 Dec 2026, awaiting #154–#159)
+
+Folder: `site-round-3/` (`logo-board.webp`). The designer’s symbol is final (#153): five black bars, each with an opening cut from below, the openings widening downwards. The owner sent a screenshot of it in a white box and asked for it to be made properly without the box (black bars on light, white on dark), and for professional samples of the typeface, which is still open.
+
+Live at `/prototype/logo/` (`?face=1..6`, `?case=A` as set, `T` title case, `C` capitals): the symbol big; the six faces side by side; black on light and white on deep blue and on a render; in use (the site header at real size, a browser tab, a visiting card); small sizes, with a three-bar cut below about 24 px (now the favicon); the construction drawing.
+
+The symbol, measured from the screenshot and made exact (`tools/brand/final.py`): five bars 255 × 20 on a 32 pitch, openings 12 deep, legs 105 / 90 / 75 / 60 / 45, the middle three bars with 8 × 8 corner cuts; every edge within 1–2 px of the designer’s file. The name in two lines tied to the bars: cap height two bar pitches, “Pallet” on the top of the third bar, “Euro” on the bottom of the fifth. ™, not ® (nothing filed, #92).
+
+| | Face | Feel | Foundry, licence |
+|---|---|---|---|
+| 1 | Switzer, title case | Calm: a Swiss-style grotesk, nothing in it that will date | Indian Type Foundry, Ahmedabad; ITF Free Font Licence (logos and trade-mark registration allowed) |
+| 2 | IBM Plex Sans, title case | Engineered: the face in the designer’s file, set properly | Bold Monday for IBM; SIL OFL |
+| 3 | Schibsted Grotesk, title case | Sturdy: a compact Nordic newspaper grotesk | Bakken & Bæck, Oslo; SIL OFL |
+| 4 | Zalando Sans Expanded, capitals | Monumental: wide capitals as long as the bars | Zalando, Berlin; SIL OFL |
+| 5 | Barlow, capitals | Industrial: from the DIN family of road signs and drawings | Jeremy Tribby; SIL OFL |
+| 6 | Hubot Sans, title case | Mechanical: squared curves, flat cuts | Degarism Studio for GitHub; SIL OFL |
+
+Every page of the prototype and `/` already use face 1 in title case (`src/data/logo.ts`). Claude’s recommendation: 1 Switzer, title case.
+
+
+## Site round 3 · look D, page by page (14 Dec 2026, awaiting the owner’s picks #160–#165)
+
+Folder: `site-round-3/` (`products-hub.webp`, `about-ABC.webp`, `about-industries.webp`, `contact-ABC.webp`, `certifications-ABC.webp`, `guides.webp`, `phones.webp`). Round 2 is archived at `/prototype/site-r2/`.
+
+- **Home** (`/prototype/`): categories 6 “Five tiles” by default (`?cats=6|4|5`); the guides section is now “Pallet guides.”
+- **Products** (`/prototype/products/`): D’s five category tiles plus a dark “Others” tile, “Made to your size”, then **“All 28 pallets.”** grouped by category in round 1 A’s showroom grid (render, code, name, size). The category pages use the same grid.
+- **About** (`?about=`): A Profile (the company at a glance, all placeholders), B Factory story (four chapters, from the drawing to the loaded container), C Commitments (four things a buyer can hold us to, each with its proof). All keep “Same size. Not the same pallet.” and “Where EPAL pallets work”, rebuilt: the list of industries over the empty side of the film, aligned, numbered, with a progress line.
+- **Contact** (`?contact=`): A Statement (blue panel with large phone, WhatsApp and email beside the form), B Three ways (three large tiles, then the form), C Form first (round 1’s C with a large contact panel).
+- **Certifications** (`?cert=`): A Wall of marks, B Read the pallet (the marks on a render with a key, then every certificate), C Documents (each certificate as a paper). Logos only as CLAUDE.md rule 3 allows; the rest are marked placeholders.
+- **Guides** (`?gh=`): D kept, the first guide larger; five plain headings: A “Pallet guides.”, B “Guides for pallet buyers.”, C “EPAL pallet guides.”, D “How to buy the right pallet.”, E “Pallet buying guides.”
+
+Checked at 1440 and 390 px: no console errors, no sideways overflow. Claude’s recommendation (not the owner’s): About B, Contact A, Certifications A with B’s pallet under it, Guides heading A.

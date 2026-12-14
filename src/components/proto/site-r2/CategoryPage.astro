@@ -1,0 +1,107 @@
+---
+// PROTOTYPE (2026-12-01) · one category page (/products/<category>/), round 2 (round 1 archived at /prototype/site-r1/).
+// Looks D/E/F (v2/v2.css). EPAL figures: EPAL's own pages (checked 2026-11-30, src/data/certificates.ts). Used pallets:
+// no repair claims until the licence (#125, #131). Compressed wood: listed, not "made" or "sourced" (#132).
+import Shell from './v2/Shell.astro';
+import Head from './v2/Head.astro';
+import Items from './v2/Items.astro';
+import Band from './v2/Band.astro';
+import Split from './v2/Split.astro';
+import List from './v2/List.astro';
+import Faq from './Faq.astro';
+import GuideDiagram from './GuideDiagram.astro';
+import Icon from '../Icon.astro';
+import { categoryPath, type Category } from '../../../data/categories';
+import { RANGE } from '../../../data/certificates';
+import { FAQ } from '../../../data/faq';
+import { GUIDES, guidePath } from '../../../data/guides';
+import { ITEMS, size } from './catalogue';
+
+interface Props { c: Category }
+const { c } = Astro.props;
+const B = '/prototype/site-r2';
+const items = ITEMS.filter((i) => i.category === c.key);
+const kg = (n?: number) => (n ? n.toLocaleString('en-IN') + ' kg' : '');
+const hasFaq = FAQ.some((f) => f.on.includes(c.key));
+const guideKeys: Record<Category['key'], string[]> = {
+  epal: ['what-makes-an-epal-pallet', 'epal-1-2-3-which-euro-pallet', 'reading-the-marks-on-an-epal-pallet'],
+  used: ['reading-the-marks-on-an-epal-pallet', 'what-makes-an-epal-pallet'],
+  custom: ['ispm-15-heat-treatment', 'euro-pallets-in-a-container'],
+  compressed: ['compressed-wood-pallets-and-ispm-15', 'ispm-15-heat-treatment'],
+  collar: ['euro-pallets-in-a-container', 'what-makes-an-epal-pallet'],
+};
+const guides = guideKeys[c.key].map((s) => GUIDES.find((g) => g.slug === s)!).filter(Boolean);
+const intro: Record<Category['key'], string> = {
+  epal: 'New EPAL pallets built to the European Pallet Association’s drawings: the EPAL 1 Euro pallet, the EPAL 2 and EPAL 3, and the nine CP pallets of the chemical industry. Heat treated to ISPM 15 and marked.',
+  used: 'Second-hand EPAL pallets in every grade and size, for loads and routes that do not need new ones.',
+  custom: 'Pinewood pallets built to your size, load and drawing, hardwood pallets for heavier loads, and the American GMA 48 × 40 in.',
+  compressed: 'Pallets pressed in one piece from wood chips under heat and pressure. Processed wood is outside ISPM 15: no heat treatment, no IPPC mark.',
+  collar: 'Hinged wooden collars for 1200 × 800 pallets. One collar makes a low box; stack more for a deeper one. Empty, they fold flat.',
+};
+const title: Record<Category['key'], string> = {
+  epal: 'EPAL pallets.', used: 'Used EPAL pallets.', custom: 'Made to your size.', compressed: 'Compressed wood pallets.', collar: 'Pallet collars.',
+};
+const send: [string, string][] = [['Size', 'Length × width, and height if it matters'], ['Load', 'Per pallet, and whether pallets are stacked'],
+  ['Entry', 'Two-way or four-way'], ['Timber', 'Pinewood or hardwood'], ['Export', 'Heat treatment to ISPM 15'], ['Quantity', 'How many, and how often'],
+  ['Drawing', 'Or a photo, if you have one']];
+const schema = [{
+  '@type': 'CollectionPage', name: c.name, description: c.description,
+  ...(items.length ? { mainEntity: { '@type': 'ItemList', itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: `${p.code} ${p.name}`, url: 'https://palleteuro.com' + p.path.replace('/prototype/site-r2', '') })) } } : {}),
+}];
+const quote = `${B}/contact/?about=${c.slug}`;
+---
+<Shell title={c.name} current="products" crumbs={[{ name: 'Products', href: '/products/' }, { name: c.name, href: categoryPath(c) }]} schema={schema}>
+  <Head kicker={c.kicker} title={title[c.key]} lede={intro[c.key]}
+    media={{ kind: 'object', src: `${c.img}.webp`, srcSm: `${c.img}-sm.webp`, w: 1600, h: 1200, alt: c.alt }}>
+    <a class="btn primary" href={quote}>Request a quote</a>
+    {items.length > 1 && <a class="more" href="#range">{items.length} pallets <Icon name="arrow-down" size={18} /></a>}
+  </Head>
+
+  {c.key === 'epal' && (
+    <Band big="Built to one drawing." sub="Board widths, block positions and all 78 nails of the Euro pallet follow EPAL’s technical regulations, pallet after pallet. The blocks are pressed wood chips, branded with the marks." />
+  )}
+
+  {items.length > 0 && (
+    <Items id="range" kind="products" heading={items.length === 1 ? 'The collar.' : c.key === 'epal' ? 'EPAL 1, 2, 3 and CP1 to CP9.' : 'Designs to start from.'}
+      items={items.map((p) => ({ href: p.path, title: p.code === 'PC-1208' ? 'Pallet collar' : p.code, meta: `${p.name} · ${size(p)}`, img: p.views[0], alt: `${p.code} ${p.name}`, white: true }))} />
+  )}
+
+  {c.key === 'epal' && RANGE.filter((r) => r.swl).map((r) => (
+    <List heading={`${r.code}, ${r.L} × ${r.W} mm.`} rows={[
+      ['Size', `${r.L} × ${r.W} × ${r.H} mm`], ['Safe working load', kg(r.swl)], ['Bottom pallet of a stack', `max. ${kg(r.stack)}`],
+      ['Weight', `approx. ${kg(r.kg)}`], ['Boards · blocks · nails', `${r.boards} · ${r.blocks} · ${r.nails}`]]}
+      note="EPAL’s figures. Stacking on a solid, even surface." />
+  ))}
+
+  {c.key === 'epal' && (
+    <Split heading="Every mark, where EPAL puts it." pad flip>
+      <GuideDiagram kind="marks" slot="media" />
+      <p>“EPAL in oval” on the left and right corner blocks. On the middle block: the IPPC mark with HT, the producer’s licence number, the year and the month, and EPAL’s control staple.</p>
+      <div class="h-act"><a class="more" href={B + '/guides/reading-the-marks-on-an-epal-pallet/'}>How to read and check them <Icon name="arrow-right" size={18} /></a></div>
+    </Split>
+  )}
+
+  {c.key === 'custom' && <List heading="What to send us." intro="With these, we price the pallet and send a drawing back for you to approve." rows={send} />}
+
+  {c.key === 'compressed' && (
+    <Split heading="Outside ISPM 15." pad>
+      <GuideDiagram kind="presswood" slot="media" />
+      <p>ISPM 15 covers raw wood packaging. A pallet pressed from wood chips under heat and pressure is processed wood, so it needs no heat treatment and carries no IPPC mark. Its hollow feet let empty pallets nest, so a stack of empties takes a fraction of the room.</p>
+    </Split>
+  )}
+
+  {c.key === 'used' && (
+    <Split heading="Every grade, every size." pad>
+      <img slot="media" src="/dev/home/cats/used.webp" width="1600" height="1200" alt="A used EPAL 1 Euro pallet" loading="lazy" />
+      <p>Each used EPAL pallet keeps its original producer’s marks, which you can read and check on EPAL’s register. Grades, sizes and quantities to order: <mark>{'{{to confirm}}'}</mark>.</p>
+    </Split>
+  )}
+
+  {hasFaq && <Faq on={c.key} title="Questions." />}
+
+  <Items kind="guides" heading="Read before you order." items={guides.map((g) => ({ href: B + guidePath(g), title: g.title, meta: g.topic, diagram: g.diagram }))} />
+
+  <Band big="Request a quote." sub="Which pallets, how many, and where they go." tone="ink">
+    <a class="btn primary" href={quote}>Request a quote</a>
+  </Band>
+</Shell>

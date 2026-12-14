@@ -1,0 +1,59 @@
+---
+// PROTOTYPE (round 3, 2026-12-14) · every pallet as a compact card, four to a row (owner, #145: "the A for the all 28
+// pallets section", i.e. round 1's Showroom grid), drawn in look D: square edges, the code in condensed capitals, name
+// and size under it. Grouped by category on the Products hub (each group links to its category page); one group, no
+// heading, on a category page.
+import { Image } from 'astro:assets';
+import Icon from '../Icon.astro';
+import { size, type Item } from './catalogue';
+
+interface Group { name?: string; href?: string; items: Item[] }
+interface Props { groups: Group[] }
+const { groups } = Astro.props;
+const label = (p: Item) => (p.code === 'PC-1208' ? 'Pallet collar' : p.code);
+---
+<div class="pg">
+  {groups.filter((g) => g.items.length).map((g) => (
+    <div class="pg-group">
+      {g.name && (
+        <div class="pg-gh">
+          <h3>{g.name}<span class="n tnum">{g.items.length}</span></h3>
+          {g.href && <a class="more" href={g.href}>See the range <Icon name="arrow-right" size={16} /></a>}
+        </div>
+      )}
+      <ul class="pg-grid">
+        {g.items.map((p) => (
+          <li>
+            <a href={p.path}>
+              <span class="pic">{p.views[0] && <Image src={p.views[0]} alt={`${p.code} ${p.name}, ${size(p)}`} widths={[360, 540]} sizes="(max-width: 560px) 46vw, (max-width: 1100px) 30vw, 22vw" />}</span>
+              <span class="t"><b>{label(p)}</b><span>{p.name}</span><span class="tnum">{size(p)}</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</div>
+
+<style>
+  .pg-group + .pg-group { margin-top: 72px; }
+  .pg-gh { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding-top: 16px; margin-bottom: 18px; border-top: 2px solid var(--ink); }
+  .pg-gh h3 { display: flex; align-items: baseline; gap: 12px; font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(30px, 2.8vw, 46px); line-height: 0.9; }
+  .pg-gh .n { font-family: 'Urbanist Variable', system-ui, sans-serif; font-size: 15px; font-weight: 650; letter-spacing: 0; color: var(--ink-3); }
+  .pg-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .pg-grid a { display: flex; flex-direction: column; height: 100%; background: #f2f1ee; color: var(--ink); text-decoration: none; transition: background 0.35s; }
+  .pg-grid a:hover { background: #e9e7e2; }
+  .pic { display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; }
+  .pic :global(img) { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; transition: transform 0.9s var(--ease); }
+  .pg-grid a:hover .pic :global(img) { transform: scale(1.05); }
+  .t { display: grid; gap: 3px; padding: 2px 20px 20px; font-size: 14px; color: var(--ink-3); }
+  .t b { margin-bottom: 4px; font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(24px, 2vw, 32px); line-height: 0.9; color: var(--ink); transition: color 0.3s; }
+  .pg-grid a:hover .t b { color: var(--blue); }
+  .t span:nth-child(2) { color: var(--ink-2); }
+  @media (max-width: 1100px) { .pg-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 760px) {
+    .pg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .t { padding: 0 14px 16px; font-size: 13px; }
+    .pg-gh .more { font-size: 14px; }
+  }
+</style>

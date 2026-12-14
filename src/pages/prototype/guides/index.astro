@@ -1,16 +1,100 @@
 ---
-// PROTOTYPE (2026-12-01) · Guides hub (/guides/), round 2 (round 1: /prototype/site-r1/guides/). Every guide with its
-// drawing from real data. Titles are drafts until the keyword research.
+// PROTOTYPE (2026-12-01, round 3 since 2026-12-14) · Guides hub (/guides/). Round 3 (owner: "I like the D one, we can
+// just tweak it a bit more"; "instead of the Before you order ... simple straightforward wordings"): look D kept, with
+// five plain headings to choose from (?gh=A..E), numbered guides, the first one larger, bigger drawings whose ink turns
+// blue under the pointer. Titles are drafts until the keyword research (#147). Round 2: /prototype/site-r2/guides/.
 import Shell from '../../../components/proto/site/v2/Shell.astro';
-import Head from '../../../components/proto/site/v2/Head.astro';
-import Items from '../../../components/proto/site/v2/Items.astro';
+import Band from '../../../components/proto/site/v2/Band.astro';
+import GuideDiagram from '../../../components/proto/site/GuideDiagram.astro';
+import Icon from '../../../components/proto/Icon.astro';
 import { GUIDES, guidePath } from '../../../data/guides';
 
 const B = '/prototype';
+const headings = [
+  { key: 'A', text: 'Pallet guides.' },
+  { key: 'B', text: 'Guides for pallet buyers.' },
+  { key: 'C', text: 'EPAL pallet guides.' },
+  { key: 'D', text: 'How to buy the right pallet.' },
+  { key: 'E', text: 'Pallet buying guides.' },
+];
 const schema = [{ '@type': 'CollectionPage', name: 'Guides', hasPart: GUIDES.map((g) => ({ '@type': 'Article', headline: g.title, url: 'https://palleteuro.com' + guidePath(g) })) }];
 ---
-<Shell title="Guides" current="guides" crumbs={[{ name: 'Guides', href: '/guides/' }]} schema={schema}>
-  <Head kicker="Guides" title="Before you order."
-    lede="Short guides to the questions buyers ask most about EPAL pallets, heat treatment and shipping, each drawn to scale." />
-  <Items kind="guides" items={GUIDES.map((g) => ({ href: B + guidePath(g), title: g.title, meta: g.summary, diagram: g.diagram }))} />
+<Shell title="Guides" current="guides" crumbs={[{ name: 'Guides', href: '/guides/' }]} schema={schema}
+  params={{ gh: 'A' }}
+  switches={[{ param: 'gh', label: 'Heading', options: headings.map((h) => ({ key: h.key, name: h.text.replace(/\.$/, '') })) }]}>
+  <header class="hx" data-media="none">
+    <div class="h-copy">
+      <span class="kick">Guides</span>
+      <h1 class="h-title">{headings.map((h) => <span class="ght" data-gh={h.key}>{h.text}</span>)}</h1>
+      <p class="h-lede">Short guides to the questions buyers ask most about EPAL pallets, heat treatment and shipping, with a drawing for each.</p>
+    </div>
+  </header>
+
+  <section class="gl" aria-label="Guides">
+    <ol class="g-grid">
+      {GUIDES.map((g, i) => (
+        <li class:list={['g', { feat: i === 0 }]}>
+          <a href={B + guidePath(g)}>
+            <span class="g-pic"><GuideDiagram kind={g.diagram} /></span>
+            <span class="g-tx">
+              <span class="g-k"><b class="tnum">{String(i + 1).padStart(2, '0')}</b>{g.topic}</span>
+              <span class="g-t">{g.title}</span>
+              <span class="g-s">{g.summary}</span>
+              <span class="g-go">Read the guide <Icon name="arrow-right" size={18} /></span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <Band big="A question the guides do not answer?" sub="Ask us. We answer by email or on WhatsApp." tone="ink">
+    <a class="btn primary" href={B + '/contact/'}>Ask a question</a>
+  </Band>
 </Shell>
+
+<style>
+  /* the heading the switch picks */
+  .ght { display: none; }
+  :global(html[data-gh="A"]) .ght[data-gh="A"], :global(html[data-gh="B"]) .ght[data-gh="B"], :global(html[data-gh="C"]) .ght[data-gh="C"],
+  :global(html[data-gh="D"]) .ght[data-gh="D"], :global(html[data-gh="E"]) .ght[data-gh="E"] { display: inline; }
+
+  .gl { padding: 72px var(--pad) 110px; }
+  .g-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .g a { display: flex; flex-direction: column; height: 100%; background: #efeeeb; color: var(--ink); text-decoration: none; transition: background 0.35s; }
+  .g a:hover { background: #e7e5e0; }
+  .g-pic { display: grid; place-items: center; margin: 20px 20px 0; aspect-ratio: 4 / 3; padding: 6%; background: #fff; color: var(--ink); transition: color 0.4s; }
+  .g-pic :global(.gd) { width: 100%; height: auto; max-height: 100%; transition: transform 0.9s var(--ease); }
+  .g a:hover .g-pic { color: var(--blue); }
+  .g a:hover .g-pic :global(.gd) { transform: scale(1.03); }
+  .g-tx { display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 22px 24px 24px; }
+  .g-k { display: flex; gap: 12px; font-size: 12.5px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+  .g-k b { color: var(--blue); }
+  .g-t { font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(28px, 2.5vw, 42px); line-height: 0.92; text-wrap: balance; }
+  .g-s { font-size: 15.5px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+  .g-go { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px; font-size: 15px; font-weight: 650; color: var(--blue); }
+  .g-go :global(svg) { transition: transform 0.35s var(--ease); }
+  .g a:hover .g-go :global(svg) { transform: translateX(4px); }
+
+  /* the first guide: two columns wide, its drawing beside the words */
+  .feat { grid-column: span 2; }
+  .feat a { flex-direction: row; }
+  .feat .g-pic { flex: 0 0 52%; margin: 20px 0 20px 20px; aspect-ratio: auto; }
+  .feat .g-tx { justify-content: flex-end; padding: 28px 30px 30px; }
+  .feat .g-t { font-size: clamp(34px, 3.1vw, 52px); }
+  .feat .g-s { font-size: 17px; }
+
+  @media (max-width: 1100px) {
+    .g-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .feat { grid-column: 1 / -1; }
+  }
+  @media (max-width: 760px) {
+    .gl { padding: 48px var(--pad) 80px; }
+    .g-grid { grid-template-columns: minmax(0, 1fr); }
+    .feat a { flex-direction: column; }
+    .feat .g-pic { flex: none; margin: 16px 16px 0; aspect-ratio: 4 / 3; }
+    .g-pic { margin: 16px 16px 0; }
+    .g-tx, .feat .g-tx { padding: 20px 20px 22px; }
+    .feat .g-t { font-size: 36px; }
+  }
+</style>

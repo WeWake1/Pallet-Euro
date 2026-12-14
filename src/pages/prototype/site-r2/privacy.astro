@@ -1,0 +1,13 @@
+---
+// ARCHIVE since 2026-12-14 (/prototype/site-r2/): site round 2, frozen. The live pages are /prototype/... (round 3).
+// PROTOTYPE (2026-12-01) · Privacy (/privacy/), round 2: linked from the footer and the quote form. The policy itself is
+// the owner's to approve (what the form collects, how long it is kept, who sees it); a placeholder until then.
+import Shell from '../../../components/proto/site-r2/v2/Shell.astro';
+import Head from '../../../components/proto/site-r2/v2/Head.astro';
+import List from '../../../components/proto/site-r2/v2/List.astro';
+---
+<Shell title="Privacy" crumbs={[{ name: 'Privacy', href: '/privacy/' }]}>
+  <Head kicker="Privacy" title="Privacy."
+    lede="The quote form asks for your name, company, email, phone, the pallets you need and where they go. We use these only to answer your enquiry." />
+  <List heading="The full policy." rows={[['What is kept', '{{to draft}}'], ['For how long', '{{to draft}}'], ['Who sees it', '{{to draft}}'], ['Deleting your details', '{{to draft}}']]} />
+</Shell>

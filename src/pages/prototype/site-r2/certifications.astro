@@ -1,0 +1,59 @@
+---
+// ARCHIVE since 2026-12-14 (/prototype/site-r2/): site round 2, frozen. The live pages are /prototype/... (round 3).
+// PROTOTYPE (2026-12-01) · Certifications (/certifications/), round 2 (round 1: /prototype/site-r1/certifications/).
+// Hard rule 3: only certificates issued to Pallet Euro Packaging, each with number, issuer, validity and a Verify link to
+// the official register; no ISO logo; the EPAL licence is applied for, not granted (hard rule 2). Every number is a
+// placeholder from src/data/certificates.ts until the owner sends the real ones.
+import Shell from '../../../components/proto/site-r2/v2/Shell.astro';
+import Head from '../../../components/proto/site-r2/v2/Head.astro';
+import Split from '../../../components/proto/site-r2/v2/Split.astro';
+import Band from '../../../components/proto/site-r2/v2/Band.astro';
+import GuideDiagram from '../../../components/proto/site-r2/GuideDiagram.astro';
+import Icon from '../../../components/proto/Icon.astro';
+import { CERTS } from '../../../data/certificates';
+
+const B = '/prototype/site-r2';
+const isPh = (v: string) => v.includes('{{') || /X/.test(v) || /0X|00-00|C000000/.test(v);
+const schema = [{ '@type': 'WebPage', name: 'Certifications', about: { '@type': 'Organization', name: 'Pallet Euro Packaging' } }];
+---
+<Shell title="Certifications" current="certifications" crumbs={[{ name: 'Certifications', href: '/certifications/' }]} schema={schema}>
+  <Head kicker="Certifications" title="Certificates you can check."
+    lede="Every certificate here is issued to Pallet Euro Packaging. Each shows its number, who issued it and until when it is valid, with a link to the register where you can check it yourself."
+    media={{ kind: 'scene', src: '/dev/r9/macro.webp', srcSm: '/dev/r9/macro-sm.webp', alt: 'Close-up of the corner block of an EPAL 1 pallet with the EPAL mark branded into the wood' }} />
+  <section class="cx" aria-label="Certificates">
+    <ul>
+      {CERTS.map((c) => (
+        <li>
+          <h2>{c.short}</h2>
+          <div class="m">
+            <b>{c.name}</b>
+            <span>{c.issuer.includes('{{') ? <mark>{c.issuer}</mark> : c.issuer}</span>
+            <span class="tnum">No. {isPh(c.number) ? <mark>{c.number}</mark> : c.number} · {isPh(c.valid) ? <mark>{c.valid}</mark> : c.valid}</span>
+          </div>
+          {c.verifyUrl ? <a class="verify" href={c.verifyUrl} rel="noopener">Verify <Icon name="arrow-up-right" size={18} /></a> : <span class="muted">On request</span>}
+        </li>
+      ))}
+    </ul>
+  </section>
+  <Split heading="Read the block. Check the register." pad flip>
+    <GuideDiagram kind="marks" slot="media" />
+    <p>The middle block of every EPAL pallet carries the producer’s licence number, the year and the month. Enter the number in EPAL’s public licensee search to see who made it.</p>
+    <div class="h-act"><a class="more" href="https://www.epal-pallets.org/eu-en/licensee-search" rel="noopener">EPAL licensee search <Icon name="arrow-up-right" size={18} /></a></div>
+  </Split>
+  <Band big="Ask for any certificate." sub="Scans and audit dates on request." tone="ink">
+    <a class="btn primary" href={B + '/contact/'}>Contact us</a>
+  </Band>
+</Shell>
+
+<style>
+  .cx { padding: 96px var(--pad); }
+  .cx ul { border-top: 2px solid var(--ink); }
+  .cx li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) auto; gap: 32px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--line); }
+  .cx h2 { font-size: clamp(32px, 3.4vw, 56px); line-height: 0.95; font-weight: 650; letter-spacing: -0.04em; }
+  .cx .m { display: grid; gap: 4px; color: var(--ink-2); }
+  .cx .m b { color: var(--ink); font-size: 18px; }
+  .cx .verify { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; color: var(--blue); text-decoration: none; }
+  :global(html[data-variant="D"]) .cx h2 { font-family: var(--cond); font-weight: 850; text-transform: uppercase; color: var(--blue); font-size: clamp(36px, 4vw, 68px); }
+  :global(html[data-variant="F"]) .cx ul { max-width: 980px; margin: 0 auto; }
+  @media (max-width: 900px) { .cx li { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+</style>

@@ -1,17 +1,19 @@
 ---
-// PROTOTYPE (2026-12-01) · shell for the inner pages, round 2 (round 1: /prototype/site-r1/): header, breadcrumbs with
-// BreadcrumbList schema, footer, the page's JSON-LD, and the three looks (?variant=D|E|F or the arrow keys; kept while
-// moving between pages): D Billboard, E Gallery, F Monument (v2.css). One markup per page: every word once in the HTML.
+// PROTOTYPE (2026-12-01, round 3 since 2026-12-14) · shell for the inner pages: header, breadcrumbs with BreadcrumbList
+// schema, footer, the page's JSON-LD. Round 3: the owner chose look D (Billboard, v2.css) for every page (#145), so the
+// D/E/F switch is gone; a page with options passes its own `switches` (Picker) and `params` (read before first paint).
+// Round 2 with all three looks: /prototype/site-r2/; round 1: /prototype/site-r1/. Every word once in the HTML.
 import Proto from '../../../../layouts/Proto.astro';
-import Switcher from '../../Switcher.astro';
+import Picker from '../../Picker.astro';
 import '../../home/home.css';
 import './v2.css';
 import SiteHeader from '../SiteHeader.astro';
 import SiteFooter from '../SiteFooter.astro';
 
 interface Crumb { name: string; href?: string }
-interface Props { title: string; current?: string; crumbs?: Crumb[]; schema?: object[] }
-const { title, current = '', crumbs = [], schema = [] } = Astro.props;
+interface Switch { param: string; label: string; options: { key: string; name: string }[] }
+interface Props { title: string; current?: string; crumbs?: Crumb[]; schema?: object[]; switches?: Switch[]; params?: Record<string, string> }
+const { title, current = '', crumbs = [], schema = [], switches = [], params = {} } = Astro.props;
 const site = 'https://palleteuro.com';
 const trail = [{ name: 'Home', href: '/' }, ...crumbs];
 const breadcrumb = {
@@ -20,10 +22,8 @@ const breadcrumb = {
 };
 const graph = { '@context': 'https://schema.org', '@graph': [breadcrumb, ...schema] };
 ---
-<Proto title={`${title} · Pallet Euro (prototype)`} persist>
-  <script is:inline slot="head">
-    (function () { var d = document.documentElement; if (!/^[DEF]$/.test(d.dataset.variant || '')) d.dataset.variant = 'D'; })();
-  </script>
+<Proto title={`${title} · Pallet Euro (prototype)`} params={params}>
+  <script is:inline slot="head">document.documentElement.dataset.variant = 'D';</script>
   <div class="pe v2">
     <SiteHeader current={current} />
     {crumbs.length > 0 && (
@@ -39,7 +39,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [breadcrumb, ...sche
     <SiteFooter />
   </div>
   <script type="application/ld+json" set:html={JSON.stringify(graph)} />
-  <Switcher persist round="Inner pages · round 2" variants={[{ key: 'D', name: 'Billboard' }, { key: 'E', name: 'Gallery' }, { key: 'F', name: 'Monument' }]} />
+  {switches.length > 0 && <Picker switches={switches} />}
 </Proto>
 
 <script>

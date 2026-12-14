@@ -1,0 +1,15 @@
+---
+// PROTOTYPE (logo, 2026-12-14) · shared drawings for <Lockups mode="use" />: every lockup once, as a group in its own
+// coordinates (f units), filled with currentColor so each placement sets its colour. Plus the symbol and the
+// small-size cut on their own.
+import data from '../../../data/logo-final.json';
+---
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    {data.samples.flatMap((s) => (['title', 'upper'] as const).map((c) => (
+      <g id={`lkd-${s.key}-${c}`} fill="currentColor"><path d={data.symbol.d} /><path d={s[c].text + s[c].tm} /></g>
+    )))}
+    <g id="lkd-symbol" fill="currentColor"><path d={data.symbol.d} /></g>
+    <g id="lkd-small" fill="currentColor"><path d={data.small.d} /></g>
+  </defs>
+</svg>

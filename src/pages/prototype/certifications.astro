@@ -1,58 +1,274 @@
 ---
-// PROTOTYPE (2026-12-01) · Certifications (/certifications/), round 2 (round 1: /prototype/site-r1/certifications/).
-// Hard rule 3: only certificates issued to Pallet Euro Packaging, each with number, issuer, validity and a Verify link to
-// the official register; no ISO logo; the EPAL licence is applied for, not granted (hard rule 2). Every number is a
-// placeholder from src/data/certificates.ts until the owner sends the real ones.
+// PROTOTYPE (2026-12-01, round 3 since 2026-12-14) · Certifications (/certifications/). Round 3 (owner: "more visual
+// instead of just a straight up list of the names ... put their logos"). Three directions (?cert=A|B|C):
+//   A Wall of marks   one tile per certificate, its mark large, the number, issuer, validity and Verify under it
+//   B Read the pallet the marks where they sit on an EPAL 1, then every certificate with its mark
+//   C Documents       each certificate drawn as the page it is, with Verify and the PDF on request
+// Hard rule 3: only certificates issued to Pallet Euro Packaging, each with number, issuer, validity and a Verify link;
+// never the ISO logo (the certification body's mark goes there); FSC and PEFC logos only with a licence code and the
+// certifier's approval, so they are placeholders. Hard rule 2: the EPAL oval is shown here only because the prototype is
+// private (public/dev/stamps, never published before the licence). Which certificates exist is open (round 2, Q4):
+// every number is a placeholder from src/data/certificates.ts. Round 2: /prototype/site-r2/certifications/.
 import Shell from '../../components/proto/site/v2/Shell.astro';
-import Head from '../../components/proto/site/v2/Head.astro';
-import Split from '../../components/proto/site/v2/Split.astro';
 import Band from '../../components/proto/site/v2/Band.astro';
-import GuideDiagram from '../../components/proto/site/GuideDiagram.astro';
 import Icon from '../../components/proto/Icon.astro';
 import { CERTS } from '../../data/certificates';
+import { LOGO } from '../../data/logo';
 
 const B = '/prototype';
 const isPh = (v: string) => v.includes('{{') || /X/.test(v) || /0X|00-00|C000000/.test(v);
+type Mark = { kind: 'img'; src: string; w: number; h: number } | { kind: 'ph'; text: string } | { kind: 'logo' } | { kind: 'icon'; name: string };
+const marks: Record<string, Mark> = {
+  epal: { kind: 'img', src: '/dev/stamps/epal.png', w: 600, h: 300 },
+  ispm15: { kind: 'img', src: '/dev/stamps/ippc_IN-XXX_HT.png', w: 680, h: 300 },
+  iso9001: { kind: 'ph', text: 'Mark of the certification body (never the ISO logo)' },
+  fsc: { kind: 'ph', text: 'FSC logo, once the licence code and approval exist' },
+  pefc: { kind: 'ph', text: 'PEFC logo, once the licence code and approval exist' },
+  iip: { kind: 'ph', text: 'IIP mark, with its permission' },
+  tm: { kind: 'logo' },
+  sop: { kind: 'icon', name: 'clipboard-text' },
+};
+const certs = CERTS.map((c) => ({ ...c, mark: marks[c.id] }));
+const hotspots = [
+  { n: 1, x: 35.8, y: 83.7, t: 'EPAL in oval', href: '#c-epal' },
+  { n: 1, x: 87.9, y: 50.4, t: 'EPAL in oval', href: '#c-epal', small: true },
+  { n: 2, x: 64.6, y: 65.1, t: 'IPPC · HT · our code', href: '#c-ispm15' },
+];
+const lede = 'Every certificate here is issued to Pallet Euro Packaging. Each shows its number, who issued it and until when it is valid, with a link to the register where you can check it yourself.';
 const schema = [{ '@type': 'WebPage', name: 'Certifications', about: { '@type': 'Organization', name: 'Pallet Euro Packaging' } }];
 ---
-<Shell title="Certifications" current="certifications" crumbs={[{ name: 'Certifications', href: '/certifications/' }]} schema={schema}>
-  <Head kicker="Certifications" title="Certificates you can check."
-    lede="Every certificate here is issued to Pallet Euro Packaging. Each shows its number, who issued it and until when it is valid, with a link to the register where you can check it yourself."
-    media={{ kind: 'scene', src: '/dev/r9/macro.webp', srcSm: '/dev/r9/macro-sm.webp', alt: 'Close-up of the corner block of an EPAL 1 pallet with the EPAL mark branded into the wood' }} />
-  <section class="cx" aria-label="Certificates">
-    <ul>
-      {CERTS.map((c) => (
-        <li>
-          <h2>{c.short}</h2>
-          <div class="m">
-            <b>{c.name}</b>
-            <span>{c.issuer.includes('{{') ? <mark>{c.issuer}</mark> : c.issuer}</span>
-            <span class="tnum">No. {isPh(c.number) ? <mark>{c.number}</mark> : c.number} · {isPh(c.valid) ? <mark>{c.valid}</mark> : c.valid}</span>
+<Shell title="Certifications" current="certifications" crumbs={[{ name: 'Certifications', href: '/certifications/' }]} schema={schema}
+  params={{ cert: 'A' }}
+  switches={[{ param: 'cert', label: 'Certificates', options: [{ key: 'A', name: 'Wall of marks' }, { key: 'B', name: 'Read the pallet' }, { key: 'C', name: 'Documents' }] }]}>
+
+  <header class="c-head">
+    <div><span class="kick">Certifications</span><h1>Certificates you can check.</h1></div>
+    <p>{lede}</p>
+  </header>
+
+  <!-- A · Wall of marks -->
+  <section class="cv" data-v="A" aria-label="Certificates">
+    <ul class="wall">
+      {certs.map((c, i) => (
+        <li class:list={['tile', { lead: i === 0 }]}>
+          <div class="mk" data-kind={c.mark.kind}>
+            {c.mark.kind === 'img' ? <img src={c.mark.src} width={c.mark.w} height={c.mark.h} alt={`${c.name} mark`} loading="lazy" />
+              : c.mark.kind === 'ph' ? <span class="ph">{c.mark.text}</span>
+              : c.mark.kind === 'logo' ? <svg viewBox={LOGO.viewBox} role="img" aria-label="Pallet Euro, the mark applied for"><path d={LOGO.d} fill="currentColor" /></svg>
+              : <Icon name={c.mark.name} size={88} />}
           </div>
-          {c.verifyUrl ? <a class="verify" href={c.verifyUrl} rel="noopener">Verify <Icon name="arrow-up-right" size={18} /></a> : <span class="muted">On request</span>}
+          <div class="tx">
+            <h2>{c.short}</h2>
+            <p class="nm">{c.name}</p>
+            <p class="meta">{c.issuer.includes('{{') ? <mark>{c.issuer}</mark> : c.issuer}</p>
+            <p class="meta tnum">No. {isPh(c.number) ? <mark>{c.number}</mark> : c.number} · {isPh(c.valid) ? <mark>{c.valid}</mark> : c.valid}</p>
+            {c.verifyUrl ? <a class="verify" href={c.verifyUrl} rel="noopener">Verify on {c.verifyLabel} <Icon name="arrow-up-right" size={16} /></a> : <span class="verify off">On request</span>}
+          </div>
         </li>
       ))}
     </ul>
   </section>
-  <Split heading="Read the block. Check the register." pad flip>
-    <GuideDiagram kind="marks" slot="media" />
-    <p>The middle block of every EPAL pallet carries the producer’s licence number, the year and the month. Enter the number in EPAL’s public licensee search to see who made it.</p>
-    <div class="h-act"><a class="more" href="https://www.epal-pallets.org/eu-en/licensee-search" rel="noopener">EPAL licensee search <Icon name="arrow-up-right" size={18} /></a></div>
-  </Split>
+
+  <!-- B · Read the pallet -->
+  <section class="cv" data-v="B" aria-label="The marks on an EPAL pallet, then every certificate">
+    <div class="rp">
+      <div class="rp-pic">
+        <img src="/dev/inner/photo.webp" srcset="/dev/inner/photo-sm.webp 1200w, /dev/inner/photo.webp 1920w" sizes="(max-width: 1100px) 100vw, 64vw" width="1920" height="1200"
+          alt="A new EPAL 1 Euro pallet: EPAL in oval on the corner blocks of the long side, the IPPC mark with HT and the producer’s code on the middle block" loading="lazy" decoding="async" />
+        {hotspots.map((h) => (
+          <a class:list={['hs', { small: h.small }]} href={h.href} style={`left:${h.x}%;top:${h.y}%`} aria-label={`${h.n}: ${h.t}`}>
+            <span class="dot">{h.n}</span>{!h.small && <em>{h.t}</em>}
+          </a>
+        ))}
+      </div>
+      <ol class="rp-key">
+        <li><span class="k">1</span><div><b>EPAL in oval</b><p>On the corner blocks of both long sides: the pallet was made by an EPAL licensee, to EPAL’s drawing. Our licence is checked by EPAL’s inspectors.</p></div></li>
+        <li><span class="k">2</span><div><b>IPPC mark · HT · our code</b><p>On the middle block: heat treated to ISPM 15, by the producer registered under the code <mark>{'{{IN-XXX}}'}</mark>.</p></div></li>
+        <li class="also"><span class="k" aria-hidden="true">+</span><div><b>Licence number, year, month</b><p>Also on the middle block of every EPAL pallet. Enter the number in EPAL’s licensee register to see who made it.</p><a class="more" href="https://www.epal-pallets.org/eu-en/licensee-search" rel="noopener">EPAL licensee register <Icon name="arrow-up-right" size={16} /></a></div></li>
+      </ol>
+    </div>
+    <div class="rows">
+      <h2 class="rows-h">Every certificate.</h2>
+      <ul>
+        {certs.map((c) => (
+          <li id={`c-${c.id}`} class="row">
+            <div class="mk sm" data-kind={c.mark.kind}>
+              {c.mark.kind === 'img' ? <img src={c.mark.src} width={c.mark.w} height={c.mark.h} alt="" loading="lazy" />
+                : c.mark.kind === 'ph' ? <span class="ph">mark</span>
+                : c.mark.kind === 'logo' ? <svg viewBox={LOGO.viewBox} aria-hidden="true"><path d={LOGO.d} fill="currentColor" /></svg>
+                : <Icon name={c.mark.name} size={44} />}
+            </div>
+            <div class="r-name"><h3>{c.short}</h3><span>{c.name}</span></div>
+            <div class="r-meta">
+              <span>{c.issuer.includes('{{') ? <mark>{c.issuer}</mark> : c.issuer}</span>
+              <span class="tnum">No. {isPh(c.number) ? <mark>{c.number}</mark> : c.number} · {isPh(c.valid) ? <mark>{c.valid}</mark> : c.valid}</span>
+            </div>
+            {c.verifyUrl ? <a class="verify" href={c.verifyUrl} rel="noopener">Verify <Icon name="arrow-up-right" size={16} /></a> : <span class="verify off">On request</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- C · Documents -->
+  <section class="cv" data-v="C" aria-label="Certificates">
+    <ul class="docs">
+      {certs.map((c) => (
+        <li class="doc">
+          <div class="paper">
+            <div class="p-mark" data-kind={c.mark.kind}>
+              {c.mark.kind === 'img' ? <img src={c.mark.src} width={c.mark.w} height={c.mark.h} alt={`${c.name} mark`} loading="lazy" />
+                : c.mark.kind === 'ph' ? <span class="ph">{c.mark.text}</span>
+                : c.mark.kind === 'logo' ? <svg viewBox={LOGO.viewBox} role="img" aria-label="Pallet Euro"><path d={LOGO.d} fill="currentColor" /></svg>
+                : <Icon name={c.mark.name} size={56} />}
+            </div>
+            <p class="p-kind">Certificate</p>
+            <h2>{c.name}</h2>
+            <p class="p-to">Issued to <b>Pallet-Euro Packaging LLP</b></p>
+            <dl>
+              <div><dt>Number</dt><dd class="tnum">{isPh(c.number) ? <mark>{c.number}</mark> : c.number}</dd></div>
+              <div><dt>Issuer</dt><dd>{c.issuer.includes('{{') ? <mark>{c.issuer}</mark> : c.issuer}</dd></div>
+              <div><dt>Valid</dt><dd>{isPh(c.valid) ? <mark>{c.valid}</mark> : c.valid}</dd></div>
+            </dl>
+            <span class="lines" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+          <div class="d-act">
+            {c.verifyUrl ? <a class="verify" href={c.verifyUrl} rel="noopener">Verify <Icon name="arrow-up-right" size={16} /></a> : <span class="verify off">On request</span>}
+            <span class="pdf">PDF on request</span>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
   <Band big="Ask for any certificate." sub="Scans and audit dates on request." tone="ink">
     <a class="btn primary" href={B + '/contact/'}>Contact us</a>
   </Band>
 </Shell>
 
 <style>
-  .cx { padding: 96px var(--pad); }
-  .cx ul { border-top: 2px solid var(--ink); }
-  .cx li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) auto; gap: 32px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--line); }
-  .cx h2 { font-size: clamp(32px, 3.4vw, 56px); line-height: 0.95; font-weight: 650; letter-spacing: -0.04em; }
-  .cx .m { display: grid; gap: 4px; color: var(--ink-2); }
-  .cx .m b { color: var(--ink); font-size: 18px; }
-  .cx .verify { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; color: var(--blue); text-decoration: none; }
-  :global(html[data-variant="D"]) .cx h2 { font-family: var(--cond); font-weight: 850; text-transform: uppercase; color: var(--blue); font-size: clamp(36px, 4vw, 68px); }
-  :global(html[data-variant="F"]) .cx ul { max-width: 980px; margin: 0 auto; }
-  @media (max-width: 900px) { .cx li { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+  .cv { display: none; }
+  :global(html[data-cert="A"]) .cv[data-v="A"], :global(html[data-cert="B"]) .cv[data-v="B"], :global(html[data-cert="C"]) .cv[data-v="C"] { display: block; }
+  .cv mark { white-space: normal; }
+
+  .c-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px 56px; align-items: end; padding: 64px var(--pad) 48px; }
+  .c-head h1 { margin-top: 18px; font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(56px, 7vw, 124px); line-height: 0.86; text-wrap: balance; }
+  .c-head p { max-width: 30em; font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+  .c-head > * { animation: v2-up 1.1s var(--ease) both; }
+  .c-head p { animation-delay: 0.12s; }
+
+  /* a mark: the stamp image, a dashed placeholder, our own mark or an icon */
+  .mk { display: grid; place-items: center; }
+  .mk img { width: 100%; height: auto; max-height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+  .mk svg { width: 100%; height: auto; max-height: 100%; }
+  .ph { display: grid; place-items: center; width: 100%; height: 100%; padding: 12px; border: 1.5px dashed #c9c5bc; font-size: 13px; line-height: 1.4; text-align: center; color: var(--ink-3); }
+  .verify { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 650; color: var(--blue); text-decoration: none; }
+  .verify:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .verify.off { color: var(--ink-3); font-weight: 500; }
+
+  /* ---------- A · Wall of marks ---------- */
+  .cv[data-v="A"] { padding: 0 var(--pad) 110px; }
+  .wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .tile { display: flex; flex-direction: column; background: #f2f1ee; transition: background 0.35s; }
+  .tile:hover { background: #ebe9e4; }
+  .tile .mk { aspect-ratio: 16 / 10; padding: 13% 15%; }
+  .tile .mk[data-kind="ph"] { padding: 9% 10%; }
+  .tile .mk[data-kind="logo"] { padding: 17% 16%; color: #000; }
+  .tile .mk[data-kind="icon"] { color: var(--ink-2); }
+  .tile.lead { background: var(--blue); color: #fff; }
+  .tile.lead .mk img { mix-blend-mode: normal; filter: brightness(0) invert(1); }
+  .tile .tx { display: grid; align-content: start; gap: 5px; flex: 1; padding: 18px 22px 22px; border-top: 1px solid rgba(11, 19, 36, 0.08); }
+  .tile.lead .tx { border-color: rgba(255, 255, 255, 0.2); }
+  .tile h2 { font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(26px, 2.2vw, 36px); line-height: 0.92; }
+  .tile .nm { font-size: 15px; font-weight: 600; }
+  .tile .meta { font-size: 14px; line-height: 1.45; color: var(--ink-3); }
+  .tile.lead .meta { color: rgba(255, 255, 255, 0.75); }
+  .tile .verify { margin-top: 10px; }
+  .tile.lead .verify { color: #fff; }
+
+  /* ---------- B · Read the pallet ---------- */
+  .rp { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 48px; align-items: center; padding: 0 var(--pad) 96px; }
+  .rp-pic { position: relative; aspect-ratio: 1920 / 1200; background: #f4f4f3; }
+  .rp-pic img { width: 100%; height: 100%; object-fit: cover; }
+  .hs { position: absolute; display: flex; align-items: center; gap: 10px; translate: -18px -50%; color: var(--ink); text-decoration: none; }
+  .hs .dot { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 15px; font-weight: 750; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.85); }
+  .hs .dot::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--blue); opacity: 0; }
+  .hs em { padding: 7px 12px; background: rgba(255, 255, 255, 0.94); font-style: normal; font-size: 14px; font-weight: 650; white-space: nowrap; box-shadow: 0 8px 20px -12px rgba(11, 19, 36, 0.4); }
+  .hs.small { translate: -14px -50%; }
+  .hs.small .dot { width: 28px; height: 28px; font-size: 13px; }
+  .hs:hover .dot, .hs:focus-visible .dot { background: var(--blue-deep); }
+  @media (prefers-reduced-motion: no-preference) {
+    .hs .dot::after { animation: hs-ping 2.4s var(--ease) infinite; }
+    .hs.small .dot::after { animation-delay: 0.8s; }
+  }
+  @keyframes hs-ping { 0% { opacity: 0.7; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.7); } }
+  .rp-key { display: grid; gap: 0; border-top: 2px solid var(--ink); }
+  .rp-key li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 18px 0 20px; border-bottom: 1px solid var(--line); }
+  .rp-key .k { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 13px; font-weight: 750; }
+  .rp-key .also .k { background: none; color: var(--blue); box-shadow: inset 0 0 0 1.5px var(--blue); }
+  .rp-key b { font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: 24px; line-height: 1; }
+  .rp-key p { margin-top: 8px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .rp-key .more { margin-top: 10px; font-size: 15px; color: var(--blue); }
+  .rows { padding: 96px var(--pad) 110px; background: #f1f0ed; }
+  .rows-h { margin-bottom: 36px; font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(44px, 5.6vw, 96px); line-height: 0.88; }
+  .rows ul { border-top: 2px solid var(--ink); }
+  .row { display: grid; grid-template-columns: 150px minmax(0, 3fr) minmax(0, 5fr) auto; gap: 32px; align-items: center; padding: 18px 0; border-bottom: 1px solid #dcd9d2; scroll-margin-top: calc(var(--head-h) + 24px); }
+  .row:target { background: #fff; box-shadow: -12px 0 0 #fff, 12px 0 0 #fff; }
+  .mk.sm { height: 64px; }
+  .mk.sm img, .mk.sm svg { width: auto; height: 100%; max-width: 140px; }
+  .mk.sm .ph { width: 120px; font-size: 12px; }
+  .mk.sm[data-kind="logo"] { color: #000; }
+  .row h3 { font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(26px, 2.2vw, 36px); line-height: 0.95; }
+  .r-name span { display: block; margin-top: 4px; font-size: 15px; color: var(--ink-2); }
+  .r-meta { display: grid; gap: 4px; font-size: 15px; color: var(--ink-2); }
+
+  /* ---------- C · Documents ---------- */
+  .cv[data-v="C"] { padding: 0 var(--pad) 110px; }
+  .docs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 44px 28px; padding: 44px 40px 52px; background: #efeeeb; }
+  .doc { display: flex; flex-direction: column; gap: 14px; }
+  .paper { position: relative; display: flex; flex-direction: column; aspect-ratio: 1 / 1.3; padding: 9% 9% 8%; background: #fff; box-shadow: 0 1px 2px rgba(11, 19, 36, 0.06), 0 26px 40px -28px rgba(11, 19, 36, 0.45); transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease); }
+  .doc:hover .paper { transform: translateY(-4px); box-shadow: 0 1px 2px rgba(11, 19, 36, 0.06), 0 36px 50px -30px rgba(11, 19, 36, 0.5); }
+  .p-mark { display: grid; place-items: center start; height: 17%; }
+  .p-mark img, .p-mark svg { width: auto; height: 100%; max-width: 70%; mix-blend-mode: multiply; }
+  .p-mark[data-kind="logo"] { color: #000; }
+  .p-mark .ph { width: 100%; font-size: 11px; padding: 6px; }
+  .p-mark[data-kind="icon"] { color: var(--ink-2); }
+  .p-kind { margin-top: 10%; font-size: 10.5px; font-weight: 750; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); }
+  .paper h2 { margin-top: 6px; font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(20px, 1.7vw, 28px); line-height: 0.95; }
+  .p-to { margin-top: 8px; font-size: 12.5px; color: var(--ink-2); }
+  .paper dl { display: grid; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
+  .paper dl div { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 8px; font-size: 12px; line-height: 1.35; }
+  .paper dt { color: var(--ink-3); }
+  .paper dd { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+  .lines { display: grid; gap: 5px; margin-top: 12px; }
+  .lines i { display: block; height: 3px; background: #eceef2; }
+  .lines i:nth-child(2) { width: 82%; }
+  .lines i:nth-child(3) { width: 56%; }
+  .d-act { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 14px; }
+  .pdf { color: var(--ink-3); }
+
+  @media (max-width: 1100px) {
+    .wall, .docs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rp { grid-template-columns: minmax(0, 1fr); }
+    .row { grid-template-columns: 120px minmax(0, 1fr) auto; }
+    .r-meta { grid-column: 2 / -1; }
+  }
+  @media (max-width: 900px) {
+    .c-head { grid-template-columns: minmax(0, 1fr); padding: 40px var(--pad) 32px; }
+    .rows { padding: 72px var(--pad) 80px; }
+    .hs em { display: none; }
+    .hs .dot { width: 30px; height: 30px; font-size: 13px; }
+    .docs { padding: 28px 20px 36px; gap: 32px 16px; }
+  }
+  @media (max-width: 560px) {
+    .wall { grid-template-columns: minmax(0, 1fr); }
+    .tile .mk { aspect-ratio: 16 / 7; padding: 7% 22%; }
+    .tile .mk[data-kind="ph"] { padding: 5% 14%; }
+    .row { grid-template-columns: 84px minmax(0, 1fr); gap: 12px 18px; }
+    .row .verify { grid-column: 2; }
+    .mk.sm { height: 44px; }
+    .mk.sm img, .mk.sm svg { max-width: 84px; }
+    .mk.sm .ph { width: 80px; }
+    .docs { grid-template-columns: minmax(0, 1fr); padding: 28px 28px 36px; }
+  }
 </style>

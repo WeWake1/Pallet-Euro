@@ -1,0 +1,42 @@
+---
+// ARCHIVE since 2026-12-14 (/prototype/site-r2/): site round 2, frozen. The live pages are /prototype/... (round 3).
+// PROTOTYPE (2026-12-01) · About (/about/), round 2 (round 1: /prototype/site-r1/about/). Approved pieces: before and
+// after (#61), "The industries" (#79), the five order steps (#136). Company facts the owner has not sent are visible
+// {{placeholders}} (hard rule 4); nothing names or hints at any other company (hard rule 1).
+import Shell from '../../../components/proto/site-r2/v2/Shell.astro';
+import Head from '../../../components/proto/site-r2/v2/Head.astro';
+import Band from '../../../components/proto/site-r2/v2/Band.astro';
+import List from '../../../components/proto/site-r2/v2/List.astro';
+import BeforeAfter from '../../../components/proto/inner/BeforeAfter.astro';
+import IndustriesFilm from '../../../components/proto/site-r2/IndustriesFilm.astro';
+import Icon from '../../../components/proto/Icon.astro';
+import { SITE } from '../../../data/site';
+
+const B = '/prototype/site-r2';
+const facts: [string, string][] = [
+  ['Registered name', SITE.legalName], ['Factory', '{{city, state}}'], ['Factory area', '{{area}}'], ['Capacity', '{{pallets per day}}'],
+  ['Heat treatment', '{{HT chamber, capacity}}'], ['People', '{{team size}}'], ['EPAL licence', '{{licence number, once issued}}'],
+];
+const steps: [string, string][] = [
+  ['1 · Tell us what you need', 'The pallet or your drawing, the quantity, where it goes and when'],
+  ['2 · Drawing and price', 'We confirm the specification and send the quotation'],
+  ['3 · Production', 'Built to the drawing, checked board by board'],
+  ['4 · Heat treatment and marks', 'ISPM 15 for pallets that travel abroad, then marked'],
+  ['5 · Loading', 'Loaded for your truck or container'],
+];
+const schema = [{ '@type': 'AboutPage', name: 'About Pallet Euro Packaging', about: { '@type': 'Organization', name: SITE.name, legalName: SITE.legalName } }];
+---
+<Shell title="About" current="about" crumbs={[{ name: 'About', href: '/about/' }]} schema={schema}>
+  <Head kicker="About" title="Built around one standard."
+    lede="Pallet Euro Packaging is a new Indian company built to make one thing properly: EPAL pallets, to the European Pallet Association’s drawings, for exporters in India and the companies that supply Europe."
+    media={{ kind: 'scene', src: '/dev/r5/worlds/india.webp', srcSm: '/dev/r5/worlds/india-sm.webp', alt: 'An EPAL 1 pallet in a pale stone room, morning light through a jaali throwing a star pattern' }} />
+  <Band big="One pallet, made properly." sub="{{How Pallet Euro began, and the team’s years in pallet making: to confirm}}" />
+  <BeforeAfter />
+  <IndustriesFilm />
+  <List heading="The factory." intro="The figures we will publish once they are final." rows={facts} />
+  <List heading="How an order runs." intro="Five steps from your enquiry to a loaded container." rows={steps} />
+  <Band big="Your next container, on our pallets." tone="ink">
+    <a class="btn primary" href={B + '/contact/'}>Request a quote</a>
+    <a class="more" href={B + '/certifications/'}>Our certificates <Icon name="arrow-right" size={18} /></a>
+  </Band>
+</Shell>

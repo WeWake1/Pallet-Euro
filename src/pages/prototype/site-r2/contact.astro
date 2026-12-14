@@ -1,0 +1,33 @@
+---
+// ARCHIVE since 2026-12-14 (/prototype/site-r2/): site round 2, frozen. The live pages are /prototype/... (round 3).
+// PROTOTYPE (2026-12-01) · Contact and quotes (/contact/), round 2 (round 1: /prototype/site-r1/contact/). The quote form
+// is the page's job; phone, email, WhatsApp, address and hours are visible {{placeholders}} until the owner sends them.
+import Shell from '../../../components/proto/site-r2/v2/Shell.astro';
+import Head from '../../../components/proto/site-r2/v2/Head.astro';
+import List from '../../../components/proto/site-r2/v2/List.astro';
+import QuoteForm from '../../../components/proto/site-r2/QuoteForm.astro';
+import { SITE } from '../../../data/site';
+
+const details: [string, string][] = [
+  ['Phone', SITE.phone], ['WhatsApp', '{{WhatsApp}}'], ['Email', SITE.email], ['Factory', SITE.address],
+  ['Hours', '{{working hours}}'], ['Reply', '{{reply time}}'],
+];
+const schema = [{ '@type': 'ContactPage', name: 'Contact and quotes', about: { '@type': 'Organization', name: SITE.name } }];
+---
+<Shell title="Request a quote" current="contact" crumbs={[{ name: 'Contact', href: '/contact/' }]} schema={schema}>
+  <Head kicker="Contact" title="Request a quote."
+    lede="Tell us the pallet, how many, and where it goes. We reply with a price and, for a pallet made to your size, a drawing to approve."
+    media={{ kind: 'scene', src: '/dev/r8/scenes/still.webp', srcSm: '/dev/r8/scenes/still-sm.webp', alt: 'A deep-blue shipping container with its doors open, loaded with pallets of cartons' }} />
+  <section class="qf-wrap" aria-label="Enquiry form">
+    <div class="qf-in"><QuoteForm id="q2" look="b" /></div>
+  </section>
+  <List heading="Or reach us directly." rows={details} />
+</Shell>
+
+<style>
+  .qf-wrap { padding: 96px var(--pad); }
+  .qf-in { max-width: 880px; }
+  :global(html[data-variant="F"]) .qf-in { margin: 0 auto; }
+  :global(html[data-variant="E"]) .qf-in { margin-left: auto; margin-right: 0; }
+  :global(html[data-variant="D"]) .qf-wrap { background: #f1f0ed; }
+</style>

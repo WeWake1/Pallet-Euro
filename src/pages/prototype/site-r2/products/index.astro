@@ -1,0 +1,42 @@
+---
+// ARCHIVE since 2026-12-14 (/prototype/site-r2/): site round 2, frozen. The live pages are /prototype/... (round 3).
+// PROTOTYPE (2026-12-01) · Products hub (/products/), round 2 (round 1: /prototype/site-r1/products/). The five
+// categories (#123), every pallet in the catalogue with its own page, made to size, and "Others". Looks D/E/F (v2.css).
+import Shell from '../../../../components/proto/site-r2/v2/Shell.astro';
+import Head from '../../../../components/proto/site-r2/v2/Head.astro';
+import Items from '../../../../components/proto/site-r2/v2/Items.astro';
+import Band from '../../../../components/proto/site-r2/v2/Band.astro';
+import Icon from '../../../../components/proto/Icon.astro';
+import { CATEGORIES, OTHERS, categoryPath } from '../../../../data/categories';
+import { ITEMS, size } from '../../../../components/proto/site-r2/catalogue';
+
+const B = '/prototype/site-r2';
+const schema = [{
+  '@type': 'CollectionPage', name: 'Pallets and packaging',
+  hasPart: CATEGORIES.map((c) => ({ '@type': 'CollectionPage', name: c.name, url: 'https://palleteuro.com' + categoryPath(c) })),
+}];
+const order = ['epal', 'custom', 'collar', 'used', 'compressed'];
+const all = [...ITEMS].sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
+---
+<Shell title="Products" current="products" crumbs={[{ name: 'Products', href: '/products/' }]} schema={schema}>
+  <Head kicker="Products" title="Pallets for every load."
+    lede="New and used EPAL pallets, pinewood pallets made to your size, compressed wood pallets and pallet collars. Every one with its own page: sizes, loads, drawing."
+    media={{ kind: 'scene', src: '/dev/r9/upright.webp', srcSm: '/dev/r9/upright-sm.webp', alt: 'An EPAL 1 pallet standing on its end against a lime-washed wall in low sun' }}>
+    <a class="btn primary" href={B + '/contact/'}>Request a quote</a>
+    <a class="more" href="#all">All {ITEMS.length} pallets <Icon name="arrow-down" size={18} /></a>
+  </Head>
+
+  <Items heading="Five categories." items={CATEGORIES.map((c, i) => ({ href: B + categoryPath(c), title: c.name, meta: c.kicker, src: c.img, alt: c.alt, lead: i === 0 }))} />
+
+  <Band big="Made to your size." sub="Send the size, the load and the quantity. Pinewood pallets are built to your drawing; we send it back for you to approve.">
+    <a class="btn primary" href={B + '/contact/'}>Send your size</a>
+    <a class="more" href={`${B}/products/${OTHERS.slug}/`}>{OTHERS.name} <Icon name="arrow-right" size={18} /></a>
+  </Band>
+
+  <Items id="all" kind="products" heading={`All ${ITEMS.length} pallets.`}
+    items={all.map((p) => ({ href: p.path, title: p.code === 'PC-1208' ? 'Pallet collar' : p.code, meta: `${p.name} · ${size(p)}`, img: p.views[0], alt: `${p.code} ${p.name}`, white: true }))} />
+
+  <Band big="Your next container, on our pallets." tone="ink">
+    <a class="btn primary" href={B + '/contact/'}>Request a quote</a>
+  </Band>
+</Shell>

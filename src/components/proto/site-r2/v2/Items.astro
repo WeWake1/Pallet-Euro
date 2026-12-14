@@ -1,0 +1,36 @@
+---
+// Round-2 items (v2.css .ix): tiles (D), big pictures (E) or a rail (F). An item shows a catalogue image (img), a public
+// picture (src, with a -sm twin) or a guide drawing (diagram). `white`: the picture has a white ground.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import GuideDiagram from '../GuideDiagram.astro';
+import Icon from '../../Icon.astro';
+
+type Kind = 'anatomy' | 'sizes' | 'ispm' | 'container' | 'marks' | 'presswood';
+interface It { href?: string; title?: string; meta?: string; img?: ImageMetadata; src?: string; alt?: string; diagram?: Kind; white?: boolean; lead?: boolean }
+interface Props { heading?: string; more?: { href: string; label: string }; items: It[]; kind?: 'objects' | 'products' | 'views' | 'guides'; id?: string }
+const { heading, more, items, kind = 'objects', id } = Astro.props;
+---
+<section class="ix" data-kind={kind} id={id}>
+  {(heading || more) && (
+    <div class="ix-head">
+      {heading && <h2>{heading}</h2>}
+      {more && <a class="more" href={more.href}>{more.label} <Icon name="arrow-right" size={18} /></a>}
+    </div>
+  )}
+  <ul class="ix-list">
+    {items.map((it) => (
+      <li>
+        <a href={it.href} data-lead={it.lead ? '' : undefined}>
+          <span class="ix-pic" data-white={it.white ? '' : undefined}>
+            {it.img ? <Image src={it.img} alt={it.alt ?? ''} widths={[480, 800]} sizes="(max-width: 900px) 92vw, 36vw" />
+              : it.src ? <img src={`${it.src}.webp`} srcset={`${it.src}-sm.webp 1200w, ${it.src}.webp 1600w`} sizes="(max-width: 900px) 92vw, 36vw" width="1600" height="1200" alt={it.alt ?? ''} loading="lazy" decoding="async" />
+              : it.diagram ? <GuideDiagram kind={it.diagram} /> : null}
+          </span>
+          {(it.title || it.meta) && <span class="ix-t">{it.title && <b>{it.title}</b>}{it.meta && <span>{it.meta}</span>}</span>}
+        </a>
+      </li>
+    ))}
+  </ul>
+  <slot />
+</section>

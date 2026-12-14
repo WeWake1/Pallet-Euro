@@ -38,6 +38,8 @@ for (const t of targets.length ? targets : ['top']) {
     await p.screenshot({ path: name('top') });
   } else if (t === 'full') {
     await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += innerHeight / 2) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } window.scrollTo(0, 0); });
+    // note: headless Chrome leaves pictures with mix-blend-mode (product renders on tinted cards) blank below the first
+    // screen in a full-page shot; use "strips" to review pages that have them
     await wait(1200);
     await p.screenshot({ path: name('full'), fullPage: true });
   } else if (t === 'strips' || t.startsWith('strips:')) {

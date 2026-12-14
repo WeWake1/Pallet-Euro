@@ -1,20 +1,17 @@
 ---
-// Temporary logo until the real one exists: the owner's trial symbol (src/data/logo-trial.ts) beside the name.
-import { LOGO_TRIAL } from '../../data/logo-trial';
+// The logo: the final symbol beside "Pallet Euro", in the typeface set in src/data/logo.ts (provisional until the
+// owner picks one). Black on light, white on dark (tone="light"); no box.
+import { LOGO } from '../../data/logo';
 interface Props { tone?: 'dark' | 'light'; class?: string }
 const { tone = 'dark', class: cls = '' } = Astro.props;
 ---
-<a class:list={['logo', tone, cls]} href="/">
-  <svg class="glyph" viewBox={LOGO_TRIAL.viewBox} fill={LOGO_TRIAL.blue} aria-hidden="true"><path d={LOGO_TRIAL.d} /></svg>
-  <span class="words"><b>Pallet Euro</b> <small>packaging</small></span>
+<a class:list={['logo', tone, cls]} href="/" aria-label="Pallet Euro Packaging, home">
+  <svg viewBox={LOGO.viewBox} style={`--ar:${LOGO.ar.toFixed(4)}`} fill="currentColor" aria-hidden="true"><path d={LOGO.d} /></svg>
 </a>
 
 <style>
-  .logo { display: inline-flex; flex: none; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); white-space: nowrap; }
-  .glyph { width: 48px; height: 28.8px; flex: none; }
-  .words { display: flex; flex-direction: column; line-height: 1; }
-  b { font-weight: 800; font-size: 17px; letter-spacing: 0.06em; text-transform: uppercase; }
-  small { font-weight: 500; font-size: 11px; letter-spacing: 0.28em; margin-top: 4px; opacity: 0.6; }
+  .logo { --h: 40px; display: inline-flex; flex: none; align-items: center; color: #000; line-height: 0; text-decoration: none; }
+  svg { display: block; height: var(--h); width: calc(var(--h) * var(--ar)); }
   .light { color: #fff; }
-  .light .glyph { fill: #fff; }
+  @media (max-width: 420px) { .logo { --h: 32px; } }
 </style>

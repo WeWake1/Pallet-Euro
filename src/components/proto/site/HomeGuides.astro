@@ -1,5 +1,5 @@
 ---
-// PROTOTYPE (2026-11-30) · "Before you order": the first four guides as an index (big titles, a line each), with one
+// PROTOTYPE (2026-11-30; heading changed 2026-12-14) · the guides index: the first four guides as an index (big titles, a line each), with one
 // large technical drawing beside them that changes to the guide under the pointer or focus. Phones: each drawing sits
 // under its title. Links point at the guide pages (internal links for search; the guides answer buyers' questions).
 import Icon from '../Icon.astro';
@@ -12,8 +12,10 @@ const list = GUIDES.slice(0, 4);
 ---
 <section class="hg" aria-labelledby="hg-h">
   <div class="intro" data-reveal>
-    <h2 class="h2" id="hg-h">Before you order.</h2>
-    <p>Short guides to the questions buyers ask us most, drawn to scale.</p>
+    {/* heading: the plain one recommended for the guides hub (owner, 2026-12-14: no more "Before you order"); it follows
+        whichever the owner picks there (?gh= on /prototype/guides/). "Drawn to scale" was dropped: the heat curve is schematic */}
+    <h2 class="h2" id="hg-h">Pallet guides.</h2>
+    <p>Short guides to the questions buyers ask us most, each with a drawing.</p>
     <a class="more" href={base + '/guides/'}>All guides <Icon name="arrow-right" size={18} /></a>
   </div>
   <ol class="list" data-guides>

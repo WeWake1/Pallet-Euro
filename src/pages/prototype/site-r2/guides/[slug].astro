@@ -1,0 +1,58 @@
+---
+// ARCHIVE since 2026-12-14 (/prototype/site-r2/): site round 2, frozen. The live pages are /prototype/... (round 3).
+// PROTOTYPE (2026-12-01) · one guide (/guides/<slug>/), round 2 (round 1: /prototype/site-r1/guides/). "What makes an EPAL
+// pallet" is written in full around the approved anatomy viewer (#60, #66), using only facts checked on EPAL's pages.
+// The other five are written next (#137, one at a time for the owner's review); until then: drawing, summary, links.
+import Shell from '../../../../components/proto/site-r2/v2/Shell.astro';
+import Head from '../../../../components/proto/site-r2/v2/Head.astro';
+import Split from '../../../../components/proto/site-r2/v2/Split.astro';
+import List from '../../../../components/proto/site-r2/v2/List.astro';
+import Items from '../../../../components/proto/site-r2/v2/Items.astro';
+import Band from '../../../../components/proto/site-r2/v2/Band.astro';
+import GuideDiagram from '../../../../components/proto/site-r2/GuideDiagram.astro';
+import Anatomy from '../../../../components/proto/inner/Anatomy.astro';
+import { GUIDES, guidePath, type Guide } from '../../../../data/guides';
+import { EPAL1_LAYERS } from '../../../../data/epal1-parts';
+
+export function getStaticPaths() {
+  return GUIDES.map((g) => ({ params: { slug: g.slug }, props: { g } }));
+}
+const { g } = Astro.props as { g: Guide };
+const B = '/prototype/site-r2';
+const full = g.slug === 'what-makes-an-epal-pallet';
+const others = GUIDES.filter((x) => x.slug !== g.slug).slice(0, 3);
+const parts = EPAL1_LAYERS.flatMap((l) => l.parts).filter((p) => p.qty && p.name !== 'Nails').map((p) => [`${p.name} × ${p.qty}`, `${p.size} mm`] as [string, string]);
+const schema = [{
+  '@type': 'Article', headline: g.title, description: g.summary, dateModified: '2026-12-01',
+  author: { '@type': 'Organization', name: 'Pallet Euro Packaging' }, publisher: { '@type': 'Organization', name: 'Pallet Euro Packaging' },
+}];
+---
+<Shell title={g.title} current="guides" crumbs={[{ name: 'Guides', href: '/guides/' }, { name: g.title, href: guidePath(g) }]} schema={schema}>
+  {full ? (
+    <Fragment>
+      <Head kicker={`Guide · ${g.topic}`} title={g.title}
+        lede="An EPAL 1 Euro pallet measures 1200 × 800 × 144 mm and weighs about 25 kg. It is built from 11 boards and 9 blocks, joined by 78 nails, and EPAL’s technical regulations set the size of every part and the position of every nail." />
+      <Anatomy />
+      <List heading="Four layers and the nails." intro="From the top down: five deck boards, three stringer boards, nine blocks in three rows, three bottom deck boards. The blocks are pressed wood chips." rows={parts} />
+      <Split heading="The marks." pad>
+        <GuideDiagram kind="marks" slot="media" />
+        <p>EPAL calls them branded markings. “EPAL in oval” is branded on the left and right corner blocks of the long sides. The middle blocks carry the IPPC mark with HT and the EPAL ID: the producer’s licence number, the year and the month. The EPAL control staple is mandatory.</p>
+      </Split>
+      <Band big="Heat treated since 2010." sub="Every new EPAL Euro pallet has been heat treated to ISPM 15 since 1 January 2010; the IPPC mark with HT on the middle blocks shows it." />
+      <List heading="What it carries." rows={[['Safe working load', '1,500 kg'], ['Bottom pallet of a stack, solid even floor', 'max. 5,500 kg'], ['Weight', 'approx. 25 kg']]} note="EPAL’s figures." />
+      <Band big="Order the EPAL 1." tone="ink">
+        <a class="btn primary" href={B + '/products/epal-1-euro-pallet-1200x800/'}>See the EPAL 1</a>
+        <a class="more" href={B + '/contact/'}>Request a quote</a>
+      </Band>
+    </Fragment>
+  ) : (
+    <Fragment>
+      <Head kicker={`Guide · ${g.topic}`} title={g.title} lede={g.summary} />
+      <Split heading="In one drawing." pad>
+        <GuideDiagram kind={g.diagram} slot="media" />
+        <p><mark>{'{{article to be written and checked: sources, figures, drawings}}'}</mark></p>
+      </Split>
+      <Items kind="guides" heading="More guides." items={others.map((o) => ({ href: B + guidePath(o), title: o.title, meta: o.topic, diagram: o.diagram }))} />
+    </Fragment>
+  )}
+</Shell>

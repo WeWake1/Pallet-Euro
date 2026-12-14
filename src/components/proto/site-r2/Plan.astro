@@ -1,0 +1,26 @@
+---
+// PROTOTYPE (2026-11-30) · a pallet seen from above, to scale, from the production geometry: the outline and the top
+// boards (hidden parts left out). Small enough for a table row; `scale` sets mm per pixel so several sit at one scale.
+import { palletDrawing } from '../../../lib/pallet-drawing';
+
+// `L`: the product's stated length; the drawing turns a quarter so that side runs across (the geometry stores some
+// pallets the other way round, e.g. EPAL 2 as 1000 x 1200 with its top boards along x).
+interface Props { recipe: string; scale?: number; class?: string; label?: string; L?: number }
+const { recipe, scale = 10, class: cls = '', label, L } = Astro.props;
+const d = palletDrawing(recipe);
+const turn = L !== undefined && L !== d.L && L === d.W;
+const across = turn ? d.W : d.L, down = turn ? d.L : d.W;
+const top = d.top.filter((r) => !r.hidden).map((r) => (turn ? { ...r, x: r.y, y: r.x, w: r.h, h: r.w } : r));
+---
+<svg class:list={['plan', cls]} viewBox={`-4 -4 ${across + 8} ${down + 8}`} width={Math.round(across / scale)} height={Math.round(down / scale)}
+  role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+  <rect class="o" x="0" y="0" width={across} height={down} />
+  {top.map((r) => <rect class="b" x={r.x} y={r.y} width={r.w} height={r.h} />)}
+</svg>
+
+<style>
+  .plan { display: block; color: var(--blue); overflow: visible; }
+  .plan rect { vector-effect: non-scaling-stroke; }
+  .o { fill: none; stroke: currentColor; stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.6; }
+  .b { fill: var(--blue-soft); stroke: currentColor; stroke-width: 1; }
+</style>

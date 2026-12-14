@@ -1,10 +1,11 @@
 ---
-// PROTOTYPE (2026-12-01) · one category page (/products/<category>/), round 2 (round 1 archived at /prototype/site-r1/).
-// Looks D/E/F (v2/v2.css). EPAL figures: EPAL's own pages (checked 2026-11-30, src/data/certificates.ts). Used pallets:
+// PROTOTYPE (2026-12-01) · one category page (/products/<category>/); round 3 (2026-12-14): look D only, the pallets in
+// the Showroom grid of the Products hub (ProductGrid.astro). Archives: /prototype/site-r2/, /prototype/site-r1/. EPAL figures: EPAL's own pages (checked 2026-11-30, src/data/certificates.ts). Used pallets:
 // no repair claims until the licence (#125, #131). Compressed wood: listed, not "made" or "sourced" (#132).
 import Shell from './v2/Shell.astro';
 import Head from './v2/Head.astro';
 import Items from './v2/Items.astro';
+import ProductGrid from './ProductGrid.astro';
 import Band from './v2/Band.astro';
 import Split from './v2/Split.astro';
 import List from './v2/List.astro';
@@ -15,7 +16,7 @@ import { categoryPath, type Category } from '../../../data/categories';
 import { RANGE } from '../../../data/certificates';
 import { FAQ } from '../../../data/faq';
 import { GUIDES, guidePath } from '../../../data/guides';
-import { ITEMS, size } from './catalogue';
+import { ITEMS } from './catalogue';
 
 interface Props { c: Category }
 const { c } = Astro.props;
@@ -62,8 +63,10 @@ const quote = `${B}/contact/?about=${c.slug}`;
   )}
 
   {items.length > 0 && (
-    <Items id="range" kind="products" heading={items.length === 1 ? 'The collar.' : c.key === 'epal' ? 'EPAL 1, 2, 3 and CP1 to CP9.' : 'Designs to start from.'}
-      items={items.map((p) => ({ href: p.path, title: p.code === 'PC-1208' ? 'Pallet collar' : p.code, meta: `${p.name} · ${size(p)}`, img: p.views[0], alt: `${p.code} ${p.name}`, white: true }))} />
+    <section class="ix" id="range">
+      <div class="ix-head"><h2>{items.length === 1 ? 'The collar.' : c.key === 'epal' ? 'EPAL 1, 2, 3 and CP1 to CP9.' : 'Designs to start from.'}</h2></div>
+      <ProductGrid groups={[{ items }]} />
+    </section>
   )}
 
   {c.key === 'epal' && RANGE.filter((r) => r.swl).map((r) => (

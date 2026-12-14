@@ -1,0 +1,17 @@
+---
+// ARCHIVE since 2026-12-14 (/prototype/site-r2/): site round 2, frozen. The live pages are /prototype/... (round 3).
+// PROTOTYPE (2026-12-01) · Guides hub (/guides/), round 2 (round 1: /prototype/site-r1/guides/). Every guide with its
+// drawing from real data. Titles are drafts until the keyword research.
+import Shell from '../../../../components/proto/site-r2/v2/Shell.astro';
+import Head from '../../../../components/proto/site-r2/v2/Head.astro';
+import Items from '../../../../components/proto/site-r2/v2/Items.astro';
+import { GUIDES, guidePath } from '../../../../data/guides';
+
+const B = '/prototype/site-r2';
+const schema = [{ '@type': 'CollectionPage', name: 'Guides', hasPart: GUIDES.map((g) => ({ '@type': 'Article', headline: g.title, url: 'https://palleteuro.com' + guidePath(g) })) }];
+---
+<Shell title="Guides" current="guides" crumbs={[{ name: 'Guides', href: '/guides/' }]} schema={schema}>
+  <Head kicker="Guides" title="Before you order."
+    lede="Short guides to the questions buyers ask most about EPAL pallets, heat treatment and shipping, each drawn to scale." />
+  <Items kind="guides" items={GUIDES.map((g) => ({ href: B + guidePath(g), title: g.title, meta: g.summary, diagram: g.diagram }))} />
+</Shell>

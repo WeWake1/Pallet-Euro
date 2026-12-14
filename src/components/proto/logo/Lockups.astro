@@ -1,0 +1,34 @@
+---
+// PROTOTYPE (logo, 2026-12-14) · the final symbol beside the name, in every face and case of the type study
+// (src/data/logo-final.json, from tools/brand/final.py). One placement holds all twelve lockups (six faces x two
+// cases); CSS on <html data-face data-case> shows one (logo.astro). mode "inline" draws the paths in place (for the
+// motion: the bars and the name are separate paths); "use" points at the shared definitions (<LockupDefs />), which
+// keeps the page light. Colour: currentColor.
+import data from '../../../data/logo-final.json';
+
+interface Props { mode?: 'inline' | 'use'; label?: string; class?: string; only?: string }
+const { mode = 'use', label = 'Pallet Euro', class: cls = '', only } = Astro.props;
+const pad = 2;
+const all = data.samples.flatMap((s) => (['title', 'upper'] as const).map((c) => ({ s, c, lk: s[c] })));
+const list = only ? all.filter((x) => `${x.s.key}-${x.c}` === only) : all;
+const vb = (lk: { w: number; y0: number; y1: number }) => `${-pad} ${lk.y0 - pad} ${lk.w + 2 * pad} ${lk.y1 - lk.y0 + 2 * pad}`;
+---
+<span class:list={['lks', cls]} role="img" aria-label={label}>
+  {list.map(({ s, c, lk }) => (
+    <svg class="lk" data-id={`${s.key}-${c}`} viewBox={vb(lk)} aria-hidden="true" style={`--ar:${(lk.w + 2 * pad) / (lk.y1 - lk.y0 + 2 * pad)}`}>
+      {mode === 'inline' ? (
+        <g fill="currentColor">
+          {data.symbol.bars.map((d, i) => <path class="bar" style={`--i:${i}`} d={d} />)}
+          <path class="name" d={lk.text + lk.tm} />
+        </g>
+      ) : (
+        <use href={`#lkd-${s.key}-${c}`} />
+      )}
+    </svg>
+  ))}
+</span>
+
+<style>
+  .lks { display: inline-block; line-height: 0; }
+  .lk { display: none; height: 100%; width: auto; overflow: visible; }
+</style>

@@ -1,13 +1,15 @@
 ---
-// PROTOTYPE (2026-12-01) · Products hub (/products/), round 2 (round 1: /prototype/site-r1/products/). The five
-// categories (#123), every pallet in the catalogue with its own page, made to size, and "Others". Looks D/E/F (v2.css).
+// PROTOTYPE (2026-12-01, round 3 since 2026-12-14) · Products hub (/products/). Round 3 (owner, #145): look D's five
+// category tiles, completed by an "Others" tile, then every pallet in round 1's Showroom grid (grouped by category, four
+// to a row: ProductGrid.astro), drawn in look D. Round 2: /prototype/site-r2/products/; round 1: /prototype/site-r1/products/.
 import Shell from '../../../components/proto/site/v2/Shell.astro';
 import Head from '../../../components/proto/site/v2/Head.astro';
 import Items from '../../../components/proto/site/v2/Items.astro';
 import Band from '../../../components/proto/site/v2/Band.astro';
+import ProductGrid from '../../../components/proto/site/ProductGrid.astro';
 import Icon from '../../../components/proto/Icon.astro';
 import { CATEGORIES, OTHERS, categoryPath } from '../../../data/categories';
-import { ITEMS, size } from '../../../components/proto/site/catalogue';
+import { ITEMS } from '../../../components/proto/site/catalogue';
 
 const B = '/prototype';
 const schema = [{
@@ -15,7 +17,13 @@ const schema = [{
   hasPart: CATEGORIES.map((c) => ({ '@type': 'CollectionPage', name: c.name, url: 'https://palleteuro.com' + categoryPath(c) })),
 }];
 const order = ['epal', 'custom', 'collar', 'used', 'compressed'];
-const all = [...ITEMS].sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
+const groups = order.map((k) => CATEGORIES.find((c) => c.key === k)!).map((c) => ({
+  name: c.name, href: B + categoryPath(c), items: ITEMS.filter((p) => p.category === c.key),
+}));
+const tiles = [
+  ...CATEGORIES.map((c, i) => ({ href: B + categoryPath(c), title: c.name, meta: c.kicker, src: c.img, alt: c.alt, lead: i === 0 })),
+  { href: `${B}/products/${OTHERS.slug}/`, title: OTHERS.short, meta: 'Strapping · film · protection', tone: 'ink' as const, arrow: true },
+];
 ---
 <Shell title="Products" current="products" crumbs={[{ name: 'Products', href: '/products/' }]} schema={schema}>
   <Head kicker="Products" title="Pallets for every load."
@@ -25,17 +33,32 @@ const all = [...ITEMS].sort((a, b) => order.indexOf(a.category) - order.indexOf(
     <a class="more" href="#all">All {ITEMS.length} pallets <Icon name="arrow-down" size={18} /></a>
   </Head>
 
-  <Items heading="Five categories." items={CATEGORIES.map((c, i) => ({ href: B + categoryPath(c), title: c.name, meta: c.kicker, src: c.img, alt: c.alt, lead: i === 0 }))} />
+  <Items heading="Five categories." items={tiles} />
 
   <Band big="Made to your size." sub="Send the size, the load and the quantity. Pinewood pallets are built to your drawing; we send it back for you to approve.">
     <a class="btn primary" href={B + '/contact/'}>Send your size</a>
-    <a class="more" href={`${B}/products/${OTHERS.slug}/`}>{OTHERS.name} <Icon name="arrow-right" size={18} /></a>
   </Band>
 
-  <Items id="all" kind="products" heading={`All ${ITEMS.length} pallets.`}
-    items={all.map((p) => ({ href: p.path, title: p.code === 'PC-1208' ? 'Pallet collar' : p.code, meta: `${p.name} · ${size(p)}`, img: p.views[0], alt: `${p.code} ${p.name}`, white: true }))} />
+  <section class="all" id="all" aria-labelledby="all-h">
+    <div class="all-head">
+      <h2 id="all-h">All {ITEMS.length} pallets.</h2>
+      <p>Every pallet with its own page: sizes, loads where they are set, a drawing, and what fits in a container.</p>
+    </div>
+    <ProductGrid groups={groups} />
+  </section>
 
   <Band big="Your next container, on our pallets." tone="ink">
     <a class="btn primary" href={B + '/contact/'}>Request a quote</a>
   </Band>
 </Shell>
+
+<style>
+  .all { padding: 110px var(--pad); }
+  .all-head { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 24px 56px; align-items: end; margin-bottom: 56px; }
+  .all-head h2 { font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(44px, 5.6vw, 96px); line-height: 0.88; }
+  .all-head p { max-width: 30em; font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+  @media (max-width: 900px) {
+    .all { padding: 80px var(--pad); }
+    .all-head { grid-template-columns: minmax(0, 1fr); margin-bottom: 40px; }
+  }
+</style>

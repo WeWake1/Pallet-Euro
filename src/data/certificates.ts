@@ -81,7 +81,7 @@ export const CERTS: Cert[] = [
   },
   {
     id: 'tm',
-    name: 'Registered trade mark',
+    name: 'Trade mark registration', // nothing filed yet (#92): ™ until registered, then ®
     short: 'Trade mark',
     issuer: 'Trade Marks Registry, India',
     number: '{{application no.}}',

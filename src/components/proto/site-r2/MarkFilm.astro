@@ -1,0 +1,38 @@
+---
+// PROTOTYPE (2026-11-30) · "The Mark", second cut (tools/render/hero/mark.py --cut v2, run.py mark2): the owner found the
+// first cut "a bit too zoomed in", wanted more frames, and asked to skip the flight inside the pallet. Now: the corner
+// of the pallet from about 0.75 m, the EPAL mark branded and cooling, a track to the IPPC HT mark on the middle block,
+// and a pull-back to the whole EPAL 1. 497 frames (every quarter story frame; phones 249). Captions: facts checked on
+// EPAL's EPAL 1 page, 7 Nov 2026 (docs/decisions.md, after round 4). Caption timings follow the picture: scroll fraction =
+// story frame x 4 / 496 (branding and cooling 0-45, the IPPC block 62-84, the pull-back 85-108, the whole pallet 112-124).
+import Film from '../r5/Film.astro';
+import Icon from '../Icon.astro';
+import { CERTS } from '../../../data/certificates';
+const epal = CERTS[0];
+---
+<Film id="the-mark" label="The EPAL mark" dir="/dev/home/mark" count={497} phoneDir="/dev/home/mark-sm" phoneCount={249}
+  scroll={420} duration={7500} bg="#e2e0dc" focus={{ x: 0.6, y: 0.5 }}
+  alt="The EPAL mark branded into the corner block of an EPAL 1 Euro pallet, the IPPC HT mark on the middle block, then the whole pallet">
+  <div class="beat at-left card" data-in="0" data-out="0.36">
+    <h2>The mark that makes it EPAL.</h2>
+    <p>Every EPAL Euro pallet carries “EPAL in oval” on its left and right corner blocks, branded into the wood.</p>
+  </div>
+  <div class="beat at-left card" data-in="0.47" data-out="0.67">
+    <h3>Heat treated, and marked so.</h3>
+    <p>The middle blocks carry the IPPC mark with HT: heat treated to ISPM 15, as every new EPAL Euro pallet has been since 2010. Beside it: the producer’s EPAL licence number, the year and the month.</p>
+  </div>
+  <div class="beat at-top-left card" data-in="0.72" data-out="0.86">
+    <h3>78 nails, each where EPAL puts it.</h3>
+    <p>11 boards and 9 blocks, joined by 78 nails whose positions EPAL stipulates.</p>
+  </div>
+  <div class="beat at-top-left card last" data-in="0.9" data-out="1">
+    <h3>1200 × 800 × 144 mm. Safe working load 1,500 kg.</h3>
+    <p>Read the marks on any EPAL pallet, then look up the licence number on EPAL’s public register.</p>
+    <a class="more" href={epal.verifyUrl} rel="noopener">EPAL licensee register <Icon name="arrow-up-right" size={18} /></a>
+  </div>
+</Film>
+
+<style>
+  .last { max-width: 25rem !important; }
+  .last h3 { font-size: clamp(26px, 2.4vw, 36px) !important; }
+</style>

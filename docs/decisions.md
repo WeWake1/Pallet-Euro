@@ -2,6 +2,51 @@
 
 Owner answers, newest first. Never re-ask anything answered here.
 
+## 2026-12-14 (site round 2 verdict; the final logo)
+
+The owner came back (last working session 2026-12-01) with notes on site round 2 and the final logo: a screenshot of the designer's file (five black bars in a white box, "Pallet / Euro" beside it) and a sheet of type trials. On the logo: **"You have to make the logo yourself, I have just attached the scrrenshot. and I don't think that the white box is required instead we can just make the stripes white and vice versa aka everything black when it is on a white background. The type face is still not finalised, so I would like you to fully work on it and give me a few samples professionally. IF you have any questions do ask me!!"**
+
+| # | Question | Answer |
+|---|---|---|
+| 143 | Entrance | Not answered yet (asked again: #165). |
+| 144 | Category layout | **6 "Five tiles"** ("Use the five tiles option for the categories"). |
+| 145 | Inner-page look | **D, adjusted page by page** (#148–#152). Contact D, E and F were all "too shabby". |
+| 146, 147 | Reminders: order facts; keyword research | Not answered yet (#166, #168). |
+| 148 | (instruction) Products page | **D's five category tiles plus round 1 A's "all 28 pallets" grid:** "make something like a combination of both." |
+| 149 | (instruction) Certifications | **None of the three:** "make something a bit more visual instead of just a straight up list of the names of them we can put their logos or something." |
+| 150 | (instruction) About | **Keep "Where EPAL pallets work"** (the industries film), but it was "not aligned properly at all": fix it and make it "a bit more appealing". **Keep "Same size. Not the same pallet."** (before/after). The rest "just doesn't look right or professional for a B2B company": new versions. |
+| 151 | (instruction) Guides | **D, tweaked.** Instead of "Before you order", "simple straighforward wordings which don't sound AI generated", a few to choose from. |
+| 152 | (instruction) Contact | **D, E and F "too shabby"**: "a lot of dead space and just nothing is clear". Round 1's C half-liked, but "the details like phone number and mail etc are all very small". |
+| 153 | (instruction) Logo | **The designer's symbol is final; Claude rebuilds it, without the white box:** black bars on light backgrounds, white bars on dark. **The typeface is open:** a few professional samples. |
+
+Claude's calls for site round 3 (built 2026-12-14; round 2 archived at `/prototype/site-r2/`):
+- **The logo** (`tools/brand/final.py` writes `src/data/logo-final.json`; SVG masters in `public/dev/logo/final/`; board `/prototype/logo/` with `?face=1..6` and `?case=A|T|C`; logo round 3 moved to `/prototype/logo-r3/`). The symbol was measured from the screenshot and made exact: five bars 255 × 20 on a 32 pitch, each with an opening 12 deep cut from below (legs 105 / 90 / 75 / 60 / 45, so the openings widen by equal steps), the middle three with 8 × 8 corner cuts; every edge lies within 1–2 px of the screenshot. The name sits in two lines, "Pallet" / "Euro", tied to the bars: the cap height is two bar pitches, "Pallet" stands on the top of the third bar and "Euro" on the bottom of the fifth. **™, not ®** (#92: nothing filed). No "packaging" line (#83: only if needed; asked again, #157).
+- **Six faces, all free and licensed for logos:** 1 Switzer (Indian Type Foundry, Ahmedabad), 2 IBM Plex Sans (the face in the designer's file, set properly), 3 Schibsted Grotesk, 4 Zalando Sans Expanded (capitals), 5 Barlow (capitals), 6 Hubot Sans. Each comes in title case and capitals, kerned from the font (HarfBuzz) and set at the same weight against the bars. **A small cut** (three thicker bars: top, middle, bottom) takes over below about 24 px; it is now `public/favicon.svg`. **Every header and footer shows face 1 in title case for now** (`src/data/logo.ts`; the trial logo `logo-trial.ts` is gone). Font files never go into git (the repo is public; Switzer's licence does not allow passing the files on): `tools/brand/fetch_fonts.sh` downloads them, and the repo keeps only outlines.
+- **Products hub:** D's five category tiles, with "Others" (plastic pallets and packaging) as a dark tile; "Made to your size"; then **"All 28 pallets."** in round 1 A's showroom grid, grouped by category (`ProductGrid.astro`: render, code, name, size). The five category pages use the same grid for their pallets.
+- **About** (`?about=A|B|C`): A "Profile" (the company at a glance: registered name, founded, factory, EPAL licence, what it makes, standards, capacity, heat treatment; all placeholders until #166), B "Factory story" (four chapters, from the drawing to the loaded container, each a render), C "Commitments" (four things a buyer can hold us to, each with its proof). All three keep "Same size. Not the same pallet." and the rebuilt "Where EPAL pallets work": the list of industries sits over the empty side of the film, aligned to the page, numbered, with a progress line, and a click jumps to that industry; on phones, the picture and then the list.
+- **Contact** (`?contact=A|B|C`): A "Statement" (a blue panel with the phone, WhatsApp and email set large, beside the form), B "Three ways" (call, WhatsApp and email as three large tiles, then the form with a note of what to send), C "Form first" (round 1's C rebuilt: the form, with a large contact panel beside it). The phone, WhatsApp and email are placeholders until #166.
+- **Certifications** (`?cert=A|B|C`): A "Wall of marks", B "Read the pallet" (the marks on a pallet render with a key, then every certificate), C "Documents" (each certificate as a paper: number, issuer, valid until, Verify). Marks only as CLAUDE.md rule 3 allows: the EPAL oval and the IPPC mark are dev stamps (behind the launch gate); ISO shows the certifier's mark, never the ISO logo, and FSC / PEFC need a licence code, so those are placeholders for now. The trade-mark entry now reads "Trade mark registration" (™ until registered).
+- **Guides:** D kept; five plain headings to choose from (`?gh=A..E`): "Pallet guides.", "Guides for pallet buyers.", "EPAL pallet guides.", "How to buy the right pallet.", "Pallet buying guides." The first guide is shown larger. The home page's guides section now says "Pallet guides." too, and neither page says the drawings are to scale any more (the heat curve is schematic).
+
+### Open questions (site round 3 and the logo, asked 2026-12-14)
+
+154. Typeface: **1 Switzer** (calm, exact, from an Indian foundry, free for logos and trade-mark registration)? The site's text face would follow it later, as #90 allowed.
+155. Title case ("Pallet / Euro") rather than capitals?
+156. ™ after "Pallet" now, and ® only once the trade mark is registered?
+157. No "packaging" line in the logo (the full legal name stays in the footer, documents and schema)?
+158. The three-bar small cut as the favicon and for anything under about 24 px?
+159. Commercial faces (Adobe Fonts, or the Swiss/German foundry trials of #99) only if none of the six works?
+160. Products page as built: the five tiles, then all 28 by category (and the same grid on the category pages)?
+161. About: **B "Factory story"**?
+162. Contact: **A "Statement"**?
+163. Certifications: **A "Wall of marks"**, with B's "Read the pallet" added under it?
+164. Guides heading: **A "Pallet guides."** (also on the home page; the final wording after the keyword research)?
+165. Entrance (#143, still open): **G "Exact fit, in depth"**?
+166. Company facts, when ready: phone, WhatsApp, email, factory address, hours, minimum order, lead time, reply time, founding year, capacity, heat-treatment chamber (#146; placeholders until then)?
+167. Certificates: which ones are issued to Pallet-Euro Packaging LLP today, with number, issuer, valid-until date and a scan (open since 2026-11-07, question 4)?
+168. Keyword research (#147): set up OpenSEO with your DataForSEO key?
+169. The re-renders with chip blocks (the industries film, the Mark, anatomy, the frieze) were made on the PC after the last commit: commit and push them from the PC?
+
 ## 2026-12-01 (site round 1 verdict; EPAL blocks are compressed wood)
 
 The owner committed site round 1 ("Round 1 of whole website prototype") and wrote: "I am not a huge fan of these, anyways save this as round one, and come up with more with another round of it all." Before that, a fix: **"the 9 blocks used in the pallet are not just solid wood, instead they are made up of compressed wood, so go through all the EPAL pallets and check which have compressed wood blocks and then make them in blender, just like you made all the other pallets with the same realistic look. And when we make this change then we will have to update everything, the hero, the animation, the products etc. But first once show me how it turns out in a photo and then you can proceed with all."**

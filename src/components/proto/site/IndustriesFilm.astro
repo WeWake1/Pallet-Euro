@@ -1,14 +1,17 @@
 ---
-// PROTOTYPE (2026-11-30) · "The industries" as an About-page section (owner, decision #79): round 10's film of one EPAL 1
-// whose load changes, industry after industry (frames: tools/render/hero/r10.py --job industries, public/dev/r10/industries),
-// beside the list of industries as plain text. Same timing as the round-10 hero; frames start loading only when the
-// section comes near the screen. No customers are claimed: these are the industries that ship on EPAL pallets (#74).
+// PROTOTYPE (2026-11-30, round 3 since 2026-12-14) · "Where EPAL pallets work" on the About page (owner, #79): round 10's
+// film of one EPAL 1 whose load changes, industry after industry (frames: tools/render/hero/r10.py --job industries,
+// public/dev/r10/industries). Round 3 (owner: "not aligned properly at all ... make it a bit more appealing"): the heading
+// runs across the top; the film is one wide panel and the list of industries sits inside its empty left side, so the two
+// can never drift apart. The industry on screen is marked and fills a line while it shows; click one to see its load.
+// Phones and tablets: the picture first, the list under it. Frames load only when the section comes near the screen.
+// No customers are claimed: these are the industries that ship on EPAL pallets (#74).
 import fs from 'node:fs';
 import path from 'node:path';
 import { INDUSTRIES } from '../r10/industries';
 
-interface Props { tone?: 'light' | 'blue'; heading?: string; intro?: string }
-const { tone = 'light', heading = 'Where EPAL pallets work.', intro = 'The same Euro pallet carries the loads of every industry that ships goods. One pallet, eleven of them.' } = Astro.props;
+interface Props { heading?: string; intro?: string }
+const { heading = 'Where EPAL pallets work.', intro = 'The same Euro pallet carries the loads of every industry that ships goods. One pallet, eleven of them.' } = Astro.props;
 const DIR = '/dev/r10/industries';
 const meta = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', DIR, 'industries.json'), 'utf8'));
 const START = meta.swap + 6;
@@ -16,18 +19,28 @@ const name = (i: number) => String(i).padStart(3, '0');
 const loads = Object.fromEntries(INDUSTRIES.map((i) => [i.key, i.load]));
 const segs = (meta.segments as { key: string; name: string }[]).map((s) => ({ ...s, load: loads[s.key] }));
 ---
-<section class:list={['indf', tone]} data-indf data-dir={DIR} data-meta={JSON.stringify({ ...meta, segments: segs })} aria-labelledby="indf-h">
-  <div class="copy">
-    <h2 class="h2" id="indf-h">{heading}</h2>
-    <p class="intro">{intro}</p>
-    <ul>
-      {INDUSTRIES.map((i, k) => <li data-key={i.key} class:list={{ on: k === 0 }}><b>{i.name}</b><span>{i.load}</span></li>)}
-    </ul>
+<section class="indf" data-indf data-dir={DIR} data-meta={JSON.stringify({ ...meta, segments: segs })} aria-labelledby="indf-h">
+  <div class="indf-head">
+    <h2 id="indf-h">{heading}</h2>
+    <p>{intro}</p>
   </div>
-  <div class="pic" data-pic>
-    <img src={`${DIR}/${name(START)}.webp`} srcset={`${DIR}-sm/${name(START)}.webp 960w, ${DIR}/${name(START)}.webp 1920w`} sizes="(max-width: 1100px) 100vw, 58vw"
-      width="1920" height="1080" loading="lazy" decoding="async" alt="An EPAL 1 Euro pallet in a white studio whose load changes: drinks, tyres, medicine, drums, a motor, mangoes, wire, cartons, cloth, sacks, bricks" />
-    <canvas aria-hidden="true"></canvas>
+  <div class="stage">
+    <div class="pic" data-pic>
+      <img src={`${DIR}/${name(START)}.webp`} srcset={`${DIR}-sm/${name(START)}.webp 960w, ${DIR}/${name(START)}.webp 1920w`} sizes="(max-width: 900px) 100vw, 92vw"
+        width="1920" height="1080" loading="lazy" decoding="async" alt="An EPAL 1 Euro pallet in a white studio whose load changes: drinks, tyres, medicine, drums, a motor, mangoes, wire, cartons, cloth, sacks, bricks" />
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <ol class="list">
+      {INDUSTRIES.map((i, k) => (
+        <li data-key={i.key} class:list={{ on: k === 0 }}>
+          <button type="button" data-k={k} aria-pressed={k === 0 ? 'true' : 'false'}>
+            <span class="no tnum">{String(k + 1).padStart(2, '0')}</span>
+            <span class="tx"><b>{i.name}</b><span class="ld">{i.load}</span></span>
+            <i class="bar" aria-hidden="true"></i>
+          </button>
+        </li>
+      ))}
+    </ol>
   </div>
 </section>
 
@@ -36,29 +49,42 @@ const segs = (meta.segments as { key: string; name: string }[]).map((s) => ({ ..
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-indf]')) {
     const pic = root.querySelector<HTMLElement>('[data-pic]')!;
+    const m = JSON.parse(root.dataset.meta!);
+    const SEG = m.swap + m.hold, PACE = 0.72;
+    const swapS = m.swap / m.fpsSwap / PACE, segS = swapS + m.hold / m.fpsHold / PACE;
+    const items = [...root.querySelectorAll<HTMLElement>('li')];
+    const bars = items.map((li) => li.querySelector<HTMLElement>('.bar')!);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let shown = 0;
+    const label = (k: number) => {
+      if (k === shown) return;
+      bars[shown].style.transform = 'scaleX(0)';
+      shown = k;
+      items.forEach((li, j) => { li.classList.toggle('on', j === k); li.querySelector('button')!.setAttribute('aria-pressed', String(j === k)); });
+    };
+    // time on the film's clock: the load of segment k is fully in place at k * segS + swapS
+    let t = swapS + (6 / m.hold) * (segS - swapS);
+    let seq: ReturnType<typeof createSeq> | null = null;
+    const frameAt = (tt: number) => {
+      const k = Math.floor(tt / segS) % m.segments.length, ts = tt % segS;
+      const i = ts < swapS ? (ts / swapS) * m.swap : m.swap + ((ts - swapS) / (segS - swapS)) * m.hold;
+      return { f: k * SEG + i, k, i, p: ts / segS };
+    };
+    root.querySelectorAll<HTMLButtonElement>('button[data-k]').forEach((b) => b.addEventListener('click', () => {
+      const k = Number(b.dataset.k);
+      t = k * segS + swapS;
+      label(k);
+      if (seq) seq.show(k * SEG + m.swap + (still ? 6 : 0));
+    }));
+
     let started = false;
     const start = () => {
       if (started || pic.offsetParent === null) return;
       started = true;
-      const m = JSON.parse(root.dataset.meta!);
-      const SEG = m.swap + m.hold, N = m.frames, PACE = 0.72;
-      const swapS = m.swap / m.fpsSwap / PACE, segS = swapS + m.hold / m.fpsHold / PACE;
       const small = innerWidth <= 900;
-      const seq = createSeq(pic.querySelector('canvas')!, frames(small ? `${root.dataset.dir}-sm` : root.dataset.dir!, N), { x: 0.6, y: 0.5 }, m.swap + 6, true);
-      const items = [...root.querySelectorAll<HTMLElement>('li')];
-      let shown = 0;
-      const label = (k: number) => {
-        if (k === shown) return;
-        shown = k;
-        items.forEach((li) => li.classList.toggle('on', li.dataset.key === m.segments[k].key));
-      };
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const frameAt = (t: number) => {
-        const k = Math.floor(t / segS) % m.segments.length, ts = t % segS;
-        const i = ts < swapS ? (ts / swapS) * m.swap : m.swap + ((ts - swapS) / (segS - swapS)) * m.hold;
-        return { f: k * SEG + i, k, i };
-      };
-      let t = swapS + (6 / m.hold) * (segS - swapS), last = performance.now(), visible = true;
+      seq = createSeq(pic.querySelector('canvas')!, frames(small ? `${root.dataset.dir}-sm` : root.dataset.dir!, m.frames), { x: small ? 0.78 : 0.6, y: 0.5 }, m.swap + 6, true);
+      if (still) return;
+      let last = performance.now(), visible = true;
       new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); }).observe(root);
       const tick = (now: number) => {
         requestAnimationFrame(tick);
@@ -66,41 +92,56 @@ const segs = (meta.segments as { key: string; name: string }[]).map((s) => ({ ..
         last = now;
         if (!visible || document.hidden || pic.offsetParent === null) return;
         t += dt / 1000;
-        const { f, k, i } = frameAt(t);
-        seq.show(f);
+        const { f, k, i, p } = frameAt(t);
+        seq!.show(f);
         if (i > 9) label(k);
+        bars[shown].style.transform = `scaleX(${shown === k ? p.toFixed(3) : 1})`;
       };
       seq.done.then(() => { last = performance.now(); requestAnimationFrame(tick); });
     };
     new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) start(); }, { rootMargin: '600px 0px' }).observe(root);
-    window.addEventListener('variant:shown', () => requestAnimationFrame(start));
   }
 </script>
 
 <style>
-  .indf { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; padding: 120px var(--pad); }
-  .indf.blue { background: var(--blue); color: #fff; }
-  .intro { margin-top: 18px; max-width: 30em; font-size: 18px; line-height: 1.6; color: var(--ink-2); }
-  .blue .intro { color: rgba(255, 255, 255, 0.82); }
-  ul { margin-top: 28px; border-top: 1px solid var(--line); }
-  .blue ul { border-color: rgba(255, 255, 255, 0.22); }
-  li { display: flex; justify-content: space-between; gap: 18px; padding: 9px 0; border-bottom: 1px solid var(--line); transition: color 0.4s; }
-  .blue li { border-color: rgba(255, 255, 255, 0.16); }
-  li b { font-weight: 600; font-size: 16px; color: var(--ink-3); transition: color 0.4s; }
-  .blue li b { color: rgba(255, 255, 255, 0.55); }
-  li span { font-size: 14px; color: transparent; text-align: right; transition: color 0.4s; }
-  li.on b { color: var(--blue); }
-  .blue li.on b { color: #fff; }
-  li.on span { color: var(--ink-2); }
-  .blue li.on span { color: rgba(255, 255, 255, 0.8); }
-  .pic { position: relative; aspect-ratio: 16 / 9; border-radius: 28px; overflow: hidden; background: #f3f3f2; }
-  .pic img, .pic canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .indf { padding: 120px var(--pad); }
+  .indf-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px 56px; align-items: end; margin-bottom: 44px; }
+  .indf-head h2 { font-family: var(--cond, 'Arial Narrow', sans-serif); font-weight: 850; text-transform: uppercase; font-size: clamp(44px, 5.6vw, 96px); line-height: 0.88; text-wrap: balance; }
+  .indf-head p { max-width: 30em; font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+
+  /* one wide panel: the film, with the list in its empty left side */
+  .stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #f3f3f2; }
+  .pic, .pic img, .pic canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pic img { object-fit: cover; object-position: 60% 50%; }
   .pic canvas { opacity: 0; transition: opacity 0.6s; }
   .pic canvas:global(.ready) { opacity: 1; }
+  .list { position: absolute; left: 0; top: 0; bottom: 0; width: 44%; display: flex; flex-direction: column; justify-content: center; padding: 3% 0 3% clamp(20px, 3.2vw, 48px); }
+  .list li { border-top: 1px solid rgba(11, 19, 36, 0.1); }
+  .list li:last-child { border-bottom: 1px solid rgba(11, 19, 36, 0.1); }
+  .list button { position: relative; display: flex; align-items: baseline; gap: 16px; width: 100%; padding: clamp(6px, 0.75vw, 11px) 0; background: none; border: 0; color: var(--ink-3); font: inherit; text-align: left; cursor: pointer; transition: color 0.35s; }
+  .list button:hover { color: var(--ink); }
+  .list .no { flex: none; width: 1.6em; font-size: 12.5px; font-weight: 650; letter-spacing: 0.04em; }
+  .list .tx { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; }
+  .list b { font-family: var(--cond, 'Arial Narrow', sans-serif); font-weight: 800; text-transform: uppercase; font-size: clamp(17px, 1.55vw, 26px); line-height: 1; letter-spacing: 0.005em; }
+  .list .ld { max-width: 0; overflow: hidden; white-space: nowrap; font-size: 14px; color: var(--ink-2); opacity: 0; transition: opacity 0.4s; }
+  .list li.on button { color: var(--blue); }
+  .list li.on .ld { max-width: none; opacity: 1; }
+  .list .bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--blue); transform: scaleX(0); transform-origin: 0 50%; }
+  .list li:not(.on) .bar { transform: scaleX(0) !important; }
+  .list button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
   @media (max-width: 1100px) {
-    .indf { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 88px var(--pad); }
-    .pic { order: -1; border-radius: 20px; }
-    li span { display: none; }
-    li.on span { display: block; }
+    .list b { font-size: 17px; }
+    .list .ld { display: none; }
+  }
+  @media (max-width: 900px) {
+    .indf { padding: 80px var(--pad); }
+    .indf-head { grid-template-columns: minmax(0, 1fr); margin-bottom: 28px; }
+    .stage { aspect-ratio: auto; overflow: visible; background: none; }
+    .pic { position: relative; inset: auto; aspect-ratio: 4 / 3; overflow: hidden; background: #f3f3f2; }
+    .pic img { object-position: 78% 50%; }
+    .list { position: static; width: auto; padding: 18px 0 0; }
+    .list b { font-size: 20px; }
+    .list li.on .ld { display: block; max-width: none; white-space: normal; flex-basis: 100%; }
   }
 </style>

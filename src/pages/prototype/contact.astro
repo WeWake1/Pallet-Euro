@@ -1,32 +1,220 @@
 ---
-// PROTOTYPE (2026-12-01) · Contact and quotes (/contact/), round 2 (round 1: /prototype/site-r1/contact/). The quote form
-// is the page's job; phone, email, WhatsApp, address and hours are visible {{placeholders}} until the owner sends them.
+// PROTOTYPE (2026-12-01, round 3 since 2026-12-14) · Contact and quotes (/contact/). Round 3 (owner: round 2's D, E and F
+// "too shabby ... a lot of dead space and just nothing is clear"; round 1's C liked, "but the details like phone number
+// and mail etc are all very small"). Three directions (?contact=A|B|C), each with phone, WhatsApp and email large and
+// clickable and the quote form on the first screen or right under it:
+//   A Statement   round 1's C made clear: the blue panel with the three ways in big type, the form beside it
+//   B Three ways  three big tiles (call, WhatsApp, email), then the form with what to send, then where we are
+//   C Form first  the form at once, the three ways in a column beside it that stays in view
+// Phone, WhatsApp, email, address, hours and reply time are visible placeholders until the owner sends them (#146);
+// the domain is confirmed (#44). Round 2: /prototype/site-r2/contact/; round 1: /prototype/site-r1/contact/.
 import Shell from '../../components/proto/site/v2/Shell.astro';
-import Head from '../../components/proto/site/v2/Head.astro';
-import List from '../../components/proto/site/v2/List.astro';
 import QuoteForm from '../../components/proto/site/QuoteForm.astro';
-import { SITE } from '../../data/site';
+import Icon from '../../components/proto/Icon.astro';
+import { SITE, isPlaceholder } from '../../data/site';
 
-const details: [string, string][] = [
-  ['Phone', SITE.phone], ['WhatsApp', '{{WhatsApp}}'], ['Email', SITE.email], ['Factory', SITE.address],
-  ['Hours', '{{working hours}}'], ['Reply', '{{reply time}}'],
+const tel = isPlaceholder(SITE.phone) ? undefined : `tel:${SITE.phone.replace(/[^+\d]/g, '')}`;
+const wa = SITE.whatsapp ? `https://wa.me/${SITE.whatsapp}` : undefined;
+const mail = isPlaceholder(SITE.email) ? undefined : `mailto:${SITE.email}`;
+const ways = [
+  { k: 'call', label: 'Call', icon: 'phone', href: tel, value: isPlaceholder(SITE.phone) ? '+91 XXXXX XXXXX' : SITE.phone, ph: isPlaceholder(SITE.phone), note: '{{working hours}}' },
+  { k: 'wa', label: 'WhatsApp', icon: 'whatsapp-logo', href: wa, value: SITE.whatsapp ? `+${SITE.whatsapp}` : '+91 XXXXX XXXXX', ph: !SITE.whatsapp, note: 'Send a photo or a drawing of the pallet' },
+  { k: 'mail', label: 'Email', icon: 'envelope-simple', href: mail, value: isPlaceholder(SITE.email) ? 'XXXX@palleteuro.com' : SITE.email, ph: isPlaceholder(SITE.email), note: 'We reply within {{reply time}}' },
 ];
+const where: [string, string][] = [['Factory', SITE.address], ['Hours', '{{working hours}}'], ['Reply', '{{reply time}}']];
+const send: [string, string][] = [['The pallet', 'A product name, a size, or your drawing'], ['Quantity', 'How many, and how often'],
+  ['Load', 'What goes on it, and the weight'], ['Destination', 'City or port, and whether it is exported'], ['When', 'The date you need them by']];
+const ph = (v: string) => v.includes('{{');
+const txt = (v: string) => v.split(/(\{\{[^}]+\}\})/).filter(Boolean);
+const title = 'Request a quote.';
+const lede = 'Tell us the pallet, how many, and where it goes. We reply with a price and, for a pallet made to your size, a drawing to approve.';
 const schema = [{ '@type': 'ContactPage', name: 'Contact and quotes', about: { '@type': 'Organization', name: SITE.name } }];
 ---
-<Shell title="Request a quote" current="contact" crumbs={[{ name: 'Contact', href: '/contact/' }]} schema={schema}>
-  <Head kicker="Contact" title="Request a quote."
-    lede="Tell us the pallet, how many, and where it goes. We reply with a price and, for a pallet made to your size, a drawing to approve."
-    media={{ kind: 'scene', src: '/dev/r8/scenes/still.webp', srcSm: '/dev/r8/scenes/still-sm.webp', alt: 'A deep-blue shipping container with its doors open, loaded with pallets of cartons' }} />
-  <section class="qf-wrap" aria-label="Enquiry form">
-    <div class="qf-in"><QuoteForm id="q2" look="b" /></div>
+<Shell title="Request a quote" current="contact" crumbs={[{ name: 'Contact', href: '/contact/' }]} schema={schema}
+  params={{ contact: 'A' }}
+  switches={[{ param: 'contact', label: 'Contact', options: [{ key: 'A', name: 'Statement' }, { key: 'B', name: 'Three ways' }, { key: 'C', name: 'Form first' }] }]}>
+
+  <!-- A · Statement -->
+  <section class="cv a" data-v="A" aria-label="Contact">
+    <div class="a-panel">
+      <span class="kick">Contact</span>
+      <h1>{title}</h1>
+      <p class="lede">{lede}</p>
+      <ul class="ways">
+        {ways.map((w) => (
+          <li><a href={w.href} class="way">
+            <span class="lab"><Icon name={w.icon} size={18} />{w.label}</span>
+            <span class="val tnum">{w.ph ? <mark>{w.value}</mark> : w.value}</span>
+            <Icon name="arrow-up-right" size={26} class="go-ic" />
+          </a></li>
+        ))}
+      </ul>
+      <dl class="where">{where.map(([k, v]) => <div><dt>{k}</dt><dd>{ph(v) ? <mark>{v}</mark> : v}</dd></div>)}</dl>
+    </div>
+    <div class="a-form">
+      <h2 class="form-h">Send the details</h2>
+      <QuoteForm id="qa" look="c" />
+    </div>
   </section>
-  <List heading="Or reach us directly." rows={details} />
+
+  <!-- B · Three ways -->
+  <section class="cv b" data-v="B" aria-label="Contact">
+    <header class="b-head">
+      <div><span class="kick">Contact</span><h1>{title}</h1></div>
+      <p class="lede">{lede}</p>
+    </header>
+    <ul class="doors">
+      {ways.map((w, i) => (
+        <li><a href={w.href} class:list={['door', { lead: i === 0 }]}>
+          <span class="d-top"><span class="d-lab"><Icon name={w.icon} size={20} />{w.label}</span><Icon name="arrow-up-right" size={40} class="go-ic" /></span>
+          <span class="d-val tnum">{w.ph ? <mark>{w.value}</mark> : w.value}</span>
+          <span class="d-note">{txt(w.note).map((t) => (ph(t) ? <mark>{t}</mark> : t))}</span>
+        </a></li>
+      ))}
+    </ul>
+    <div class="b-form">
+      <div class="b-aside">
+        <h2>Or send the details.</h2>
+        <p>The more of these we have, the faster the price.</p>
+        <dl class="send">{send.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </div>
+      <QuoteForm id="qb" look="b" />
+    </div>
+    <dl class="b-where">{where.map(([k, v]) => <div><dt>{k}</dt><dd>{ph(v) ? <mark>{v}</mark> : v}</dd></div>)}</dl>
+  </section>
+
+  <!-- C · Form first -->
+  <section class="cv c" data-v="C" aria-label="Contact">
+    <div class="c-grid">
+      <div class="c-title">
+        <span class="kick">Contact</span>
+        <h1>{title}</h1>
+        <p class="lede">{lede}</p>
+      </div>
+      <div class="c-form"><QuoteForm id="qc" look="b" /></div>
+      <aside class="c-side" aria-label="Call, WhatsApp or email">
+        <p class="c-side-h">Rather talk?</p>
+        <ul>
+          {ways.map((w) => (
+            <li><a href={w.href} class="cway">
+              <span class="lab"><Icon name={w.icon} size={18} />{w.label}</span>
+              <span class="val tnum">{w.ph ? <mark>{w.value}</mark> : w.value}</span>
+            </a></li>
+          ))}
+        </ul>
+        <dl class="where">{where.map(([k, v]) => <div><dt>{k}</dt><dd>{ph(v) ? <mark>{v}</mark> : v}</dd></div>)}</dl>
+        <ol class="next">
+          <li><b>We reply</b> with questions or a price, within <mark>{'{{reply time}}'}</mark>.</li>
+          <li><b>Drawing and price.</b> For a pallet made to your size, a drawing to approve.</li>
+          <li><b>Production</b> starts when you confirm.</li>
+        </ol>
+      </aside>
+    </div>
+  </section>
 </Shell>
 
 <style>
-  .qf-wrap { padding: 96px var(--pad); }
-  .qf-in { max-width: 880px; }
-  :global(html[data-variant="F"]) .qf-in { margin: 0 auto; }
-  :global(html[data-variant="E"]) .qf-in { margin-left: auto; margin-right: 0; }
-  :global(html[data-variant="D"]) .qf-wrap { background: #f1f0ed; }
+  .cv { display: none; }
+  :global(html[data-contact="A"]) .cv[data-v="A"], :global(html[data-contact="B"]) .cv[data-v="B"], :global(html[data-contact="C"]) .cv[data-v="C"] { display: block; }
+  h1 { font-family: var(--cond); font-weight: 850; text-transform: uppercase; line-height: 0.86; text-wrap: balance; }
+  .lede { font-size: 18px; line-height: 1.6; text-wrap: pretty; }
+  .cv mark { white-space: normal; }
+  a.way, a.door, a.cway { color: inherit; text-decoration: none; }
+  a[href] { cursor: pointer; }
+  .lab { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; }
+  .where { display: grid; gap: 14px; }
+  .where div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 12px; font-size: 16px; line-height: 1.5; }
+  .where dt { font-size: 12px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; padding-top: 3px; }
+
+  /* ---------- A · Statement ---------- */
+  :global(html[data-contact="A"]) .cv.a[data-v="A"] { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: calc(100svh - var(--head-h)); margin-top: 18px; }
+  .a-panel { display: flex; flex-direction: column; padding: 64px var(--pad) 56px; background: var(--blue); color: #fff; }
+  .a-panel .kick { color: #fff; opacity: 0.7; }
+  .a-panel h1 { margin-top: 18px; font-size: clamp(56px, 6.2vw, 112px); }
+  .a-panel .lede { margin-top: 22px; max-width: 28em; color: rgba(255, 255, 255, 0.86); }
+  .ways { margin-top: 44px; border-top: 1px solid rgba(255, 255, 255, 0.28); }
+  .ways li { border-bottom: 1px solid rgba(255, 255, 255, 0.28); }
+  .way { position: relative; display: grid; gap: 6px; padding: 18px 48px 20px 0; transition: padding 0.4s var(--ease); }
+  .way .lab { opacity: 0.72; }
+  .way .val { font-size: clamp(26px, 2.5vw, 40px); line-height: 1.1; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .way .val mark { color: inherit; }
+  .way :global(.go-ic) { position: absolute; right: 4px; top: 50%; translate: 0 -50%; opacity: 0.55; transition: transform 0.4s var(--ease), opacity 0.3s; }
+  .way[href]:hover { padding-left: 10px; }
+  .way[href]:hover :global(.go-ic) { opacity: 1; transform: rotate(45deg); }
+  .a-panel .where { margin-top: auto; padding-top: 40px; color: rgba(255, 255, 255, 0.9); }
+  .a-panel .where dt { color: rgba(255, 255, 255, 0.6); }
+  .a-form { padding: 64px var(--pad) 72px; background: #fff; }
+  .form-h { margin-bottom: 28px; font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(32px, 2.8vw, 48px); line-height: 0.9; }
+  .a-form :global(.qf) { max-width: 760px; }
+
+  /* ---------- B · Three ways ---------- */
+  .b-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px 56px; align-items: end; padding: 64px var(--pad) 48px; }
+  .b-head h1 { margin-top: 18px; font-size: clamp(56px, 7.2vw, 128px); }
+  .b-head .lede { max-width: 30em; color: var(--ink-2); }
+  .doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 var(--pad); }
+  .door { display: flex; flex-direction: column; min-height: clamp(260px, 30vw, 380px); height: 100%; padding: 26px 28px 30px; background: #efeeeb; transition: background 0.35s; }
+  .door:hover { background: #e7e5e0; }
+  .door.lead { background: var(--blue); color: #fff; }
+  .door.lead:hover { background: var(--blue-deep); }
+  .d-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .d-lab { display: inline-flex; align-items: center; gap: 10px; font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(30px, 2.8vw, 46px); line-height: 0.9; }
+  .door :global(.go-ic) { opacity: 0.6; transition: transform 0.5s var(--ease), opacity 0.3s; }
+  .door[href]:hover :global(.go-ic) { opacity: 1; transform: rotate(45deg); }
+  .d-val { margin-top: auto; font-size: clamp(24px, 2.2vw, 36px); line-height: 1.1; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .d-val mark { color: inherit; }
+  .d-note { margin-top: 10px; font-size: 15px; color: var(--ink-2); }
+  .door.lead .d-note { color: rgba(255, 255, 255, 0.78); }
+  .b-form { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 64px; padding: 110px var(--pad) 96px; }
+  .b-aside h2 { font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(40px, 4.2vw, 72px); line-height: 0.88; }
+  .b-aside > p { margin-top: 16px; font-size: 17px; color: var(--ink-2); }
+  .send { margin-top: 32px; border-top: 2px solid var(--ink); }
+  .send div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; }
+  .send dt { font-weight: 700; }
+  .send dd { color: var(--ink-2); }
+  .b-where { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; padding: 56px var(--pad) 72px; background: #f1f0ed; }
+  .b-where div { display: grid; gap: 8px; padding-top: 16px; border-top: 2px solid var(--ink); }
+  .b-where dt { font-size: 12px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+  .b-where dd { font-size: 20px; font-weight: 600; }
+
+  /* ---------- C · Form first ---------- */
+  .c-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr; gap: 0 56px; padding: 56px var(--pad) 110px; }
+  .c-title { grid-column: 1; grid-row: 1; padding-bottom: 44px; }
+  .c-form { grid-column: 1; grid-row: 2; }
+  .c-title h1 { margin-top: 16px; font-size: clamp(48px, 5vw, 88px); }
+  .c-title .lede { margin-top: 18px; max-width: 34em; color: var(--ink-2); }
+  .c-side { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: calc(var(--head-h) + 24px); display: grid; gap: 28px; padding: 32px 32px 36px; background: #f1f0ed; }
+  .c-side-h { font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(30px, 2.6vw, 44px); line-height: 0.9; }
+  .c-side ul { border-top: 2px solid var(--ink); }
+  .c-side ul li { border-bottom: 1px solid #d9d6cf; }
+  .cway { display: grid; gap: 4px; padding: 14px 0 16px; }
+  .cway .lab { color: var(--ink-3); }
+  .cway .val { font-size: clamp(24px, 2.1vw, 34px); line-height: 1.1; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); overflow-wrap: anywhere; transition: color 0.25s; }
+  .cway[href]:hover .val { color: var(--blue); }
+  .c-side .where dt { color: var(--ink-3); }
+  .next { display: grid; gap: 10px; padding-top: 22px; border-top: 1px solid #d9d6cf; counter-reset: n; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+  .next li { position: relative; padding-left: 30px; counter-increment: n; }
+  .next li::before { content: counter(n, decimal-leading-zero); position: absolute; left: 0; top: 1px; font-size: 12.5px; font-weight: 750; color: var(--blue); }
+  .next b { color: var(--ink); font-weight: 650; }
+
+  @media (max-width: 1100px) {
+    :global(html[data-contact="A"]) .cv.a[data-v="A"] { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .a-panel .where { margin-top: 32px; }
+    .c-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    .c-title, .c-form, .c-side { grid-column: 1; grid-row: auto; }
+    .c-title { padding-bottom: 28px; }
+    .c-side { position: static; margin-bottom: 44px; order: 1; }
+    .c-title { order: 0; }
+    .c-form { order: 2; }
+  }
+  @media (max-width: 900px) {
+    .b-head { grid-template-columns: minmax(0, 1fr); padding: 40px var(--pad) 32px; }
+    .doors { grid-template-columns: minmax(0, 1fr); }
+    .door { min-height: 0; gap: 26px; }
+    .b-form { grid-template-columns: minmax(0, 1fr); padding: 72px var(--pad); }
+    .b-where { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .a-panel { padding: 44px var(--pad) 40px; }
+    .a-form { padding: 48px var(--pad) 64px; }
+    .c-grid { padding: 36px var(--pad) 80px; }
+    .c-side { padding: 24px 20px 28px; }
+  }
 </style>

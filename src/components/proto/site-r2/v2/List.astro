@@ -1,0 +1,14 @@
+---
+// Round-2 key-value list (v2.css .lx): specifications, factory facts, steps. Values in {{braces}} show as placeholders.
+interface Props { heading: string; intro?: string; rows: [string, string][]; note?: string; id?: string }
+const { heading, intro, rows, note, id } = Astro.props;
+const ph = (v: string) => v.includes('{{');
+---
+<section class="lx" id={id}>
+  <div class="lx-head"><h2>{heading}</h2>{intro && <p>{intro}</p>}</div>
+  <div class="lx-body">
+    <dl class="lx-dl">{rows.map(([k, v]) => <div><dt>{k}</dt><dd>{ph(v) ? <mark>{v}</mark> : v}</dd></div>)}</dl>
+    {note && <p class="lx-note">{note}</p>}
+    <slot />
+  </div>
+</section>

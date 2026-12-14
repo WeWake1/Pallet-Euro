@@ -1,0 +1,29 @@
+---
+// Round-2 page head (v2.css .hx). media.kind: "scene" (a photoreal room, fills the head) or "object" (a pallet on a
+// transparent or white ground); no media: text only. `white`: the picture has a white ground (catalogue renders).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Media { kind: 'scene' | 'object'; alt: string; src?: string; srcSm?: string; w?: number; h?: number; img?: ImageMetadata; white?: boolean }
+interface Props { kicker?: string; title: string; lede?: string; media?: Media }
+const { kicker, title, lede, media } = Astro.props;
+---
+<header class="hx" data-media={media ? media.kind : 'none'} data-white={media?.white ? '' : undefined}>
+  {media && (
+    <div class="h-media">
+      {media.img ? (
+        <Image src={media.img} alt={media.alt} widths={[960, 1600]} sizes="(max-width: 900px) 100vw, 70vw" loading="eager" fetchpriority="high" />
+      ) : (
+        <img src={media.src} srcset={media.srcSm ? `${media.srcSm} 1200w, ${media.src} ${media.w ?? 2400}w` : undefined} sizes="100vw"
+          width={media.w ?? 2400} height={media.h ?? 1350} alt={media.alt} fetchpriority="high" decoding="async"
+          data-drift={media.kind === 'scene' ? '' : undefined} />
+      )}
+    </div>
+  )}
+  <div class="h-copy">
+    {kicker && <span class="kick">{kicker}</span>}
+    <h1 class="h-title">{title}</h1>
+    {lede && <p class="h-lede">{lede.includes('{{') ? <mark>{lede}</mark> : lede}</p>}
+    {Astro.slots.has('default') && <div class="h-act"><slot /></div>}
+  </div>
+</header>

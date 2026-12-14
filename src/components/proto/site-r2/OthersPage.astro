@@ -1,0 +1,18 @@
+---
+// PROTOTYPE (2026-12-01) · "Others" (/products/packaging/), round 2: plastic pallets and packaging materials. Which items
+// Pallet Euro sells is open (#130: the owner will come back to it), so every line carries a visible placeholder.
+import Shell from './v2/Shell.astro';
+import Head from './v2/Head.astro';
+import List from './v2/List.astro';
+import Band from './v2/Band.astro';
+import { OTHERS } from '../../../data/categories';
+
+const B = '/prototype/site-r2';
+---
+<Shell title={OTHERS.name} current="products" crumbs={[{ name: 'Products', href: '/products/' }, { name: OTHERS.name, href: `/products/${OTHERS.slug}/` }]}>
+  <Head kicker="Products · others" title="Plastic pallets and packaging." lede="Plastic pallets, and the materials that hold a load together on its way." />
+  <List heading="What we supply." rows={OTHERS.candidates.map((l) => [l, '{{we supply it? sizes, grades}}'] as [string, string])} />
+  <Band big="Ask about packaging." sub="Tell us the load and the route; we suggest what holds it together." tone="ink">
+    <a class="btn primary" href={B + '/contact/?about=packaging'}>Ask about packaging</a>
+  </Band>
+</Shell>

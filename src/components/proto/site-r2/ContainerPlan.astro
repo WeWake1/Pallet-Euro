@@ -1,0 +1,25 @@
+---
+// PROTOTYPE (2026-11-30) · a container floor seen from above, to scale, with one tier of pallets in the standard layout
+// (floorFit in src/lib/containers.ts). Doors on the right.
+import { CONTAINERS, floorFit } from '../../../lib/containers';
+
+interface Props { id: string; L: number; W: number; class?: string }
+const { id, L, W, class: cls = '' } = Astro.props;
+const c = CONTAINERS.find((x) => x.id === id)!;
+const fit = floorFit(c, L, W);
+const pad = 60;
+---
+<svg class:list={['cp', cls]} viewBox={`${-pad} ${-pad} ${c.L + 2 * pad} ${c.W + 2 * pad}`} role="img"
+  aria-label={`${fit.count} pallets of ${L} × ${W} mm on the floor of a ${c.name} container`}>
+  <rect class="box" x="0" y="0" width={c.L} height={c.W} />
+  <line class="door" x1={c.L} x2={c.L} y1="0" y2={c.W} />
+  {fit.placed.map((q) => <rect class="pl" x={q.x + 20} y={q.y + 20} width={q.w - 40} height={q.h - 40} />)}
+</svg>
+
+<style>
+  .cp { display: block; width: 100%; height: auto; color: var(--blue); }
+  rect, line { vector-effect: non-scaling-stroke; }
+  .box { fill: #fff; stroke: currentColor; stroke-width: 1.5; }
+  .door { stroke: currentColor; stroke-width: 4; }
+  .pl { fill: var(--blue-soft); stroke: currentColor; stroke-width: 1; }
+</style>
