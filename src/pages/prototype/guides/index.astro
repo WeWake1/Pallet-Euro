@@ -64,23 +64,32 @@ const schema = [{ '@type': 'CollectionPage', name: 'Guides', hasPart: GUIDES.map
   .g-go :global(svg) { transition: transform 0.35s var(--ease); }
   .g a:hover .g-go :global(svg) { transform: translateX(4px); }
 
-  /* the first guide: two columns wide, its drawing beside the words */
-  .feat { grid-column: span 2; }
-  .feat a { flex-direction: row; }
-  .feat .g-pic { flex: 0 0 52%; margin: 20px 0 20px 20px; aspect-ratio: auto; }
-  .feat .g-tx { justify-content: flex-end; padding: 28px 30px 30px; }
+  /* the first guide: two columns wide and two rows high, its drawing large over the words, so six guides fill a
+     three-by-three grid (2026-12-15: the last row had one guide and two empty cells) */
+  .feat { grid-column: span 2; grid-row: span 2; }
+  .feat .g-pic { flex: 1; aspect-ratio: auto; padding: 3% 4%; }
+  .feat .g-pic :global(.gd) { width: 100%; }
+  .feat .g-tx { flex: none; padding: 26px 30px 30px; }
   .feat .g-t { font-size: clamp(34px, 3.1vw, 52px); }
-  .feat .g-s { font-size: 17px; }
+  .feat .g-s { max-width: 34em; font-size: 17px; }
 
   @media (max-width: 1100px) {
     .g-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .feat { grid-column: 1 / -1; }
+    .feat { grid-column: 1 / -1; grid-row: auto; }
+    .feat a { flex-direction: row; }
+    .feat .g-pic { flex: 0 0 52%; margin: 20px 0 20px 20px; padding: 6%; }
+    .feat .g-tx { flex: 1; justify-content: flex-end; }
+    /* an odd guide left at the end takes the whole row, like the first */
+    .g:not(.feat):last-child:nth-child(even) { grid-column: 1 / -1; }
+    .g:not(.feat):last-child:nth-child(even) a { flex-direction: row; }
+    .g:not(.feat):last-child:nth-child(even) .g-pic { flex: 0 0 52%; margin: 20px 0 20px 20px; aspect-ratio: auto; }
+    .g:not(.feat):last-child:nth-child(even) .g-tx { justify-content: flex-end; }
   }
   @media (max-width: 760px) {
     .gl { padding: 48px var(--pad) 80px; }
     .g-grid { grid-template-columns: minmax(0, 1fr); }
-    .feat a { flex-direction: column; }
-    .feat .g-pic { flex: none; margin: 16px 16px 0; aspect-ratio: 4 / 3; }
+    .feat a, .g:not(.feat):last-child:nth-child(even) a { flex-direction: column; }
+    .feat .g-pic, .g:not(.feat):last-child:nth-child(even) .g-pic { flex: none; margin: 16px 16px 0; aspect-ratio: 4 / 3; }
     .g-pic { margin: 16px 16px 0; }
     .g-tx, .feat .g-tx { padding: 20px 20px 22px; }
     .feat .g-t { font-size: 36px; }

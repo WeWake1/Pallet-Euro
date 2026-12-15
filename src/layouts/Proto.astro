@@ -20,7 +20,8 @@ const { title = 'Pallet Euro · design directions (prototype)', params = {}, per
 // switches that apply to every prototype page and are kept while browsing (sessionStorage); Picker shows them too
 // wd: the wood in the renders (#172, #176, 14 Dec): B the rough-sawn, warmer test renders where they exist
 // (public/dev/home/mark-w, inner-w, home/cats-w), A the renders as they were
-const globals = { lc: 'C', ty: '1', wd: 'B' };
+// pic: how a product's pictures sit on its page (2026-12-15): B each view in a light box, S seamless on the white page
+const globals = { lc: 'C', ty: '1', wd: 'B', pic: 'B' };
 // the same variable font under a second name that is always condensed (the font-stretch descriptor clamps the width
 // axis), so headings can say font-family: var(--f-cond) without each rule also setting font-stretch
 const faces = `@font-face{font-family:'PE Zalando Cond';font-style:normal;font-display:swap;font-weight:200 900;font-stretch:75%;src:url(${zCond}) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`;

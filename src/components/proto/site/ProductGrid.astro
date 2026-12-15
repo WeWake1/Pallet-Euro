@@ -3,14 +3,19 @@
 // pallets section", i.e. round 1's Showroom grid), drawn in look D: square edges, the code in condensed capitals, name
 // and size under it. Grouped by category on the Products hub (each group links to its category page); one group, no
 // heading, on a category page.
+// No empty cells (owner, 2026-12-15: "a lot of dead spaces ... fix it"): a group of one product fills its row with two of
+// its views and a panel of words (`lede`); `cta` ends a group with an ink tile that takes the rest of the last row
+// (four, three or two cards to a row).
 import { Image } from 'astro:assets';
 import Icon from '../Icon.astro';
 import { size, type Item } from './catalogue';
 
-interface Group { name?: string; href?: string; items: Item[] }
+interface Cta { href: string; title: string; text: string }
+interface Group { name?: string; href?: string; items: Item[]; lede?: string; cta?: Cta; quote?: string }
 interface Props { groups: Group[] }
 const { groups } = Astro.props;
 const label = (p: Item) => (p.code === 'PC-1208' ? 'Pallet collar' : p.code);
+const rest = (n: number, cols: number) => cols - (n % cols || cols) || cols;   // cells left in the last row (a full row if none)
 ---
 <div class="pg">
   {groups.filter((g) => g.items.length).map((g) => (
@@ -21,16 +26,47 @@ const label = (p: Item) => (p.code === 'PC-1208' ? 'Pallet collar' : p.code);
           {g.href && <a class="more" href={g.href}>See the range <Icon name="arrow-right" size={16} /></a>}
         </div>
       )}
-      <ul class="pg-grid">
-        {g.items.map((p) => (
-          <li>
-            <a href={p.path}>
-              <span class="pic">{p.views[0] && <Image src={p.views[0]} alt={`${p.code} ${p.name}, ${size(p)}`} widths={[360, 540]} sizes="(max-width: 560px) 46vw, (max-width: 1100px) 30vw, 22vw" />}</span>
-              <span class="t"><b>{label(p)}</b><span>{p.name}</span><span class="tnum">{size(p)}</span></span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      {g.items.length === 1 ? (() => {
+        const p = g.items[0];
+        return (
+          <div class="pg-one">
+            {p.views.slice(0, 2).map((v, i) => (
+              <a class="one-pic" href={p.path} tabindex={i ? -1 : undefined} aria-hidden={i ? 'true' : undefined}>
+                <span class="pic"><Image src={v} alt={i ? '' : `${label(p)}, ${size(p)}`} widths={[360, 540]} sizes="(max-width: 760px) 46vw, (max-width: 1100px) 30vw, 22vw" /></span>
+              </a>
+            ))}
+            <div class="one-t">
+              <b>{label(p)}</b>
+              {p.name !== label(p) && <span>{p.name}</span>}
+              <span class="tnum">{size(p)}</span>
+              {g.lede && <p>{g.lede}</p>}
+              <span class="one-act">
+                <a class="more" href={p.path}>See the {label(p).toLowerCase()} <Icon name="arrow-right" size={16} /></a>
+                {g.quote && <a class="more" href={g.quote}>Request a quote <Icon name="arrow-right" size={16} /></a>}
+              </span>
+            </div>
+          </div>
+        );
+      })() : (
+        <ul class="pg-grid">
+          {g.items.map((p) => (
+            <li>
+              <a href={p.path}>
+                <span class="pic">{p.views[0] && <Image src={p.views[0]} alt={`${p.code} ${p.name}, ${size(p)}`} widths={[360, 540]} sizes="(max-width: 560px) 46vw, (max-width: 1100px) 30vw, 22vw" />}</span>
+                <span class="t"><b>{label(p)}</b><span>{p.name}</span><span class="tnum">{size(p)}</span></span>
+              </a>
+            </li>
+          ))}
+          {g.cta && (
+            <li class="cta" style={`--s4: ${rest(g.items.length, 4)}; --s3: ${rest(g.items.length, 3)}; --s2: ${rest(g.items.length, 2)}`}>
+              <a href={g.cta.href}>
+                <span class="cta-t"><b>{g.cta.title}</b><span>{g.cta.text}</span></span>
+                <span class="cta-go"><Icon name="arrow-up-right" size={44} /></span>
+              </a>
+            </li>
+          )}
+        </ul>
+      )}
     </div>
   ))}
 </div>
@@ -43,16 +79,45 @@ const label = (p: Item) => (p.code === 'PC-1208' ? 'Pallet collar' : p.code);
   .pg-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .pg-grid a { display: flex; flex-direction: column; height: 100%; background: #f2f1ee; color: var(--ink); text-decoration: none; transition: background 0.35s; }
   .pg-grid a:hover { background: #e9e7e2; }
-  .pic { display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; }
+  /* the picture fills the card's width; it grows a little under the pointer and is never cut (its white ground
+     multiplies away on the card, so nothing shows past the picture's box) */
+  .pic { display: grid; place-items: center; aspect-ratio: 4 / 3; }
   .pic :global(img) { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; transition: transform 0.9s var(--ease); }
-  .pg-grid a:hover .pic :global(img) { transform: scale(1.05); }
+  .pg-grid a:hover .pic :global(img), .one-pic:hover .pic :global(img) { transform: scale(1.05); }
   .t { display: grid; gap: 3px; padding: 2px 20px 20px; font-size: 14px; color: var(--ink-3); }
   .t b { margin-bottom: 4px; font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(24px, 2vw, 32px); line-height: 0.9; color: var(--ink); transition: color 0.3s; }
   .pg-grid a:hover .t b { color: var(--blue); }
   .t span:nth-child(2) { color: var(--ink-2); }
-  @media (max-width: 1100px) { .pg-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  /* the closing tile: ink, the rest of the last row */
+  .cta { grid-column: span var(--s4); }
+  .pg-grid .cta a { justify-content: space-between; gap: 24px; min-height: 100%; padding: 22px 20px 20px; background: var(--ink); color: #fff; }
+  .pg-grid .cta a:hover { background: var(--blue); }
+  .cta-t { display: grid; gap: 10px; }
+  .cta-t b { font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(28px, 2.4vw, 40px); line-height: 0.9; }
+  .cta-t span { max-width: 22em; font-size: 15px; line-height: 1.5; color: rgba(255, 255, 255, 0.78); }
+  .cta-go { display: grid; justify-items: end; transition: transform 0.5s var(--ease); }
+  .cta a:hover .cta-go { transform: translate(4px, -4px); }
+
+  /* a group of one: two views and the words, one row */
+  .pg-one { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .one-pic { display: grid; place-items: center; background: #f2f1ee; transition: background 0.35s; }
+  .one-pic:hover { background: #e9e7e2; }
+  .one-pic .pic { width: 100%; }
+  .one-t { grid-column: span 2; display: flex; flex-direction: column; gap: 4px; padding: 24px 28px 26px; background: #f2f1ee; font-size: 15px; color: var(--ink-3); }
+  .one-t b { margin-bottom: 6px; font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(30px, 2.8vw, 46px); line-height: 0.9; color: var(--ink); }
+  .one-t p { max-width: 30em; margin-top: 14px; font-size: 16.5px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
+  .one-act { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: auto; padding-top: 20px; }
+
+  @media (max-width: 1100px) {
+    .pg-grid, .pg-one { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cta { grid-column: span var(--s3); }
+    .one-t { grid-column: span 1; padding: 20px 22px 22px; }
+  }
   @media (max-width: 760px) {
-    .pg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pg-grid, .pg-one { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cta { grid-column: span var(--s2); }
+    .one-t { grid-column: 1 / -1; }
     .t { padding: 0 14px 16px; font-size: 13px; }
     .pg-gh .more { font-size: 14px; }
   }

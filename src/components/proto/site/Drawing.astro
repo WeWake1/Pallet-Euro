@@ -3,6 +3,9 @@
 // (src/lib/pallet-drawing.ts): front (long side), end and plan views in first-angle layout (as drawn in India and Europe:
 // the plan under the front view, the end view beside it; a pallet's two ends are alike), hidden edges
 // dashed, overall dimensions in millimetres. Line work in the brand blue on white; text in the site face.
+// Default slot: the drawing's title block, set in the empty corner under the end view, beside the plan, as on a real
+// drawing sheet (2026-12-15: no dead space round the drawing); it runs on to the right edge of the page. The drawing is
+// as wide as the page allows but never taller than the screen; on phones the words come first, the drawing under them.
 import { palletDrawing, type Rect } from '../../../lib/pallet-drawing';
 
 interface Props { recipe: string; title?: string; class?: string }
@@ -17,12 +20,14 @@ const W = M + d.L + G + d.W + 60, H = M + d.H + G + d.W + 120;
 const rect = (r: Rect, o: { x: number; y: number }) => ({ x: o.x + r.x, y: o.y + r.y, width: r.w, height: r.h });
 const sorted = (rs: Rect[]) => [...rs].sort((a, b) => Number(b.hidden) - Number(a.hidden));   // hidden first, visible on top
 const dimH = (x1: number, x2: number, y: number, t: string) => ({ x1, x2, y, t });
+const titled = Astro.slots.has('default');
+const box = `--ar: ${(W / H).toFixed(4)}; --qx: ${(side.x / W).toFixed(4)}; --qy: ${(plan.y / H).toFixed(4)}`;
 const dims = [
   { kind: 'h', ...dimH(front.x, front.x + d.L, front.y - 60, `${d.L}`) },
   { kind: 'h', ...dimH(side.x, side.x + d.W, side.y - 60, `${d.W}`) },
 ];
 ---
-<figure class:list={['drw', cls]}>
+<figure class:list={['drw', cls, { titled }]} style={titled ? box : undefined}>
   <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Technical drawing of the ${title || recipe}: front, end and plan views, ${d.L} × ${d.W} × ${d.H} mm`}>
     <g class="view">
       {sorted(d.front).map((r) => <rect class:list={['p', { h: r.hidden }]} {...rect(r, front)} />)}
@@ -51,10 +56,19 @@ const dims = [
     <text class="vl" x={side.x} y={side.y + d.H + 70}>End</text>
     <text class="vl" x={plan.x} y={plan.y + d.W + 80}>Plan, from above · hidden parts dashed · mm</text>
   </svg>
+  {titled && <figcaption class="drw-note"><slot /></figcaption>}
 </figure>
 
 <style>
   .drw { margin: 0; color: var(--blue); }
+  .titled { position: relative; container-type: inline-size; --sw: min(100cqw, 1240px, calc((100svh - 140px) * var(--ar))); }
+  .titled svg { width: var(--sw); }
+  .drw-note { position: absolute; left: calc(var(--sw) * var(--qx)); top: calc(var(--sw) / var(--ar) * var(--qy)); right: 0; color: var(--ink); }
+  @media (max-width: 900px) {
+    .titled { display: flex; flex-direction: column; gap: 28px; }
+    .titled svg { width: 100%; }
+    .drw-note { position: static; order: -1; }
+  }
   svg { display: block; width: 100%; height: auto; font-family: var(--f-text); }
   rect, line { vector-effect: non-scaling-stroke; }
   .p { fill: #fff; stroke: currentColor; stroke-width: 1.2; }
@@ -62,4 +76,9 @@ const dims = [
   .dim line { stroke: var(--ink-3); stroke-width: 0.9; }
   .dim text { fill: var(--ink); font-size: 44px; font-weight: 650; font-variant-numeric: tabular-nums; }
   .vl { fill: var(--ink-3); font-size: 36px; font-weight: 600; letter-spacing: 0.02em; }
+  /* phones: the drawing is a phone wide, so its figures are drawn larger to stay readable */
+  @media (max-width: 560px) {
+    .dim text { font-size: 84px; }
+    .vl { font-size: 60px; letter-spacing: 0; }
+  }
 </style>

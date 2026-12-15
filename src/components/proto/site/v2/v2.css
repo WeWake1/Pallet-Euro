@@ -42,6 +42,9 @@ html[data-variant="D"] .v2 .hx[data-media="scene"] .h-media img { width: 100%; h
 html[data-variant="D"] .v2 .hx[data-media="scene"]::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(4, 16, 48, 0) 30%, rgba(4, 16, 48, 0.66)); }
 html[data-variant="D"] .v2 .hx[data-media="object"] .h-media { left: 42%; right: -2%; display: grid; place-items: center; }
 html[data-variant="D"] .v2 .hx[data-media="object"] .h-media img { width: 100%; }
+/* catalogue renders (white ground) fit the band whole: never wider than the screen, never cropped (2026-12-15) */
+html[data-variant="D"] .v2 .hx[data-white] .h-media { right: 0; display: block; }
+html[data-variant="D"] .v2 .hx[data-white] .h-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 html[data-variant="D"] .v2 .hx[data-white] .h-media img { mix-blend-mode: multiply; filter: brightness(1.04); }
 html[data-variant="D"] .v2 .hx[data-white] { background: #f1f0ed; color: var(--ink); }
 html[data-variant="D"] .v2 .hx .h-copy { position: relative; z-index: 1; max-width: 1180px; }
@@ -99,7 +102,9 @@ html[data-variant="F"] .v2 .bx .bx-sub { color: var(--ink-2); }
 html[data-variant="F"] .v2 .bx .h-act { justify-content: center; }
 
 /* ================= items ================= */
-.v2 .ix { padding: 110px var(--pad); }
+.v2 .ix { padding: 96px var(--pad); }
+/* two sets of tiles in a row (a category's range, then its guides): one gap between them, not two */
+.v2 .ix + .ix:not([data-kind="views"]) { padding-top: 16px; }
 .v2 .ix-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 38px; }
 .v2 .ix-head h2 { text-wrap: balance; }
 .v2 .ix-list a { position: relative; display: block; color: var(--ink); text-decoration: none; }
@@ -123,13 +128,23 @@ html[data-variant="D"] .v2 .ix[data-kind="guides"] .ix-pic .gd { background: #ff
 html[data-variant="D"] .v2 .ix-t { position: absolute; left: 22px; right: 22px; bottom: 20px; }
 html[data-variant="D"] .v2 .ix-t b { font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(28px, 2.6vw, 44px); line-height: 0.92; }
 html[data-variant="D"] .v2 .ix-list a[data-lead] .ix-t span { color: rgba(255, 255, 255, 0.75); }
-html[data-variant="D"] .v2 .ix[data-kind="views"] .ix-list a { aspect-ratio: 4 / 3; background: #fff; }
 html[data-variant="D"] .v2 .ix-list a[data-tone="ink"] { background: var(--ink); color: #fff; }
 html[data-variant="D"] .v2 .ix-list a[data-tone="ink"] .ix-t span { color: rgba(255, 255, 255, 0.7); }
 html[data-variant="D"] .v2 .ix-pic:has(.ix-arrow) { place-items: start; padding: 26px; }
 .v2 .ix-arrow { display: grid; transition: transform 0.6s var(--ease); }
 .v2 .ix-list a:hover .ix-arrow { transform: rotate(45deg); }
-html[data-variant="D"] .v2 .ix[data-kind="views"] .ix-pic { inset: 0; }
+/* a catalogue render (white ground) fills the top 4:3 of its tile exactly: the whole pallet and its shadow, no crop */
+html[data-variant="D"] .v2 .ix-pic[data-white] { inset: 0 0 auto 0; aspect-ratio: 4 / 3; overflow: visible; }
+html[data-variant="D"] .v2 .ix-pic[data-white] img { width: 100%; height: 100%; object-fit: contain; }
+/* the product's other views, all in one row under the page head (owner, 2026-12-15: no cut-off pictures, no empty
+   cells). Gallery switch (html[data-pic]): B each view in a box, S seamless on the page, as before */
+html[data-variant="D"] .v2 .ix[data-kind="views"] { padding: 8px var(--pad) 0; }
+html[data-variant="D"] .v2 .ix[data-kind="views"] .ix-list { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); }
+html[data-variant="D"] .v2 .ix[data-kind="views"] .ix-list a { aspect-ratio: 4 / 3; background: #f2f1ee; }
+html[data-variant="D"] .v2 .ix[data-kind="views"] .ix-pic { inset: 0; aspect-ratio: auto; }
+html[data-pic="S"] .v2 .ix[data-kind="views"] { padding-top: 40px; }
+html[data-pic="S"] .v2 .ix[data-kind="views"] .ix-list a { background: none; }
+html[data-pic="S"] .v2 .ix[data-kind="views"] .ix-pic { overflow: visible; }
 /* E: big pictures */
 html[data-variant="E"] .v2 .ix-head h2 { font-size: clamp(40px, 4.8vw, 82px); line-height: 0.98; font-weight: 600; letter-spacing: -0.045em; }
 html[data-variant="E"] .v2 .ix-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 28px; }
@@ -160,9 +175,18 @@ html[data-variant="F"] .v2 .ix-t b { font-size: clamp(22px, 2vw, 30px); letter-s
 html[data-variant="D"] .v2 .sx { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 78vh; }
 html[data-variant="D"] .v2 .sx[data-flip] .sx-media { order: 2; }
 html[data-variant="D"] .v2 .sx-media { position: relative; overflow: hidden; background: #efeeeb; }
-html[data-variant="D"] .v2 .sx-media[data-pad] { display: grid; place-items: center; padding: 6%; background: #fff; }
+html[data-variant="D"] .v2 .sx-media[data-pad] { display: grid; place-items: center; padding: 64px var(--pad); background: #fff; }
 html[data-variant="D"] .v2 .sx-media[data-pad] img, html[data-variant="D"] .v2 .sx-media[data-pad] svg { height: auto; }
 html[data-variant="D"] .v2 .sx-copy { display: flex; flex-direction: column; justify-content: center; padding: 80px var(--pad); }
+/* a drawing or an object (pad): the section is as tall as what it holds and the drawing fills its column (owner,
+   2026-12-15: no dead space; the forced 78vh left wide empty areas round small drawings). wide: media 3/5, text 2/5 */
+html[data-variant="D"] .v2 .sx[data-pad] { min-height: 0; }
+html[data-variant="D"] .v2 .sx[data-pad] .sx-copy { padding: 64px var(--pad); }
+html[data-variant="D"] .v2 .sx[data-wide] { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+html[data-variant="D"] .v2 .sx[data-wide][data-flip] { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+/* Pictures switch, B: a product picture in a split sits in a light box like every other product picture */
+html[data-variant="D"][data-pic="B"] .v2 .sx-media[data-pad]:has(> img) { background: #f2f1ee; }
+html[data-variant="D"][data-pic="B"] .v2 .sx-media[data-pad] > img { mix-blend-mode: multiply; }
 html[data-variant="D"] .v2 .sx-copy h2 { font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(44px, 5vw, 88px); line-height: 0.88; color: var(--blue); }
 html[data-variant="E"] .v2 .sx { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: center; padding: 110px var(--pad); }
 html[data-variant="E"] .v2 .sx[data-flip] .sx-media { order: 2; }
@@ -178,7 +202,7 @@ html[data-variant="F"] .v2 .sx-copy h2 { font-size: clamp(36px, 4.4vw, 76px); li
 html[data-variant="F"] .v2 .sx-copy .h-act { justify-content: center; }
 
 /* ================= list ================= */
-.v2 .lx { padding: 110px var(--pad); }
+.v2 .lx { padding: 96px var(--pad); }
 .v2 .lx-head h2 { text-wrap: balance; }
 .v2 .lx-head p { margin-top: 16px; max-width: 34em; font-size: 18px; line-height: 1.6; color: var(--ink-2); }
 .v2 .lx-dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
@@ -189,6 +213,8 @@ html[data-variant="D"] .v2 .lx-dl { display: grid; grid-template-columns: repeat
 html[data-variant="D"] .v2 .lx-dl div { flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px 0 20px; border-top: 2px solid var(--ink); }
 html[data-variant="D"] .v2 .lx-dl dt { font-size: 12px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
 html[data-variant="D"] .v2 .lx-dl dd { text-align: left; font-family: var(--cond); font-weight: 800; font-size: clamp(26px, 2.4vw, 40px); line-height: 1; }
+/* an odd last row takes both columns (no empty half row) */
+html[data-variant="D"] .v2 .lx-dl div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 html[data-variant="E"] .v2 .lx { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; }
 html[data-variant="E"] .v2 .lx-head h2 { font-size: clamp(36px, 3.8vw, 64px); line-height: 1; font-weight: 600; letter-spacing: -0.04em; }
 html[data-variant="E"] .v2 .lx-dl { border-top: 1px solid var(--line); }
@@ -211,20 +237,33 @@ html[data-variant="F"] .v2 .lx > :last-child:not(.lx-dl):not(.lx-head) { width: 
   html[data-variant="E"] .v2 .sx { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 80px var(--pad); }
   html[data-variant="E"] .v2 .sx[data-flip] .sx-media { order: 0; }
 }
+/* tablets, two tiles to a row: an odd last tile takes the whole row, its picture on the right (no empty cell) */
+@media (min-width: 561px) and (max-width: 1100px) {
+  html[data-variant="D"] .v2 .ix:not([data-kind="views"]) .ix-list li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  html[data-variant="D"] .v2 .ix:not([data-kind="views"]) .ix-list li:last-child:nth-child(odd) a { aspect-ratio: 2.4 / 1; }
+  html[data-variant="D"] .v2 .ix:not([data-kind="views"]) .ix-list li:last-child:nth-child(odd) .ix-pic { inset: 6% 3% 6% 46%; aspect-ratio: auto; }
+  html[data-variant="D"] .v2 .ix:not([data-kind="views"]) .ix-list li:last-child:nth-child(odd) .ix-pic img { width: 100%; height: 100%; object-fit: contain; }
+  html[data-variant="D"] .v2 .ix:not([data-kind="views"]) .ix-list li:last-child:nth-child(odd) .ix-pic .gd { width: auto; height: 100%; max-width: 100%; }
+  html[data-variant="D"] .v2 .ix:not([data-kind="views"]) .ix-list li:last-child:nth-child(odd) .ix-t { right: 56%; }
+}
 @media (max-width: 900px) {
   html[data-variant="D"] .v2 .hx { min-height: 74svh; padding-bottom: 40px; }
   html[data-variant="D"] .v2 .hx[data-media="object"] { flex-direction: column; justify-content: flex-end; min-height: 0; padding-top: 28px; }
   html[data-variant="D"] .v2 .hx[data-media="object"] .h-media { position: relative; left: auto; right: auto; inset: auto; width: 112%; margin: 0 -6%; }
   html[data-variant="D"] .v2 .hx[data-media="object"] .h-copy { max-width: none; }
+  html[data-variant="D"] .v2 .hx[data-white][data-media="object"] .h-media { width: calc(100% + 2 * var(--pad)); margin: 0 calc(-1 * var(--pad)); aspect-ratio: 4 / 3; }
   html[data-variant="E"] .v2 .hx .h-copy { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
   html[data-variant="E"] .v2 .hx .h-title, html[data-variant="E"] .v2 .hx .h-lede, html[data-variant="E"] .v2 .hx .h-act { grid-column: 1; grid-row: auto; }
   html[data-variant="E"] .v2 .hx[data-media="scene"] .h-media { aspect-ratio: 4 / 3; border-radius: 20px; }
   html[data-variant="F"] .v2 .hx[data-media="scene"] .h-media { aspect-ratio: 4 / 3; }
-  html[data-variant="D"] .v2 .sx { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  html[data-variant="D"] .v2 .sx, html[data-variant="D"] .v2 .sx[data-wide], html[data-variant="D"] .v2 .sx[data-wide][data-flip] { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   html[data-variant="D"] .v2 .sx[data-flip] .sx-media { order: 0; }
   html[data-variant="D"] .v2 .sx-media { aspect-ratio: 4 / 3; }
   html[data-variant="D"] .v2 .sx-media[data-pad] { aspect-ratio: auto; }
   html[data-variant="D"] .v2 .sx-copy { padding: 56px var(--pad); }
+  html[data-variant="D"] .v2 .sx[data-pad] .sx-media { order: 2; padding: 0 var(--pad) 56px; }
+  html[data-variant="D"] .v2 .sx[data-pad] .sx-copy { padding: 56px var(--pad) 28px; }
+  html[data-variant="D"][data-pic="B"] .v2 .sx[data-pad] .sx-media:has(> img) { padding: 24px var(--pad); margin: 0 var(--pad) 56px; }
   html[data-variant="D"] .v2 .lx-dl { grid-template-columns: minmax(0, 1fr); }
   html[data-variant="E"] .v2 .ix-list { grid-template-columns: minmax(0, 1fr); }
   html[data-variant="F"] .v2 .ix-list li { flex-basis: 78vw; }
@@ -233,6 +272,8 @@ html[data-variant="F"] .v2 .lx > :last-child:not(.lx-dl):not(.lx-head) { width: 
 }
 @media (max-width: 560px) {
   html[data-variant="D"] .v2 .ix-list { grid-template-columns: minmax(0, 1fr); }
+  html[data-variant="D"] .v2 .ix[data-kind="views"] .ix-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-variant="D"] .v2 .ix[data-kind="views"] .ix-list li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
   html[data-variant="E"] .v2 .ix[data-kind="products"] .ix-list { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .v2 [data-drift] { transform: none !important; } }

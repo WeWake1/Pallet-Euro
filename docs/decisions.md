@@ -2,6 +2,38 @@
 
 Owner answers, newest first. Never re-ask anything answered here.
 
+## 2026-12-15 (product pictures cut off, shadow edges, dead space)
+
+The owner sent five screenshots of the prototype (EPAL 1, a CP pallet and the pallet collar product pages; the drawing and container sections) and asked:
+
+| # | Instruction |
+|---|---|
+| 190 | **"The products are being cut off and go out of the intended box. Fix that. And at times you can see that the shadow of the product is also being abruptly cut off, exposing the box in which the product image is. Either create an actual box or just keep it seamless as it is right now and fix it. Plus there is a lot of dead spaces at places, find them all out and fix it."** |
+
+What Claude found and built (2026-12-15):
+- **Cut-off pictures (CSS).** Tiles drew each render at 112 % of the tile's width inside a box that clips; the phone page head drew it at 112 % too, and the computer head ran it 2 % off the screen. Now a catalogue render is never wider than its box and never cropped: it fills the top 4:3 of its tile or the head band whole (`object-fit: contain`), and it no longer gets cut when it grows under the pointer (its white ground multiplies away on the tile, so the box may let it out).
+- **Shadow edges (the renders).** The renders' white ground is not pure white at the frame edge: a faint dotted line along the top of most views, the floor's gradient, and view 3's shadow running off the left edge (the collar stack's off the bottom). On the white page that showed the picture's rectangle. New `tools/render/fade_edges.mjs` fades floor and shadow to pure white before the frame edge and leaves the pallet itself alone (anything with colour or real darkness, with a margin round it). Run in place on all 139 catalogue renders (every edge now exactly white; 12.8 → 11.8 MB; only faded shadow changed) and added to `render_all.py`, so every future render comes out clean.
+- **Box or seamless: both, on a switch.** New global switch **"Pictures"** on every prototype page (`?pic=B|S`, kept while browsing): **B "In a box"** (the default): each view of the product in a light grey box, like the product cards; **S "Seamless"**: on the white page, as before, now without edges. Asked: #191.
+- **Dead space, found and fixed:**
+  - Product pages: the other four views (three for the collar) sit in **one row** right under the page head (they were three to a row, leaving an orphan and two empty cells); two by two on phones.
+  - Product pages, "The drawing.": the section no longer fills 78 % of the screen round a small drawing. The drawing is as wide as the page allows (never taller than the screen), and the heading and text sit in its empty corner, under the end view and beside the plan, like the title block of a drawing sheet. On phones the words come first; the drawing's figures are drawn larger there to stay readable.
+  - Product pages, the container section: one 40-foot plan in half the width (about 130 px high) became **all three floors drawn to one scale** (20-foot, 40-foot, 45-foot pallet-wide, each with its count), in three fifths of the width. A line says the 40-foot high cube has the same floor as the 40-foot (same inside length and width in `src/lib/containers.ts`).
+  - Product pages, the specification: an odd last row spans both columns; the collar's empty "Blocks: —" row is gone.
+  - EPAL category: the three separate EPAL 1 / 2 / 3 lists (each half empty) became **one table, "EPAL 1, 2 and 3, side by side."** (length × width, height, safe working load, bottom pallet of a stack, weight, boards · blocks · nails; same EPAL figures; column heads link to the product pages).
+  - Category pages: **three guides each** (used, made-to-size, compressed and collar had two in a row of three). Added: used + "EPAL 1, 2 or 3"; made to size + "EPAL 1, 2 or 3"; compressed + "Euro pallets in a container"; collars + "ISPM 15 and the HT mark".
+  - Products hub and the collar page: a group of **one product** (the collar: one card and three empty cells) now fills its row: two of its views (one collar, three stacked) and a panel with its size, its line and two links. The made-to-size group (15 cards) **ends with an ink tile "Your own size."** (to the quote form), which takes the rest of the last row at any width.
+  - Guides page: the first guide is **two columns wide and two rows high**, so the six guides fill three rows of three (the last row had one guide and two empty cells); on tablets an odd guide left at the end takes the whole row.
+  - Tablets: an odd last tile (related pallets, guides) takes the whole row, picture on the right.
+  - Spacing: tiles and lists 110 → 96 px; two sets of tiles in a row (range, then guides) get one gap, not two; the EPAL table sits close under the range.
+  - Checked and left as they are (normal section spacing, no empty cells): home, About, Contact, Certifications, Privacy, "Others", the guide pages.
+- Checked at 1470, 1000 and 390 px in both picture modes: 0 console errors, 0 sideways overflow on every page; `npm run check` 0 errors. Nothing committed or pushed (#186).
+
+Open questions (asked 2026-12-15):
+
+191. Pictures: B "In a box" for every product picture (each view in a light grey box, the same as the product cards and the page head)? (Recommended: yes. It reads as a catalogue, holds up on any screen, and gives the views a clear edge to sit in; S "Seamless" stays one switch away.)
+192. The drawing's words in its empty corner, like a drawing sheet's title block? (Recommended: yes.)
+193. The rest as built: views in one row, three containers to one scale, the EPAL 1/2/3 table, three guides per category, the collar row, the "Your own size." tile, the 2-by-2 first guide? (Recommended: yes.)
+
 ## 2026-12-14, evening (answers #154–#169; seven fixes)
 
 The owner's answers to #154–#169, and seven things to fix first:

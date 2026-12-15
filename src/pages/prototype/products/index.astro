@@ -17,8 +17,12 @@ const schema = [{
   hasPart: CATEGORIES.map((c) => ({ '@type': 'CollectionPage', name: c.name, url: 'https://palleteuro.com' + categoryPath(c) })),
 }];
 const order = ['epal', 'custom', 'collar', 'used', 'compressed'];
+// no empty cells (2026-12-15): the collar group (one product) shows two views and its line; the made-to-size group ends
+// with an ink tile for the buyer's own size
 const groups = order.map((k) => CATEGORIES.find((c) => c.key === k)!).map((c) => ({
   name: c.name, href: B + categoryPath(c), items: ITEMS.filter((p) => p.category === c.key),
+  lede: c.line, quote: `${B}/contact/?about=${c.slug}`,
+  cta: c.key === 'custom' ? { href: `${B}/contact/?about=${c.slug}`, title: 'Your own size.', text: 'Send the size, the load and the quantity; we send a drawing back for you to approve.' } : undefined,
 }));
 const tiles = [
   ...CATEGORIES.map((c, i) => ({ href: B + categoryPath(c), title: c.name, meta: c.kicker, src: c.img, alt: c.alt, lead: i === 0 })),

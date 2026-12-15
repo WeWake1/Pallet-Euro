@@ -24,12 +24,13 @@ const B = '/prototype';
 const items = ITEMS.filter((i) => i.category === c.key);
 const kg = (n?: number) => (n ? n.toLocaleString('en-IN') + ' kg' : '');
 const hasFaq = FAQ.some((f) => f.on.includes(c.key));
+// three guides each, so the row of tiles is full (2026-12-15)
 const guideKeys: Record<Category['key'], string[]> = {
   epal: ['what-makes-an-epal-pallet', 'epal-1-2-3-which-euro-pallet', 'reading-the-marks-on-an-epal-pallet'],
-  used: ['reading-the-marks-on-an-epal-pallet', 'what-makes-an-epal-pallet'],
-  custom: ['ispm-15-heat-treatment', 'euro-pallets-in-a-container'],
-  compressed: ['compressed-wood-pallets-and-ispm-15', 'ispm-15-heat-treatment'],
-  collar: ['euro-pallets-in-a-container', 'what-makes-an-epal-pallet'],
+  used: ['reading-the-marks-on-an-epal-pallet', 'what-makes-an-epal-pallet', 'epal-1-2-3-which-euro-pallet'],
+  custom: ['ispm-15-heat-treatment', 'euro-pallets-in-a-container', 'epal-1-2-3-which-euro-pallet'],
+  compressed: ['compressed-wood-pallets-and-ispm-15', 'ispm-15-heat-treatment', 'euro-pallets-in-a-container'],
+  collar: ['euro-pallets-in-a-container', 'ispm-15-heat-treatment', 'what-makes-an-epal-pallet'],
 };
 const guides = guideKeys[c.key].map((s) => GUIDES.find((g) => g.slug === s)!).filter(Boolean);
 const intro: Record<Category['key'], string> = {
@@ -50,6 +51,17 @@ const schema = [{
   ...(items.length ? { mainEntity: { '@type': 'ItemList', itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: `${p.code} ${p.name}`, url: 'https://palleteuro.com' + p.path.replace('/prototype', '') })) } } : {}),
 }];
 const quote = `${B}/contact/?about=${c.slug}`;
+// EPAL 1, 2 and 3 in one table (2026-12-15: three separate lists left half-empty rows); units in the row heads
+const epal = RANGE.filter((r) => r.swl);
+const cmpRows: [string, (r: (typeof RANGE)[number]) => string][] = [
+  ['Length × width, mm', (r) => `${r.L} × ${r.W}`], ['Height, mm', (r) => `${r.H}`],
+  ['Safe working load', (r) => kg(r.swl)], ['Bottom pallet of a stack, max.', (r) => kg(r.stack)],
+  ['Weight, approx.', (r) => kg(r.kg)], ['Boards · blocks · nails', (r) => `${r.boards} · ${r.blocks} · ${r.nails}`],
+];
+const pathOf = (code: string) => items.find((i) => i.code === code)?.path;
+const one = items.length === 1 ? items[0] : undefined;
+const oneLede = one && one.code === 'PC-1208' ? `A hinged wooden collar for 1200 × 800 pallets, ${one.H} mm high. Stack collars for a deeper box; fold them flat when empty.` : undefined;
+const cta = c.key === 'custom' ? { href: quote, title: 'Your own size.', text: 'Send the size, the load and the quantity; we send a drawing back for you to approve.' } : undefined;
 ---
 <Shell title={c.name} current="products" crumbs={[{ name: 'Products', href: '/products/' }, { name: c.name, href: categoryPath(c) }]} schema={schema}>
   <Head kicker={c.kicker} title={title[c.key]} lede={intro[c.key]}
@@ -65,16 +77,29 @@ const quote = `${B}/contact/?about=${c.slug}`;
   {items.length > 0 && (
     <section class="ix" id="range">
       <div class="ix-head"><h2>{items.length === 1 ? 'The collar.' : c.key === 'epal' ? 'EPAL 1, 2, 3 and CP1 to CP9.' : 'Designs to start from.'}</h2></div>
-      <ProductGrid groups={[{ items }]} />
+      <ProductGrid groups={[{ items, lede: oneLede, quote, cta }]} />
     </section>
   )}
 
-  {c.key === 'epal' && RANGE.filter((r) => r.swl).map((r) => (
-    <List heading={`${r.code}, ${r.L} × ${r.W} mm.`} rows={[
-      ['Size', `${r.L} × ${r.W} × ${r.H} mm`], ['Safe working load', kg(r.swl)], ['Bottom pallet of a stack', `max. ${kg(r.stack)}`],
-      ['Weight', `approx. ${kg(r.kg)}`], ['Boards · blocks · nails', `${r.boards} · ${r.blocks} · ${r.nails}`]]}
-      note="EPAL’s figures. Stacking on a solid, even surface." />
-  ))}
+  {c.key === 'epal' && (
+    <section class="cmp" aria-labelledby="cmp-h">
+      <h2 id="cmp-h">EPAL 1, 2 and 3, side by side.</h2>
+      <table>
+        <thead>
+          <tr>
+            <td></td>
+            {epal.map((r) => (
+              <th scope="col">{pathOf(r.code) ? <a href={pathOf(r.code)}><b>{r.code}</b><span>{r.name}</span></a> : <><b>{r.code}</b><span>{r.name}</span></>}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {cmpRows.map(([k, f]) => <tr><th scope="row">{k}</th>{epal.map((r) => <td class="tnum">{f(r)}</td>)}</tr>)}
+        </tbody>
+      </table>
+      <p class="cmp-note">EPAL’s figures. Stacking on a solid, even surface.</p>
+    </section>
+  )}
 
   {c.key === 'epal' && (
     <Split heading="Every mark, where EPAL puts it." pad flip>
@@ -108,3 +133,33 @@ const quote = `${B}/contact/?about=${c.slug}`;
     <a class="btn primary" href={quote}>Request a quote</a>
   </Band>
 </Shell>
+
+<style>
+  /* EPAL 1, 2 and 3 side by side (look D: condensed capitals, ink rules) */
+  .cmp { padding: 96px var(--pad); }
+  .ix + .cmp { padding-top: 16px; }
+  .cmp h2 { max-width: 12em; font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(44px, 5.6vw, 96px); line-height: 0.88; text-wrap: balance; }
+  .cmp table { width: 100%; margin-top: 44px; border-collapse: collapse; table-layout: fixed; }
+  .cmp thead td { width: 31%; }
+  .cmp thead th { padding: 0 16px 18px 0; text-align: left; vertical-align: bottom; }
+  .cmp thead a { display: inline-grid; gap: 6px; color: var(--ink); text-decoration: none; }
+  .cmp thead b { font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(30px, 3.2vw, 56px); line-height: 0.88; transition: color 0.3s; }
+  .cmp thead span { font-size: 14px; font-weight: 500; color: var(--ink-3); }
+  .cmp thead a:hover b { color: var(--blue); }
+  .cmp tbody tr { border-top: 1px solid var(--line); }
+  .cmp tbody tr:first-child { border-top: 2px solid var(--ink); }
+  .cmp tbody tr:last-child { border-bottom: 1px solid var(--line); }
+  .cmp tbody th { padding: 20px 24px 20px 0; text-align: left; vertical-align: baseline; font-size: 12px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+  .cmp td { padding: 16px 16px 16px 0; vertical-align: baseline; font-family: var(--cond); font-weight: 800; font-size: clamp(22px, 2.3vw, 38px); line-height: 1.05; }
+  .cmp-note { margin-top: 18px; font-size: 14px; color: var(--ink-3); }
+  @media (max-width: 760px) {
+    .cmp { padding: 72px var(--pad); }
+    .cmp table { margin-top: 32px; }
+    .cmp thead td { width: 29%; }
+    .cmp thead th { padding-right: 6px; }
+    .cmp thead b { font-size: 21px; white-space: nowrap; }
+    .cmp thead span { font-size: 11.5px; }
+    .cmp tbody th { padding: 13px 8px 13px 0; font-size: 10px; letter-spacing: 0.06em; }
+    .cmp td { padding: 12px 6px 12px 0; font-size: 15.5px; }
+  }
+</style>

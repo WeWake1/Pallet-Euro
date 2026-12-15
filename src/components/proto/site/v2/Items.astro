@@ -19,12 +19,12 @@ const { heading, more, items, kind = 'objects', id } = Astro.props;
       {more && <a class="more" href={more.href}>{more.label} <Icon name="arrow-right" size={18} /></a>}
     </div>
   )}
-  <ul class="ix-list">
+  <ul class="ix-list" style={kind === 'views' ? `--n: ${items.length}` : undefined}>
     {items.map((it) => (
       <li>
         <a href={it.href} data-lead={it.lead ? '' : undefined} data-tone={it.tone}>
           <span class="ix-pic" data-white={it.white ? '' : undefined}>
-            {it.img ? <Image src={it.img} alt={it.alt ?? ''} widths={[480, 800]} sizes="(max-width: 900px) 92vw, 36vw" />
+            {it.img ? <Image src={it.img} alt={it.alt ?? ''} widths={[480, 800]} sizes={kind === 'views' ? '(max-width: 560px) 46vw, 25vw' : '(max-width: 900px) 92vw, 36vw'} />
               : it.src ? <img src={`${it.src}.webp`} srcset={`${it.src}-sm.webp 1200w, ${it.src}.webp 1600w`} sizes="(max-width: 900px) 92vw, 36vw" width="1600" height="1200" alt={it.alt ?? ''} loading="lazy" decoding="async" />
               : it.diagram ? <GuideDiagram kind={it.diagram} /> : it.arrow ? <span class="ix-arrow"><Icon name="arrow-up-right" size={56} /></span> : null}
           </span>

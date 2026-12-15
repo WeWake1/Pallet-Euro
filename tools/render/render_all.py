@@ -8,7 +8,8 @@
 
 DEV ONLY until the EPAL licence and Pallet Euro's own HT code exist: brand.json carries the EPAL oval and the
 IN-XXX placeholder (CLAUDE.md, hard rules 2 and 6). Products and recipes: src/data/products-ambica-source.json
-(slug -> pallet recipe), geometry src/data/pallet-geometry.json. Needs cwebp (see make_small.py).
+(slug -> pallet recipe), geometry src/data/pallet-geometry.json. Needs cwebp (see make_small.py) and Node (npm ci):
+fade_edges.mjs whitens the floor and shadow before the frame edge of every view.
 """
 import argparse
 import glob
@@ -64,7 +65,10 @@ def main():
         dest = os.path.join(a.out_root, "src", "assets", "products", s)
         shutil.rmtree(dest, ignore_errors=True)
         os.makedirs(dest)
-        for png in sorted(glob.glob(os.path.join(tmp, f"{s}-[0-9].png"))):
+        pngs = sorted(glob.glob(os.path.join(tmp, f"{s}-[0-9].png")))
+        # floor and shadow fade to pure white before the frame edge, so no picture shows its rectangle (2026-12-15)
+        subprocess.run(["node", os.path.join(HERE, "fade_edges.mjs"), *pngs], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+        for png in pngs:
             v = os.path.basename(png)[:-4].rsplit("-", 1)[1]
             subprocess.run([cwebp(), "-quiet", "-q", "90", "-m", "6", png, "-o", os.path.join(dest, f"{v}.webp")], check=True)
         print(f"done {s} ({pallet[s]}) in {time.time() - t0:.0f} s", flush=True)

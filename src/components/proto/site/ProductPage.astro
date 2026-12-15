@@ -41,11 +41,15 @@ const specs: [string, string][] = [
   ...(p.entry !== '-' ? [['Entry', p.entry] as [string, string]] : []),
   ...(off ? [['Safe working load', kg(off.swl)], ['Bottom pallet of a stack', `max. ${kg(off.stack)}`], ['Weight', `approx. ${kg(off.kg)}`],
     ['Boards · blocks · nails', `${off.boards} · ${off.blocks} · ${off.nails}`]] as [string, string][] : []),
-  ['Blocks', family === 'epal' || family === 'cp' ? 'Pressed wood chips' : family === 'hard' ? 'Hardwood' : p.code === 'PC-1208' ? '—' : 'Pinewood'],
+  // a collar has no blocks: no empty "—" row (2026-12-15)
+  ...(p.code === 'PC-1208' ? [] : [['Blocks', family === 'epal' || family === 'cp' ? 'Pressed wood chips' : family === 'hard' ? 'Hardwood' : 'Pinewood'] as [string, string]]),
   ['Heat treatment', family === 'epal' || family === 'cp' ? 'ISPM 15 (HT)' : '{{ISPM 15 HT, to confirm}}'],
   ['Marks', marks],
 ];
 const fits = CONTAINERS.filter((c) => c.id !== '40hc').map((c) => ({ c, n: floorFit(c, p.L, p.W).count }));
+// the three floors drawn to one scale (the longest sets it), each with its name and count (2026-12-15)
+const span = Math.max(...fits.map((f) => f.c.L));
+const floorName: Record<string, string> = { '20': '20-foot', '40': '40-foot', '45pw': '45-foot pallet-wide' };
 const related = ITEMS.filter((i) => i.category === p.category && i.slug !== p.slug).slice(0, 3);
 const glb = `/models/${p.slug}.glb`;
 const schema = [{
@@ -68,15 +72,24 @@ const quote = `${B}/contact/?about=${p.slug}`;
 
   <List heading="Specification." rows={specs} note={off ? 'Figures: EPAL’s product page. Stacking on a solid, even surface.' : undefined} />
 
-  <Split heading="The drawing." pad>
-    <Drawing recipe={p.recipe} title={title} slot="media" />
-    <p>Drawn from the same geometry we build the pallet from: front, end and plan, in millimetres. Hidden parts dashed.</p>
-  </Split>
+  <section class="dwg" aria-labelledby="dwg-h">
+    <Drawing recipe={p.recipe} title={title}>
+      <h2 id="dwg-h">The drawing.</h2>
+      <p>Drawn from the same geometry we build the pallet from: front, end and plan, in millimetres. Hidden parts dashed.</p>
+    </Drawing>
+  </section>
 
   {p.code !== 'PC-1208' && (
-    <Split heading={`${fits[0].n} in a 20-foot. ${fits[1].n} in a 40-foot.`} pad flip>
-      <ContainerPlan id="40" L={p.L} W={p.W} slot="media" />
-      <p>On the floor, one tier, in the standard layout; {fits[2].n} in a 45-foot pallet-wide. No allowance for door clearance or overhang.</p>
+    <Split heading={`${fits[0].n} in a 20-foot. ${fits[1].n} in a 40-foot.`} pad flip wide>
+      <div class="floors" slot="media">
+        {fits.map(({ c, n }) => (
+          <figure>
+            <figcaption><b class="tnum">{n}</b> in a {floorName[c.id] ?? c.name}</figcaption>
+            <ContainerPlan id={c.id} L={p.L} W={p.W} span={span} />
+          </figure>
+        ))}
+      </div>
+      <p>One tier on the floor, in the standard layout. The three containers are drawn to one scale, doors on the right; a 40-foot high cube has the same floor as a 40-foot. No allowance for door clearance or overhang.</p>
     </Split>
   )}
 
@@ -124,6 +137,14 @@ const quote = `${B}/contact/?about=${p.slug}`;
 
 <style>
   .three { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+  .dwg { padding: 24px var(--pad) 64px; }
+  .dwg h2 { font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(44px, 5vw, 88px); line-height: 0.88; color: var(--blue); text-wrap: balance; }
+  .dwg p { max-width: 26em; margin-top: 18px; font-size: 18px; line-height: 1.65; color: var(--ink-2); text-wrap: pretty; }
+  .floors { display: grid; gap: 26px; }
+  .floors figure { margin: 0; }
+  .floors figcaption { margin-bottom: 8px; font-size: 13px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+  .floors figcaption b { margin-right: 4px; font-family: var(--cond); font-size: 26px; font-weight: 850; letter-spacing: 0; color: var(--blue); }
+  @media (max-width: 900px) { .dwg { padding: 56px var(--pad); } }
   .mv-box { position: fixed; inset: 0; z-index: 70; display: grid; background: rgba(250, 250, 248, 0.97); }
   .mv-box[hidden] { display: none; }
   .mv-box :global(model-viewer) { width: 100%; height: 100%; }
