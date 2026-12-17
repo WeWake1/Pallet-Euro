@@ -28,6 +28,8 @@
   .v2 .ix, .v2 .lx, .v2 .bx { padding-top: 64px; padding-bottom: 64px; }
   .v2 .ix-head { margin-bottom: 26px; }
   html[data-variant="D"] .v2 .ix-head h2, html[data-variant="D"] .v2 .lx-head h2 { font-size: clamp(40px, 12.4vw, 56px); }
+  /* "SPECIFICATION." is about 8.2 times the font size wide: it shrinks to fit instead of running off the screen */
+  html[data-variant="D"] .v2 .lx-head h2 { font-size: min(clamp(40px, 12.4vw, 56px), calc((100vw - 2 * var(--pad)) / 8.4)); }
   html[data-variant="D"] .v2 .bx .bx-big { font-size: clamp(42px, 13vw, 60px); }
   .v2 .bx .bx-sub, .v2 .lx-head p, .v2 .sx-copy p { font-size: 17px; }
 

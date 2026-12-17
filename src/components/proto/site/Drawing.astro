@@ -21,6 +21,9 @@ const rect = (r: Rect, o: { x: number; y: number }) => ({ x: o.x + r.x, y: o.y +
 const sorted = (rs: Rect[]) => [...rs].sort((a, b) => Number(b.hidden) - Number(a.hidden));   // hidden first, visible on top
 const dimH = (x1: number, x2: number, y: number, t: string) => ({ x1, x2, y, t });
 const titled = Astro.slots.has('default');
+// the geometry's X runs along the top boards, so the front view is the long side only when L > W (not on EPAL 2, CP6,
+// CP7, PW-02, HW-01, HW-04 or GMA): name each view after the side it shows (2026-12-17)
+const views = d.L > d.W ? { front: 'Front (long side)', side: 'End' } : d.L < d.W ? { front: 'Front (short side)', side: 'Side (long side)' } : { front: 'Front', side: 'Side' };
 const box = `--ar: ${(W / H).toFixed(4)}; --qx: ${(side.x / W).toFixed(4)}; --qy: ${(plan.y / H).toFixed(4)}`;
 const dims = [
   { kind: 'h', ...dimH(front.x, front.x + d.L, front.y - 60, `${d.L}`) },
@@ -52,15 +55,15 @@ const dims = [
       <line x1={front.x - 80} x2={front.x + 20} y1={front.y + d.H} y2={front.y + d.H} />
       <text x={front.x - 76} y={front.y + d.H / 2 + 12} text-anchor="end">{d.H}</text>
     </g>
-    <text class="vl" x={front.x} y={front.y + d.H + 70}>Front (long side)</text>
-    <text class="vl" x={side.x} y={side.y + d.H + 70}>End</text>
+    <text class="vl" x={front.x} y={front.y + d.H + 70}>{views.front}</text>
+    <text class="vl" x={side.x} y={side.y + d.H + 70}>{views.side}</text>
     <text class="vl" x={plan.x} y={plan.y + d.W + 80}>Plan, from above · hidden parts dashed · mm</text>
   </svg>
   {titled && <figcaption class="drw-note"><slot /></figcaption>}
 </figure>
 
 <style>
-  .drw { margin: 0; color: var(--blue); }
+  .drw { margin: 0; color: var(--accent); }
   .titled { position: relative; container-type: inline-size; --sw: min(100cqw, 1240px, calc((100svh - 140px) * var(--ar))); }
   .titled svg { width: var(--sw); }
   .drw-note { position: absolute; left: calc(var(--sw) * var(--qx)); top: calc(var(--sw) / var(--ar) * var(--qy)); right: 0; color: var(--ink); }

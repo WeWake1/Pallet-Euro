@@ -2,12 +2,14 @@
 // PROTOTYPE: a floating bar with several switches, each bound to a URL parameter and an attribute on <html>
 // (?entrance=C -> html[data-entrance="C"]). The layout sets the attributes before first paint (Proto `params`).
 // Keys: ← → change the first switch, Shift + ← → the second. Not part of any design.
-interface Switch { param: string; label: string; options: { key: string; name: string }[]; global?: boolean }
+import PALETTES from '../../data/palettes.json';
+interface Switch { param: string; label: string; options: { key: string; name: string }[]; global?: boolean; menu?: boolean }
 interface Props { switches: Switch[]; replay?: string }
 const { switches: own, replay = '' } = Astro.props;
 // on every page, after the page's own switches: kept while browsing (Proto.astro reads them before first paint)
 const GLOBALS: Switch[] = [
-  { param: 'lc', label: 'Logo', global: true, options: [{ key: 'C', name: 'CAPITALS' }, { key: 'T', name: 'Title case' }] },
+  // the owner's palettes (2026-12-17; ★ = on their shortlist): a list to pick from, as well as the arrows
+  { param: 'pal', label: 'Colours', global: true, menu: true, options: PALETTES },
   { param: 'ty', label: 'Type', global: true, options: [{ key: '1', name: 'Urbanist + Sofia' }, { key: '2', name: 'Zalando family' }, { key: '3', name: 'IBM Plex Sans (your guideline)' }] },
   { param: 'wd', label: 'Wood', global: true, options: [{ key: 'B', name: 'Rough-sawn, warmer (new)' }, { key: 'A', name: 'Smooth (as before)' }] },
   { param: 'pic', label: 'Pictures', global: true, options: [{ key: 'B', name: 'In a box (new)' }, { key: 'S', name: 'Seamless' }] },
@@ -22,7 +24,9 @@ const switches = [...own, ...GLOBALS];
     <div class="row" data-param={s.param}>
       <span class="lab">{s.label}</span>
       <button type="button" data-dir="-1" aria-label={`Previous ${s.label}`}>←</button>
-      <span class="cur" data-cur>{s.options[0].key} · {s.options[0].name}</span>
+      {s.menu
+        ? <select data-sel aria-label={s.label}>{s.options.map((o) => <option value={o.key}>{o.key} · {o.name}</option>)}</select>
+        : <span class="cur" data-cur>{s.options[0].key} · {s.options[0].name}</span>}
       <button type="button" data-dir="1" aria-label={`Next ${s.label}`}>→</button>
     </div>
   ))}
@@ -35,12 +39,11 @@ const switches = [...own, ...GLOBALS];
   const label = (s) => {
     const k = html.dataset[s.param];
     const o = s.options.find((x) => x.key === k) || s.options[0];
-    rows.find((r) => r.dataset.param === s.param).querySelector('[data-cur]').textContent = o.key + ' · ' + o.name;
+    const row = rows.find((r) => r.dataset.param === s.param);
+    const sel = row.querySelector('[data-sel]');
+    if (sel) sel.value = o.key; else row.querySelector('[data-cur]').textContent = o.key + ' · ' + o.name;
   };
-  const go = (s, dir) => {
-    const keys = s.options.map((o) => o.key);
-    const i = Math.max(0, keys.indexOf(html.dataset[s.param]));
-    const k = keys[(i + dir + keys.length) % keys.length];
+  const set = (s, k) => {
     html.dataset[s.param] = k;
     if (s.global) { try { sessionStorage.setItem('pe-g-' + s.param, k); } catch (e) {} }
     const u = new URL(location.href);
@@ -50,10 +53,18 @@ const switches = [...own, ...GLOBALS];
     window.dispatchEvent(new CustomEvent('switch:' + s.param, { detail: k }));
     window.dispatchEvent(new CustomEvent('variant:shown', { detail: k }));
   };
+  const go = (s, dir) => {
+    const keys = s.options.map((o) => o.key);
+    const i = Math.max(0, keys.indexOf(html.dataset[s.param]));
+    set(s, keys[(i + dir + keys.length) % keys.length]);
+  };
   switches.forEach((s) => {
     label(s);
-    rows.find((r) => r.dataset.param === s.param).querySelectorAll('button').forEach((b) =>
+    const row = rows.find((r) => r.dataset.param === s.param);
+    row.querySelectorAll('button').forEach((b) =>
       b.addEventListener('click', (e) => { e.stopPropagation(); go(s, Number(b.dataset.dir)); }));
+    const sel = row.querySelector('[data-sel]');
+    if (sel) sel.addEventListener('change', () => set(s, sel.value));
   });
   // phones: the switches fold into one button (2026-12-15)
   const tog = document.querySelector('#proto-picker [data-tog]');
@@ -82,6 +93,7 @@ const switches = [...own, ...GLOBALS];
   .lab { padding: 0 2px 0 8px; opacity: 0.55; }
   button { width: 28px; height: 28px; border-radius: 999px; background: #fff; color: #111; font: inherit; font-size: 14px; cursor: pointer; }
   .cur { min-width: 9.5em; text-align: center; }
+  select { height: 28px; max-width: 17em; padding: 0 8px; border: 0; border-radius: 999px; background: #2a2a2a; color: #fff; font: inherit; cursor: pointer; }
   .again { width: auto; padding: 0 12px; background: #2f5bea; color: #fff; }
   .tog { display: none; }
   @media (max-width: 640px) {

@@ -194,7 +194,7 @@ const R = (r: Rect | { x: number; y: number; w: number; h: number }, k = 1, ox =
 </svg>
 
 <style>
-  .gd { display: block; width: 100%; height: auto; color: var(--blue); font-family: var(--f-text); }
+  .gd { display: block; width: 100%; height: auto; color: var(--accent); font-family: var(--f-text); }
   .gd :global(rect), .gd :global(path), .gd :global(line) { vector-effect: non-scaling-stroke; }
   .part { fill: #fff; stroke: currentColor; stroke-width: 1.25; }
   .part.fill, .fill { fill: var(--blue-soft); }
@@ -210,8 +210,8 @@ const R = (r: Rect | { x: number; y: number; w: number; h: number }, k = 1, ox =
   .press.upper { fill: rgba(255, 255, 255, 0.82); }
   .iso { stroke: currentColor; stroke-width: 1; stroke-linejoin: round; }
   .iso.top { fill: #fff; }
-  .iso.front { fill: #e9effb; }
-  .iso.side { fill: #d6e1f6; }
+  .iso.front { fill: color-mix(in srgb, var(--accent) 9%, #fff); }
+  .iso.side { fill: color-mix(in srgb, var(--accent) 18%, #fff); }
   text { fill: var(--ink-2); font-size: 14px; font-weight: 550; letter-spacing: 0.01em; }
   text.b { fill: var(--ink); font-weight: 700; }
   text.cap { fill: var(--ink-3); font-size: 13px; }

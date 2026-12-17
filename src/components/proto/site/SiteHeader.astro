@@ -5,7 +5,7 @@
 import Logo from '../Logo.astro';
 import Icon from '../Icon.astro';
 import { CATEGORIES, OTHERS, categoryPath } from '../../../data/categories';
-import { SITE, isPlaceholder } from '../../../data/site';
+import { SITE, telHref, whatsappHref, mailHref } from '../../../data/site';
 
 interface Props { base?: string; current?: string; overlay?: boolean }
 const { base = '/prototype', current = '', overlay = false } = Astro.props;
@@ -21,10 +21,9 @@ const cats = [...CATEGORIES.map((c) => ({ href: base + categoryPath(c), name: c.
   { href: `${base}/products/${OTHERS.slug}/`, name: OTHERS.name, k: 'Plastic pallets · strapping · film', img: undefined }];
 // phones (2026-12-15): the menu also carries the three ways to reach us; placeholders lead to the contact page until the
 // owner sends the numbers (hard rule 4)
-const contactHref = base + '/contact/';
-const tel = isPlaceholder(SITE.phone) ? contactHref : 'tel:' + SITE.phone.replace(/[^\d+]/g, '');
-const wa = SITE.whatsapp ? `https://wa.me/${SITE.whatsapp}` : contactHref;
-const mail = isPlaceholder(SITE.email) ? contactHref : 'mailto:' + SITE.email;
+const tel = telHref();
+const wa = whatsappHref();
+const mail = mailHref();
 ---
 <header class:list={['sh', { overlay }]}>
   <Logo href={base + '/'} />
@@ -58,71 +57,84 @@ const mail = isPlaceholder(SITE.email) ? contactHref : 'mailto:' + SITE.email;
       </nav>
       <div class="s-talk">
         <p class="s-lbl">Talk to us</p>
-        <a href={tel}><Icon name="phone" size={22} /><span>Call</span><mark>{SITE.phone}</mark></a>
-        <a href={wa}><Icon name="whatsapp-logo" size={22} /><span>WhatsApp</span><mark>{'{{WhatsApp}}'}</mark></a>
-        <a href={mail}><Icon name="envelope-simple" size={22} /><span>Email</span><mark>{SITE.email}</mark></a>
+        <a href={tel}><Icon name="phone" size={22} /><span>Call</span><b class="v tnum">{SITE.phone}</b></a>
+        <a href={wa} rel="noopener"><Icon name="whatsapp-logo" size={22} /><span>WhatsApp</span><b class="v tnum">{SITE.phone}</b></a>
+        <a href={mail}><Icon name="envelope-simple" size={22} /><span>Email</span><b class="v">{SITE.email}</b></a>
       </div>
       <a class="btn primary s-quote" href={base + '/contact/'}>Request a quote</a>
     </div>
   </details>
+  <span class="read" aria-hidden="true" data-read></span>
 </header>
 
+<script>
+  // APC ideas (#200): the reading line, computers only. Where the browser can tie an animation to the scroll, the CSS
+  // does it; elsewhere this keeps --read (0..1) in step with the page.
+  const line = document.querySelector<HTMLElement>('[data-read]');
+  if (line && !CSS.supports('animation-timeline: scroll()')) {
+    let raf = 0;
+    const set = () => { raf = 0; const h = document.documentElement.scrollHeight - innerHeight; line.style.setProperty('--read', String(h > 0 ? Math.min(1, scrollY / h) : 0)); };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(set); }, { passive: true });
+    set();
+  }
+</script>
+
 <style>
-  .sh { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 40px; height: var(--head-h); padding: 0 var(--pad); background: rgba(255, 255, 255, 0.9); backdrop-filter: saturate(1.4) blur(14px); transition: background 0.3s, box-shadow 0.3s; }
+  .sh { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 40px; height: var(--head-h); padding: 0 var(--pad); background: color-mix(in srgb, var(--paper) 90%, transparent); backdrop-filter: saturate(1.4) blur(14px); transition: background 0.3s, box-shadow 0.3s; }
   :global(html.scrolled) .sh { box-shadow: 0 1px 0 var(--line); }
   @media (min-width: 901px) { :global(html:not(.scrolled)) .sh.overlay { background: transparent; backdrop-filter: none; } }
   .nav { display: flex; align-items: center; gap: 34px; margin-left: auto; }
   .nav > a, .dd > a { display: inline-flex; align-items: center; gap: 4px; height: var(--head-h); color: var(--ink-2); font-size: 16px; font-weight: 560; text-decoration: none; transition: color 0.25s; }
-  .nav > a:hover, .dd > a:hover, .nav a[aria-current] { color: var(--blue); }
+  .nav > a:hover, .dd > a:hover, .nav a[aria-current] { color: var(--accent); }
   .dd { position: relative; }
   .dd > a :global(svg) { transition: transform 0.3s var(--ease); }
   .dd:hover > a :global(svg), .dd:focus-within > a :global(svg) { transform: rotate(180deg); }
-  .menu { position: absolute; left: -28px; top: calc(100% - 8px); width: 420px; padding: 14px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 30px 60px -30px rgba(11, 19, 36, 0.35);
+  .menu { position: absolute; left: -28px; top: calc(100% - 8px); width: 420px; padding: 14px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 30px 60px -30px color-mix(in srgb, var(--ink) 35%, transparent);
     opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity 0.25s, transform 0.35s var(--ease), visibility 0s 0.35s; }
   .dd:hover .menu, .dd:focus-within .menu { opacity: 1; visibility: visible; transform: none; transition: opacity 0.25s, transform 0.35s var(--ease); }
   .menu ul a { display: grid; gap: 3px; padding: 11px 14px; border-radius: 12px; color: var(--ink); text-decoration: none; transition: background 0.2s; }
   .menu ul a:hover { background: var(--mist); }
   .menu b { font-size: 16px; font-weight: 650; }
   .menu span { font-size: 13px; color: var(--ink-3); }
-  .menu .all { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; padding: 14px 14px 6px; border-top: 1px solid var(--line); color: var(--blue); font-weight: 650; font-size: 15px; text-decoration: none; }
+  .menu .all { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; padding: 14px 14px 6px; border-top: 1px solid var(--line); color: var(--accent); font-weight: 650; font-size: 15px; text-decoration: none; }
   .mob { display: none; }
   @media (max-width: 1100px) {
     .sh { gap: 12px; }
     .nav { display: none; }
     .sh > :global(.btn) { margin-left: auto; }
     .mob { display: block; }
-    .mob summary { display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--line); font-size: 15px; font-weight: 650; color: var(--ink); cursor: pointer; list-style: none; }
+    .mob summary { display: inline-flex; align-items: center; height: 44px; padding: 0 14px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--line); font-size: 15px; font-weight: 650; color: var(--ink); cursor: pointer; list-style: none; }
     .mob summary::-webkit-details-marker { display: none; }
-    .mob[open] summary { box-shadow: inset 0 0 0 1.5px var(--blue); color: var(--blue); }
+    .mob[open] summary { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); }
     .mob .s-c { display: none; }
     .mob[open] .s-o { display: none; }
     .mob[open] .s-c { display: inline; }
     /* the sheet: the whole screen under the header, scrolls on its own; the page behind does not move */
     .sheet { position: fixed; left: 0; right: 0; top: var(--head-h); bottom: 0; z-index: 61; overflow-y: auto; overscroll-behavior: contain;
-      display: grid; align-content: start; gap: 26px; padding: 14px var(--pad) calc(28px + env(safe-area-inset-bottom)); background: #fff;
+      display: grid; align-content: start; gap: 26px; padding: 14px var(--pad) calc(28px + env(safe-area-inset-bottom)); background: var(--paper);
       box-shadow: inset 0 1px 0 var(--line); }
     .mob[open] .sheet { animation: sh-in 0.42s var(--ease) both; }
     .mob[open] .sheet > * { animation: sh-up 0.5s var(--ease) both; }
     .mob[open] .sheet > :nth-child(2) { animation-delay: 0.06s; }
     .mob[open] .sheet > :nth-child(3) { animation-delay: 0.1s; }
-    .s-lbl { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 13px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); text-decoration: none; }
+    .s-lbl { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); text-decoration: none; }
     .s-cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 2px 0 0; padding: 0; }
-    .s-cats a { display: grid; align-content: end; gap: 4px; min-height: 100px; padding: 4px 12px 11px; border-radius: 4px; background: #f1f0ed; color: var(--ink); text-decoration: none; }
+    .s-cats a { display: grid; align-content: end; gap: 4px; min-height: 100px; padding: 4px 12px 11px; border-radius: 4px; background: var(--box); color: var(--ink); text-decoration: none; }
     .s-cats img { justify-self: center; width: auto; height: 62px; aspect-ratio: 4 / 3; object-fit: contain; margin: 0 0 -2px; }
     .s-cats b { font-size: 15px; font-weight: 650; line-height: 1.2; }
     .s-cats li:first-child a { background: var(--blue); color: #fff; }
-    .s-more { display: grid; place-items: center; flex: 1; color: var(--blue); }
+    .s-more { display: grid; place-items: center; flex: 1; color: var(--accent); }
     .s-pages { display: grid; list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--line); }
     .s-pages a { display: flex; align-items: center; min-height: 54px; border-bottom: 1px solid var(--line); font-family: var(--cond); font-size: 30px; font-weight: 800; text-transform: uppercase; line-height: 1; color: var(--ink); text-decoration: none; }
-    .s-pages a[aria-current] { color: var(--blue); }
+    .s-pages a[aria-current] { color: var(--accent); }
     .s-talk { display: grid; }
     .s-talk a { display: grid; grid-template-columns: 26px auto 1fr; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 650; text-decoration: none; }
-    .s-talk a :global(svg) { color: var(--blue); }
-    .s-talk mark { justify-self: end; font-weight: 500; color: var(--ink-3); }
+    .s-talk a :global(svg) { color: var(--accent); }
+    .s-talk .v { justify-self: end; font-weight: 500; color: var(--ink-3); }
     .s-quote { width: 100%; }
     :global(html:has(.mob[open])) { overflow: hidden; }
     /* a backdrop-filter would make the header the sheet's containing block: drop it while the menu is open */
-    .sh:has(.mob[open]) { background: #fff; backdrop-filter: none; box-shadow: none; }
+    .sh:has(.mob[open]) { background: var(--paper); backdrop-filter: none; box-shadow: none; }
     @keyframes sh-in { from { opacity: 0; } }
     @keyframes sh-up { from { opacity: 0; transform: translateY(14px); } }
   }
@@ -131,4 +143,15 @@ const mail = isPlaceholder(SITE.email) ? contactHref : 'mailto:' + SITE.email;
     .mob { margin-left: auto; }
   }
   @media (min-width: 561px) and (max-width: 1100px) { .s-cats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* APC ideas (#200): a thin line under the header that fills as the page is read; computers only */
+  .read { display: none; }
+  @media (min-width: 901px) {
+    :global(html[data-apc='1']) .read { display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--signal);
+      transform-origin: 0 50%; transform: scaleX(var(--read, 0)); pointer-events: none; }
+    @supports (animation-timeline: scroll()) {
+      :global(html[data-apc='1']) .read { animation: read-fill linear both; animation-timeline: scroll(root block); }
+    }
+  }
+  @keyframes read-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) { .read { display: none !important; } }
 </style>

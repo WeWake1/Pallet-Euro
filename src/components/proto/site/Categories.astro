@@ -110,16 +110,16 @@ const short: Record<string, string> = { epal: 'EPAL', used: 'Used EPAL', custom:
   .cats { position: relative; }
   .cv { display: none; }
   :global(html[data-cats="4"]) .cv[data-c="4"], :global(html[data-cats="5"]) .cv[data-c="5"], :global(html[data-cats="6"]) .cv[data-c="6"] { display: block; }
-  .k { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue); }
-  .label { font-size: 13px; font-weight: 750; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue); }
+  .k { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+  .label { font-size: 13px; font-weight: 750; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
   .others { display: inline-flex; align-items: center; gap: 10px; margin: 36px var(--pad) 0; font-size: 18px; font-weight: 650; color: var(--ink); text-decoration: none; border-bottom: 1.5px solid var(--line); padding-bottom: 6px; transition: color 0.25s, border-color 0.25s; }
-  .others:hover { color: var(--blue); border-color: var(--blue); }
+  .others:hover { color: var(--accent); border-color: var(--accent); }
 
   /* ---------- 4 · One a screen ---------- */
   .stack { counter-reset: none; }
-  .card { position: sticky; top: var(--head-h); height: calc(100vh - var(--head-h)); height: calc(100svh - var(--head-h)); background: var(--bgc, #f3f2ef); overflow: hidden; }
-  .card:nth-child(2) { --bgc: #ecebe7; } .card:nth-child(3) { --bgc: #f5f4f1; } .card:nth-child(4) { --bgc: #efe9df; } .card:nth-child(5) { --bgc: #f2f1ee; }
-  .card.k-epal { --bgc: #0b3a9e; color: #fff; }
+  .card { position: sticky; top: var(--head-h); height: calc(100vh - var(--head-h)); height: calc(100svh - var(--head-h)); background: var(--bgc, var(--box)); overflow: hidden; }
+  .card:nth-child(2) { --bgc: var(--box); } .card:nth-child(3) { --bgc: var(--box); } .card:nth-child(4) { --bgc: var(--box-2); } .card:nth-child(5) { --bgc: var(--box); }
+  .card.k-epal { --bgc: var(--blue); color: #fff; }
   .card a { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr auto; height: 100%; padding: 32px var(--pad) 48px; color: inherit; text-decoration: none; }
   .card .no { grid-column: 1; font-size: 14px; font-weight: 700; letter-spacing: 0.12em; opacity: 0.6; }
   .card h3 { grid-column: 1; grid-row: 2; align-self: center; font-size: clamp(56px, 7.4vw, 132px); line-height: 0.92; font-weight: 650; letter-spacing: -0.045em; text-wrap: balance; }
@@ -131,7 +131,7 @@ const short: Record<string, string> = { epal: 'EPAL', used: 'Used EPAL', custom:
   .card .go { grid-column: 1; grid-row: 3; align-self: end; display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 650; }
   .card .go :global(svg) { transition: transform 0.35s var(--ease); }
   .card a:hover .go :global(svg) { transform: translateX(6px); }
-  .others.big { margin: 0; display: flex; justify-content: space-between; padding: 40px var(--pad); border: 0; border-top: 1px solid var(--line); font-size: clamp(22px, 2.2vw, 32px); background: #fff; position: relative; z-index: 2; }
+  .others.big { margin: 0; display: flex; justify-content: space-between; padding: 40px var(--pad); border: 0; border-top: 1px solid var(--line); font-size: clamp(22px, 2.2vw, 32px); background: var(--paper); position: relative; z-index: 2; }
 
   /* ---------- 5 · Big list ---------- */
   .cv[data-c="5"] { position: relative; padding: 120px 0 110px; }
@@ -142,7 +142,7 @@ const short: Record<string, string> = { epal: 'EPAL', used: 'Used EPAL', custom:
   .biglist .n { font-size: clamp(40px, 5.6vw, 96px); line-height: 0.95; font-weight: 650; letter-spacing: -0.045em; white-space: nowrap; }
   .biglist .k { flex: none; text-align: right; max-width: 18em; }
   .biglist .p { display: none; }
-  .biglist a:hover { color: var(--blue); padding-left: calc(var(--pad) + 18px); }
+  .biglist a:hover { color: var(--accent); padding-left: calc(var(--pad) + 18px); }
   .biglist .oth .n { font-size: clamp(26px, 3vw, 46px); color: var(--ink-2); }
   .float { position: absolute; left: 0; top: 0; z-index: 2; width: min(34vw, 520px); pointer-events: none; opacity: 0; transform: translate(-999px, 0); transition: opacity 0.3s; }
   .float.on { opacity: 1; }
@@ -156,10 +156,10 @@ const short: Record<string, string> = { epal: 'EPAL', used: 'Used EPAL', custom:
   .ft-h { font-size: clamp(48px, 6vw, 104px); line-height: 0.95; font-weight: 650; letter-spacing: -0.045em; }
   .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(320px, 36vh)); gap: 10px; }
   .tiles li.lead { grid-column: span 2; grid-row: span 2; }
-  .tiles a { position: relative; display: block; height: 100%; overflow: hidden; background: #f1f0ed; color: var(--ink); text-decoration: none; }
-  .tiles .t-epal a { background: #0b3a9e; color: #fff; }
-  .tiles .t-compressed a { background: #ece6db; }
-  .tiles .t-used a { background: #e9e8e5; }
+  .tiles a { position: relative; display: block; height: 100%; overflow: hidden; background: var(--box); color: var(--ink); text-decoration: none; }
+  .tiles .t-epal a { background: var(--blue); color: #fff; }
+  .tiles .t-compressed a { background: var(--box-2); }
+  .tiles .t-used a { background: var(--box-2); }
   .tiles .p { position: absolute; inset: 0 0 30% 0; display: grid; place-items: center; transition: transform 1s var(--ease); }
   .tiles .p :global(img) { width: 106%; max-width: none; height: auto; }
   .tiles .lead .p { inset: 0 0 22% 0; }
@@ -169,7 +169,7 @@ const short: Record<string, string> = { epal: 'EPAL', used: 'Used EPAL', custom:
   .tiles .n { font-size: clamp(28px, 2.6vw, 46px); line-height: 0.95; font-weight: 700; letter-spacing: -0.035em; }
   .tiles .lead .n { font-size: clamp(56px, 7vw, 128px); }
   .tiles .nm { font-size: 15px; font-weight: 600; opacity: 0.65; }
-  .tiles .arr { position: absolute; right: 20px; top: 20px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 999px; background: rgba(255, 255, 255, 0.9); color: var(--blue); transition: transform 0.4s var(--ease), background 0.3s; }
+  .tiles .arr { position: absolute; right: 20px; top: 20px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 999px; background: rgba(255, 255, 255, 0.9); color: var(--accent); transition: transform 0.4s var(--ease), background 0.3s; }
   .tiles a:hover .arr { transform: rotate(45deg); background: #fff; }
 
   @media (max-width: 900px) {

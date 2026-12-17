@@ -21,6 +21,12 @@
 //   N Home           the bars arrive from both sides and the name slides out; then the logo flies to its place in the
 //                    header, turning black, as the blue fades
 //   O Into the page  the name fades, the symbol's bars stretch to the screen's edges and grow until they meet: the page
+// Round 4 (2026-12-17; owner: "I like the L and N entrances, why don't you make a new one with the combination of both"):
+//   P Stacked, then home  L's start (the bars drop in, bottom one first; the name slides out from behind them), then N's
+//                    end (the logo flies to its place in the header, turning to the logo colour, as the blue fades)
+// N's flight sometimes ended "towards the center up" on the first play: its target came from CSS variables set by this
+// script, which can run after the animation has begun, and a running animation does not always pick them up. N and P
+// now fly with the Web Animations API, measured first and kept in step with the rest of the entrance.
 import geometry from '../../../data/pallet-geometry.json';
 import EntLogo from './EntLogo.astro';
 import { PARTS } from '../../../data/logo';
@@ -59,10 +65,10 @@ const hShape = profile(HK, 64, 23);
           <g class="fit" style={`transform-origin:${gAim.x}px ${gAim.y}px`}><g class="fh" style={`transform-origin:${gAim.x}px ${gAim.y}px`}>{gHole.map((h) => <rect x={h.x} y={h.y} width={h.w} height={h.h} fill="#fff" />)}</g></g>
           <g class="fit" style={`transform-origin:${gAim.x}px ${gAim.y}px`}><g class="bh" style={`transform-origin:${gAim.x}px ${gAim.y}px`}>{gHole.map((h) => <rect x={h.x} y={h.y} width={h.w} height={h.h} fill="#000" />)}</g></g>
         </mask>
-        <linearGradient id="ent-g-cut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a78d8" /><stop offset="0.5" stop-color="#2a59c2" /><stop offset="1" stop-color="#173f9c" /></linearGradient>
+        <linearGradient id="ent-g-cut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: color-mix(in srgb, var(--blue) 70%, #fff)" /><stop offset="0.5" style="stop-color: color-mix(in srgb, var(--blue) 86%, #fff)" /><stop offset="1" style="stop-color: color-mix(in srgb, var(--blue) 92%, #000)" /></linearGradient>
       </defs>
       <rect x="-2000" y="-2000" width="5600" height="4900" fill="url(#ent-g-cut)" mask="url(#ent-g-ring)" />
-      <rect x="-2000" y="-2000" width="5600" height="4900" fill="#0b3a9e" mask="url(#ent-g-face)" />
+      <rect x="-2000" y="-2000" width="5600" height="4900" style="fill: var(--blue)" mask="url(#ent-g-face)" />
     </svg>
     <div class="g-name"><Fragment set:html={NAME} /></div>
   </div>
@@ -89,7 +95,7 @@ const hShape = profile(HK, 64, 23);
         <rect x="-6000" y="-6000" width="13600" height="12900" fill="#fff" />
         <g class="i-zoom" data-i-zoom><text class="i-text i-win" x="800" y="485" text-anchor="middle" data-i-text>PALLET EURO</text></g>
       </mask></defs>
-      <rect x="-6000" y="-6000" width="13600" height="12900" fill="#0b3a9e" mask="url(#ent-i)" />
+      <rect x="-6000" y="-6000" width="13600" height="12900" style="fill: var(--blue)" mask="url(#ent-i)" />
       <text class="i-text i-solid" x="800" y="485" text-anchor="middle">PALLET EURO</text>
       <text class="i-sub" x="800" y="560" text-anchor="middle">packaging</text>
     </svg>
@@ -142,7 +148,13 @@ const hShape = profile(HK, 64, 23);
   <!-- N · Home -->
   <div class="v n" data-e="N">
     <span class="sheet n-sheet"></span>
-    <div class="lock n-pos" data-n-pos><div class="n-fly"><EntLogo id="ent-n" /></div></div>
+    <div class="lock n-pos" data-fly-pos="N"><div class="fly n-fly"><EntLogo id="ent-n" /></div></div>
+  </div>
+
+  <!-- P · Stacked, then home -->
+  <div class="v p" data-e="P">
+    <span class="sheet p-sheet"></span>
+    <div class="lock p-pos" data-fly-pos="P"><div class="fly p-fly"><EntLogo id="ent-p" /></div></div>
   </div>
 
   <!-- O · Into the page -->
@@ -180,17 +192,36 @@ const hShape = profile(HK, 64, 23);
       g.style.transformOrigin = `${e.x + e.width * 0.27}px ${e.y + e.height * 0.5}px`;   // inside the E's stem
     } catch { /* not laid out yet */ }
   };
-  // N: the flight ends on the header's logo (whichever case is showing), at its size
-  const aimN = () => {
-    const pos = root.querySelector<HTMLElement>('[data-n-pos]');
-    const hd = [...document.querySelectorAll<SVGElement>('header .logo svg')].find((e) => e.getBoundingClientRect().width);
-    if (!pos || !hd || !pos.getBoundingClientRect().width) return;
-    const a = pos.getBoundingClientRect(), b = hd.getBoundingClientRect();
-    root.style.setProperty('--nx', `${b.left + b.width / 2 - (a.left + a.width / 2)}px`);
-    root.style.setProperty('--ny', `${b.top + b.height / 2 - (a.top + a.height / 2)}px`);
-    root.style.setProperty('--ns', `${b.width / a.width}`);
+  // N and P: the logo flies to the header's logo, at its size. Measured here and played with the Web Animations API, in
+  // step with the entrance's own CSS animations (its sheet's clock), so the first play lands as surely as a replay.
+  //   [start, end] of the flight as fractions of --dur, and the sheet whose animation sets the clock
+  const FLY: Record<string, { from: number; to: number; clock: string }> = {
+    N: { from: 0.42, to: 0.84, clock: 'n-sheet' },
+    P: { from: 0.6, to: 0.92, clock: 'p-sheet' },
   };
-  const aim = () => { aimG(); aimI(); aimN(); };
+  const flights: Animation[] = [];
+  const aimFly = () => {
+    flights.splice(0).forEach((a) => a.cancel());
+    const k = html.dataset.entrance ?? '';
+    const f = FLY[k];
+    const pos = root.querySelector<HTMLElement>(`[data-fly-pos="${k}"]`);
+    const el = pos?.querySelector<HTMLElement>('.fly');
+    const hd = [...document.querySelectorAll<SVGElement>('header .logo svg')].find((e) => e.getBoundingClientRect().width);
+    if (!f || !pos || !el || !hd || !pos.getBoundingClientRect().width || !html.classList.contains('pe-enter')) return;
+    const a = pos.getBoundingClientRect(), b = hd.getBoundingClientRect();
+    const to = `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(${b.width / a.width})`;
+    const dur = parseFloat(getComputedStyle(root).getPropertyValue('--dur')) * 1000 || 2000;
+    const fly = el.animate([
+      { offset: 0, transform: 'none' },
+      { offset: f.from, transform: 'none', easing: 'cubic-bezier(0.65, 0, 0.35, 1)' },
+      { offset: f.to, transform: to },
+      { offset: 1, transform: to },
+    ], { duration: dur, fill: 'both' });
+    const clock = document.getAnimations().find((x) => (x as CSSAnimation).animationName === f.clock);
+    fly.currentTime = Number(clock?.currentTime ?? 0);
+    flights.push(fly);
+  };
+  const aim = () => { aimG(); aimI(); aimFly(); };
   const play = () => {
     html.classList.remove('pe-enter', 'pe-skip');
     void root.offsetWidth;                       // restart every CSS animation
@@ -218,7 +249,7 @@ const hShape = profile(HK, 64, 23);
   .ent {
     --dur: 2s;
     --ent-total: 2.2;
-    --b: #0b3a9e;
+    --b: var(--blue);
     --in: cubic-bezier(0.22, 1, 0.36, 1);
     --io: cubic-bezier(0.76, 0, 0.24, 1);
     display: none; position: fixed; inset: 0; z-index: 1000; overflow: hidden; color: #fff;
@@ -231,7 +262,7 @@ const hShape = profile(HK, 64, 23);
   :global(html[data-entrance="G"]) .v.g, :global(html[data-entrance="H"]) .v.h, :global(html[data-entrance="I"]) .v.i,
   :global(html[data-entrance="J"]) .v.j, :global(html[data-entrance="K"]) .v.k,
   :global(html[data-entrance="L"]) .v.l, :global(html[data-entrance="M"]) .v.m, :global(html[data-entrance="N"]) .v.n,
-  :global(html[data-entrance="O"]) .v.o { display: block; }
+  :global(html[data-entrance="O"]) .v.o, :global(html[data-entrance="P"]) .v.p { display: block; }
   .ent :global(.nm) { display: flex; flex-direction: column; align-items: center; text-align: center; }
   .ent :global(.w) { display: block; font-size: clamp(38px, 8.4vw, 132px); font-weight: 760; line-height: 0.9; letter-spacing: 0.015em; text-transform: uppercase; white-space: nowrap; }
   .ent :global(.s) { display: block; margin-top: 0.95em; font-size: clamp(12px, 1.2vw, 19px); font-weight: 560; letter-spacing: 0.62em; margin-right: -0.62em; text-transform: lowercase; opacity: 0.8; }
@@ -287,11 +318,11 @@ const hShape = profile(HK, 64, 23);
 
   /* ---------- J · Dock door ---------- */
   .j { --sh: calc(100% / 12); }
-  .j-drum { position: absolute; left: 0; right: 0; top: 0; height: 10px; z-index: 2; background: linear-gradient(#051c52, rgba(5, 28, 82, 0)); }
+  .j-drum { position: absolute; left: 0; right: 0; top: 0; height: 10px; z-index: 2; background: linear-gradient(color-mix(in srgb, var(--blue) 55%, #000), transparent); }
   .j-slat { position: absolute; left: 0; right: 0; top: calc(var(--i) * 100dvh / 12); height: calc(100dvh / 12 + 1px); perspective: 600px;
     animation: j-up calc(var(--dur) * 0.56 * (var(--i) + 1) / 12) linear both; animation-delay: calc(var(--dur) * 0.4); }
   .j-fold { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 0;
-    background: linear-gradient(180deg, #1d4cb2 0%, #0b3a9e 18%, #0b3a9e 70%, #06308a 92%, #04276f 100%);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--blue) 88%, #fff) 0%, var(--blue) 18%, var(--blue) 70%, color-mix(in srgb, var(--blue) 86%, #000) 92%, color-mix(in srgb, var(--blue) 70%, #000) 100%);
     animation: j-fold calc(var(--dur) * 0.56 / 12) linear both; animation-delay: calc(var(--dur) * 0.4 + var(--dur) * 0.56 * var(--i) / 12); }
   .j-fold .slice { position: absolute; left: 0; width: 100vw; top: calc(var(--i) * -100dvh / 12); height: 100dvh; display: grid; place-items: center; }
   .j-fold .slice :global(.nm) { animation: j-name var(--dur) both; }
@@ -301,12 +332,12 @@ const hShape = profile(HK, 64, 23);
   @keyframes j-fold { from { transform: rotateX(0); filter: brightness(1); } to { transform: rotateX(-88deg); filter: brightness(0.6); } }
 
   /* ---------- K · Pressed ---------- */
-  .k .sheet { animation: k-lift var(--dur) both; box-shadow: 0 40px 80px -20px rgba(3, 18, 60, 0.45); }
+  .k .sheet { animation: k-lift var(--dur) both; box-shadow: 0 40px 80px -20px color-mix(in srgb, var(--shade) 45%, transparent); }
   .k-name { position: absolute; inset: 0; display: grid; place-items: center; }
   .k-name :global(.nm) { animation: k-name var(--dur) both; }
   .k-name :global(.w) { animation: k-press var(--dur) both; }
   .k-plate { position: absolute; left: 50%; top: 50%; width: min(78vw, 1060px); height: clamp(150px, 20vw, 260px); border-radius: 10px;
-    background: linear-gradient(180deg, #2d5fcb, #1d4cb2); box-shadow: 0 30px 70px -20px rgba(2, 14, 50, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--blue) 80%, #fff), color-mix(in srgb, var(--blue) 88%, #fff)); box-shadow: 0 30px 70px -20px color-mix(in srgb, var(--shade) 60%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     animation: k-plate var(--dur) both; }
   @keyframes k-name { 0% { opacity: 0; } 14%, 100% { opacity: 1; } }
   @keyframes k-plate {
@@ -317,7 +348,7 @@ const hShape = profile(HK, 64, 23);
   }
   @keyframes k-press {
     0%, 31% { color: #fff; text-shadow: none; }
-    36%, 100% { color: #0b3a9e; text-shadow: 0 -3px 0 rgba(0, 8, 36, 0.75), 0 3px 0 rgba(255, 255, 255, 0.42), 0 0 1px rgba(255, 255, 255, 0.4); }
+    36%, 100% { color: var(--blue); text-shadow: 0 -3px 0 color-mix(in srgb, var(--shade) 75%, transparent), 0 3px 0 rgba(255, 255, 255, 0.42), 0 0 1px rgba(255, 255, 255, 0.4); }
   }
   @keyframes k-lift { 0%, 66% { transform: translateY(0); animation-timing-function: var(--io); } 100% { transform: translateY(-104%); } }
 
@@ -327,7 +358,7 @@ const hShape = profile(HK, 64, 23);
   .lock :global(.b), .lock :global(.t) { transform-box: fill-box; }
 
   /* ---------- L · Stacked ---------- */
-  .l .sheet { animation: l-lift var(--dur) both; box-shadow: 0 40px 80px -20px rgba(3, 18, 60, 0.45); }
+  .l .sheet { animation: l-lift var(--dur) both; box-shadow: 0 40px 80px -20px color-mix(in srgb, var(--shade) 45%, transparent); }
   .l :global(.b) { transform-origin: 50% 100%; animation: l-drop var(--dur) both; animation-delay: calc((4 - var(--i)) * var(--dur) * 0.05); }
   .l :global(.t) { animation: l-word var(--dur) both; }
   @keyframes l-drop {
@@ -351,7 +382,7 @@ const hShape = profile(HK, 64, 23);
 
   /* ---------- N · Home ---------- */
   .n-sheet { animation: n-sheet var(--dur) both; }
-  .n-fly { transform-origin: 50% 50%; animation: n-fly var(--dur) both; }
+  .fly { transform-origin: 50% 50%; }   /* the flight itself: aimFly() in the script */
   .n :global(.b) { animation: n-bar var(--dur) both; animation-delay: calc(var(--i) * var(--dur) * 0.035); }
   .n :global(.b:nth-child(odd)) { --from: -70vw; }
   .n :global(.b:nth-child(even)) { --from: 70vw; }
@@ -359,25 +390,30 @@ const hShape = profile(HK, 64, 23);
   @keyframes n-bar { 0% { transform: translateX(var(--from)); animation-timing-function: var(--in); } 22%, 100% { transform: none; } }
   @keyframes n-word { 0%, 22% { transform: translateX(-112%); opacity: 0; animation-timing-function: var(--in); } 42%, 100% { transform: none; opacity: 1; } }
   .n-fly :global(.el) { animation: n-ink var(--dur) both; }
-  @keyframes n-fly {
-    0%, 42% { transform: translate(0, 0) scale(1); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
-    84%, 100% { transform: translate(var(--nx, 0px), var(--ny, -42vh)) scale(var(--ns, 0.1)); }
-  }
   /* white on the blue, black on the page: the colour turns while the blue fades, before the logo is small */
-  @keyframes n-ink { 0%, 54% { color: #fff; } 66%, 100% { color: #000; } }
+  @keyframes n-ink { 0%, 54% { color: #fff; } 66%, 100% { color: var(--logo); } }
   @keyframes n-sheet { 0%, 54% { opacity: 1; } 68%, 100% { opacity: 0; } }
+
+  /* ---------- P · Stacked, then home ---------- */
+  /* L's first half (the same bars and name), then N's flight; the blue fades as the logo nears the header */
+  .p :global(.b) { transform-origin: 50% 100%; animation: l-drop var(--dur) both; animation-delay: calc((4 - var(--i)) * var(--dur) * 0.05); }
+  .p :global(.t) { animation: p-word var(--dur) both; }
+  .p-fly :global(.el) { animation: p-ink var(--dur) both; }
+  .p-sheet { animation: p-sheet var(--dur) both; }
+  @keyframes p-word { 0%, 34% { transform: translateX(-112%); opacity: 0; animation-timing-function: var(--in); } 52%, 100% { transform: none; opacity: 1; } }
+  @keyframes p-ink { 0%, 70% { color: #fff; } 80%, 100% { color: var(--logo); } }
+  @keyframes p-sheet { 0%, 68% { opacity: 1; } 84%, 100% { opacity: 0; } }
 
   /* ---------- O · Into the page ---------- */
   /* the symbol moves to the middle (the name is to its right): half the lockup less half the symbol */
-  .o-lock :global(.el[data-lc="C"]) { --o-shift: 252px; }
-  .o-lock :global(.el[data-lc="T"]) { --o-shift: 179px; }
+  .o-lock :global(.el) { --o-shift: 252px; }
   .o-lock { animation: o-lockout var(--dur) both; }
   .o-lock :global(.t) { animation: o-word var(--dur) both; }
   .o-lock :global(.sym) { transform-box: view-box; animation: o-sym var(--dur) both; }
   .o-lock :global(.b) { animation: o-bar var(--dur) both; }
   /* each bar's full rectangle covers its opening, then stretches to the screen's edges and grows until they meet */
   .o-lock :global(.s) { transform-box: fill-box; transform-origin: 50% 50%; animation: o-stripe var(--dur) both; animation-delay: calc(var(--i) * var(--dur) * 0.02); }
-  .o-white { position: absolute; inset: 0; background: #fff; opacity: 0; animation: o-white var(--dur) both; }
+  .o-white { position: absolute; inset: 0; background: var(--paper); opacity: 0; animation: o-white var(--dur) both; }
   .o-sheet { animation: o-sheet var(--dur) both; }
   @keyframes o-word { 0% { opacity: 0; } 12%, 28% { opacity: 1; transform: none; } 38%, 100% { opacity: 0; transform: translateX(6%); } }
   @keyframes o-sym { 0%, 28% { transform: translateX(0); animation-timing-function: var(--io); } 44%, 100% { transform: translateX(var(--o-shift, 0px)); } }

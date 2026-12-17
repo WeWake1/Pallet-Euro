@@ -1,23 +1,18 @@
-/* PROTOTYPE home page (round 4 on): shared tokens and buttons, namespaced under .pe. */
+/* PROTOTYPE home page (round 4 on): shared tokens and buttons, namespaced under .pe. The colours are not set here: they
+   come from src/styles/palettes.css (the global switch "Colours", html[data-pal]; 0 is the current deep blue). */
 .pe {
   --white: #ffffff;
-  --mist: #f4f6fa;
-  --ink: #0b1324;
-  --ink-2: #3c4658;
-  --ink-3: #7a8396;
-  --line: #e3e8ef;
-  --blue: #0b3a9e;
-  --blue-deep: #072a75;
-  --blue-soft: #edf2fc;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --pad: 56px;
   --cond: var(--f-cond);
   font-family: var(--f-text);
   color: var(--ink);
-  background: var(--white);
+  background: var(--paper);
   overflow-x: clip;
 }
 .pe mark { background: none; color: inherit; border-bottom: 1px dashed currentColor; white-space: nowrap; }
+/* phones: a long placeholder wraps instead of running off the screen (2026-12-17) */
+@media (max-width: 900px) { .pe mark { white-space: normal; overflow-wrap: anywhere; } }
 .pe svg { flex: none; }
 
 .pe .btn {
@@ -27,14 +22,14 @@
   transition: background 0.3s, color 0.3s, transform 0.3s var(--ease), box-shadow 0.3s;
 }
 .pe .btn.sm { height: 44px; padding: 0 20px; font-size: 15px; }
-.pe .btn.primary { background: var(--blue); color: #fff; box-shadow: 0 10px 24px -12px rgba(11, 58, 158, 0.6); }
-.pe .btn.primary:hover { background: var(--blue-deep); transform: translateY(-1px); }
+.pe .btn.primary { background: var(--btn); color: #fff; box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--btn) 60%, transparent); }
+.pe .btn.primary:hover { background: var(--btn-hover); transform: translateY(-1px); }
 .pe .btn.white { background: #fff; color: var(--blue); }
 .pe .btn.white:hover { transform: translateY(-1px); box-shadow: 0 16px 30px -18px rgba(0, 0, 0, 0.45); }
 .pe .btn.ghost { color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.5); }
 .pe .btn.ghost:hover { box-shadow: inset 0 0 0 1.5px #fff; }
 .pe .btn.outline { color: var(--ink); background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); }
-.pe .btn.outline:hover { color: var(--blue); box-shadow: inset 0 0 0 1.5px var(--blue); }
+.pe .btn.outline:hover { color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .pe .more { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 650; font-size: 16px; text-decoration: none; white-space: nowrap; }
 .pe .more svg { transition: transform 0.35s var(--ease); }
 .pe .more:hover svg { transform: translateX(4px); }
@@ -47,7 +42,7 @@
 .pe .hero3d .copy-wrap { position: relative; z-index: 2; padding: 32px 0 64px; pointer-events: none; }
 .pe .hero3d .copy-wrap a { pointer-events: auto; }
 .pe .replay { position: absolute; right: var(--pad); bottom: 28px; z-index: 3; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 650; color: var(--ink-2); background: rgba(255, 255, 255, 0.85); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; transition: color 0.25s, box-shadow 0.25s; }
-.pe .replay:hover { color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+.pe .replay:hover { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 
 @media (max-width: 1100px) {
   .pe { --pad: 24px; }
@@ -68,7 +63,7 @@
 .pe .photo-hero .pic canvas { opacity: 0; transition: opacity 0.6s; }
 .pe .photo-hero .pic canvas.ready { opacity: 1; }
 .pe .photo-hero .copy-wrap { position: relative; z-index: 2; padding-bottom: 40px; }
-.pe .hint { position: absolute; right: var(--pad); bottom: 28px; z-index: 3; display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px 0 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(11, 19, 36, 0.08); font-size: 14px; font-weight: 600; color: var(--ink-2); pointer-events: none; }
+.pe .hint { position: absolute; right: var(--pad); bottom: 28px; z-index: 3; display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px 0 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent); font-size: 14px; font-weight: 600; color: var(--ink-2); pointer-events: none; }
 .pe .hint svg { color: #c27a1e; }
 @media (pointer: coarse) { .pe .hint .fine { display: none; } }
 @media (pointer: fine) { .pe .hint .coarse { display: none; } }

@@ -101,6 +101,33 @@ export const CERTS: Cert[] = [
   },
 ];
 
+// The mark each certificate shows, on the wall of marks (CertWall.astro) and the Certifications page's Documents.
+//   img       our own dev stamps (EPAL oval, IPPC mark): dev-only until the EPAL licence exists (hard rule 2)
+//   stand-in  the real third-party logo as a PLACEHOLDER, tagged as one on the page, for internal review only (owner,
+//             2026-12-17: "add the logos for the rest of the certifications just as a placeholder ... this is all for
+//             internal use only"). Not licensed for use: FSC and PEFC need a licence code and the certifier's approval,
+//             IIP its permission (hard rule 3). Files: public/dev/marks/ (Wikipedia's copies, cleaned); delete before launch.
+//   body      ISO 9001: a stand-in for the certification body's mark. Never the ISO logo: ISO does not let certified
+//             companies use it (hard rule 3)
+//   logo      our own mark (the trade mark entry)
+//   icon      no mark exists (SOP)
+export type CertMark =
+  | { kind: 'img'; src: string; w: number; h: number }
+  | { kind: 'stand-in'; src: string; w: number; h: number }
+  | { kind: 'body'; std: string }
+  | { kind: 'logo' }
+  | { kind: 'icon'; name: string };
+export const CERT_MARKS: Record<string, CertMark> = {
+  epal: { kind: 'img', src: '/dev/stamps/epal.png', w: 600, h: 300 },
+  ispm15: { kind: 'img', src: '/dev/stamps/ippc_IN-XXX_HT.svg', w: 582, h: 300 },
+  iso9001: { kind: 'body', std: 'ISO 9001:2015' },
+  fsc: { kind: 'stand-in', src: '/dev/marks/fsc.svg', w: 167, h: 200 },
+  pefc: { kind: 'stand-in', src: '/dev/marks/pefc.svg', w: 225, h: 254 },
+  iip: { kind: 'stand-in', src: '/dev/marks/iip.svg', w: 225, h: 249 },
+  tm: { kind: 'logo' },
+  sop: { kind: 'icon', name: 'clipboard-text' },
+};
+
 // Official EPAL figures where they exist. EPAL 1, 2 and 3 checked on EPAL's pages on 30 Nov 2026 (load-carriers/epal-euro-pallet,
 // /epal-2-pallet, /epal-3-pallet): weight approx., safe working load, and `stack` = "when stacking laden pallets on a solid,
 // even surface, the bottommost pallet must not exceed a load of max." that many kg. CP figures: not checked yet.

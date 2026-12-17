@@ -5,10 +5,11 @@
 //   look="d"     the inner pages' look D: condensed capitals (Certifications page)
 //   look="home"  the home page's look: bold sentence-case names
 // Each mark presses in like a stamp as its tile comes into view (one-shot, not scroll-driven; nothing with reduced motion).
-// Never the ISO logo (the certification body's mark goes there); FSC, PEFC and IIP marks only with a licence code and
-// approval, so they are dashed placeholders. The EPAL oval shows only because the prototype is private (hard rule 2).
+// Marks from CERT_MARKS (src/data/certificates.ts). FSC, PEFC and IIP show their real logos as tagged placeholders
+// (owner, 2026-12-17: internal use only; not licensed, hard rule 3); ISO 9001 shows a stand-in for the certification
+// body's mark, never the ISO logo. The EPAL oval shows only because the prototype is private (hard rule 2).
 import Icon from '../Icon.astro';
-import { CERTS } from '../../../data/certificates';
+import { CERTS, CERT_MARKS } from '../../../data/certificates';
 import { LOGOS } from '../../../data/logo';
 
 interface Props { level?: 'h2' | 'h3'; look?: 'd' | 'home' }
@@ -16,28 +17,17 @@ const { level = 'h2', look = 'd' } = Astro.props;
 const H = level;
 
 const isPh = (v: string) => v.includes('{{') || /X/.test(v) || /0X|00-00|C000000/.test(v);
-type Mark = { kind: 'img'; src: string; w: number; h: number } | { kind: 'ph'; text: string } | { kind: 'logo' } | { kind: 'icon'; name: string };
-const marks: Record<string, Mark> = {
-  epal: { kind: 'img', src: '/dev/stamps/epal.png', w: 600, h: 300 },
-  ispm15: { kind: 'img', src: '/dev/stamps/ippc_IN-XXX_HT.svg', w: 582, h: 300 },
-  iso9001: { kind: 'ph', text: 'Mark of the certification body (never the ISO logo)' },
-  fsc: { kind: 'ph', text: 'FSC logo, once the licence code and approval exist' },
-  pefc: { kind: 'ph', text: 'PEFC logo, once the licence code and approval exist' },
-  iip: { kind: 'ph', text: 'IIP mark, with its permission' },
-  tm: { kind: 'logo' },
-  sop: { kind: 'icon', name: 'clipboard-text' },
-};
-const certs = CERTS.map((c) => ({ ...c, mark: marks[c.id] }));
+const certs = CERTS.map((c) => ({ ...c, mark: CERT_MARKS[c.id] }));
 ---
 <ul class:list={['wall', look]}>
   {certs.map((c, i) => (
     <li id={`c-${c.id}`} data-cid={c.id} class:list={['tile', { lead: i === 0 }]} data-reveal style={`--i:${i}`}>
       <div class="mk" data-kind={c.mark.kind}>
-        {c.mark.kind === 'img' ? <img src={c.mark.src} width={c.mark.w} height={c.mark.h} alt={`${c.name} mark`} loading="lazy" />
-          : c.mark.kind === 'ph' ? <span class="ph">{c.mark.text}</span>
-          : c.mark.kind === 'logo' ? (['C', 'T'] as const).map((k) => (
-              <svg data-lc={k} viewBox={LOGOS[k].viewBox} role="img" aria-label="Pallet Euro, the mark applied for"><path d={LOGOS[k].d} fill="currentColor" /></svg>))
+        {c.mark.kind === 'img' || c.mark.kind === 'stand-in' ? <img src={c.mark.src} width={c.mark.w} height={c.mark.h} alt={c.mark.kind === 'stand-in' ? `${c.short} logo, placeholder` : `${c.name} mark`} loading="lazy" />
+          : c.mark.kind === 'body' ? <span class="body"><small><mark>{'{{certification body}}'}</mark></small><b>{c.mark.std}</b><small>Certified</small></span>
+          : c.mark.kind === 'logo' ? <svg viewBox={LOGOS.C.viewBox} role="img" aria-label="Pallet Euro, the mark applied for"><path d={LOGOS.C.d} fill="currentColor" /></svg>
           : <Icon name={c.mark.name} size={88} />}
+        {(c.mark.kind === 'stand-in' || c.mark.kind === 'body') && <span class="tag">Placeholder</span>}
       </div>
       <div class="tx">
         <H class="nmk">{c.short}</H>
@@ -53,24 +43,28 @@ const certs = CERTS.map((c) => ({ ...c, mark: marks[c.id] }));
 <style>
   .wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .wall mark { white-space: normal; }
-  .tile { display: flex; flex-direction: column; background: #f2f1ee; scroll-margin-top: calc(var(--head-h, 80px) + 24px); transition: background 0.35s, opacity 0.9s var(--ease), transform 0.9s var(--ease); transition-delay: 0s, calc(var(--i) * 60ms), calc(var(--i) * 60ms); }
-  .tile:hover { background: #ebe9e4; }
-  .tile:target { outline: 3px solid var(--blue); outline-offset: 4px; }
+  .tile { display: flex; flex-direction: column; background: var(--box); scroll-margin-top: calc(var(--head-h, 80px) + 24px); transition: background 0.35s, opacity 0.9s var(--ease), transform 0.9s var(--ease); transition-delay: 0s, calc(var(--i) * 60ms), calc(var(--i) * 60ms); }
+  .tile:hover { background: var(--box-2); }
+  .tile:target { outline: 3px solid var(--accent); outline-offset: 4px; }
   /* the Certifications page's picture jumps here (its script adds .flash) */
   .tile:global(.flash) { outline: 3px solid transparent; outline-offset: 4px; animation: t-flash 1.6s var(--ease); }
   @keyframes t-flash { 0%, 40% { outline-color: var(--blue); } 100% { outline-color: transparent; } }
 
-  /* the mark: the stamp image, a dashed placeholder, our own mark or an icon */
-  .mk { display: grid; place-items: center; aspect-ratio: 16 / 10; padding: 13% 15%; }
+  /* the mark: a stamp image, a placeholder logo (tagged), the certification body's stand-in, our own mark or an icon */
+  .mk { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; padding: 13% 15%; }
   .mk img { width: 100%; height: auto; max-height: 100%; object-fit: contain; mix-blend-mode: multiply; }
   .mk svg { width: 100%; height: auto; max-height: 100%; }
-  .mk[data-kind="ph"] { padding: 9% 10%; }
-  .mk[data-kind="logo"] { padding: 17% 16%; color: #000; }
+  /* the stand-in logos are upright: sized to the box's height, so every tile keeps the same shape */
+  .mk[data-kind="stand-in"] img { position: absolute; top: 17%; left: 0; width: 100%; height: 66%; object-fit: contain; }
+  .mk[data-kind="logo"] { padding: 17% 16%; color: var(--logo); }
   .mk[data-kind="icon"] { color: var(--ink-2); }
-  .mk svg[data-lc="T"] { display: none; }
-  :global(html[data-lc="T"]) .mk svg[data-lc="T"] { display: block; }
-  :global(html[data-lc="T"]) .mk svg[data-lc="C"] { display: none; }
-  .ph { display: grid; place-items: center; width: 100%; height: 100%; padding: 12px; border: 1.5px dashed #c9c5bc; font-size: 13px; line-height: 1.4; text-align: center; color: var(--ink-3); }
+  /* ISO 9001: where the certification body's mark goes (never the ISO logo) */
+  .body { display: grid; justify-items: center; gap: 6px; padding: 12px 18px 11px; border: 3px double color-mix(in srgb, var(--ink) 55%, transparent); color: var(--ink-2); text-align: center; }
+  .body b { font-family: var(--cond); font-weight: 850; font-size: clamp(22px, 1.9vw, 30px); line-height: 0.95; letter-spacing: 0.01em; color: var(--ink); }
+  .body small { font-size: 11px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; }
+  .body mark { white-space: nowrap; }
+  /* says plainly that a logo is a stand-in, not ours to use yet (internal review only) */
+  .tag { position: absolute; top: 10px; left: 10px; padding: 3px 7px 2px; border: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent); font-size: 10.5px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
 
   /* a mark presses in as its tile arrives: a little large and faint, then set, like a stamp */
   .mk > * { transition: opacity 0.5s var(--ease), transform 0.7s cubic-bezier(0.3, 1.5, 0.5, 1); transition-delay: calc(var(--i) * 60ms + 0.25s); }
@@ -78,14 +72,14 @@ const certs = CERTS.map((c) => ({ ...c, mark: marks[c.id] }));
 
   .tile.lead { background: var(--blue); color: #fff; }
   .tile.lead .mk img { mix-blend-mode: normal; filter: brightness(0) invert(1); }
-  .tx { display: grid; align-content: start; gap: 5px; flex: 1; padding: 18px 22px 22px; border-top: 1px solid rgba(11, 19, 36, 0.08); }
+  .tx { display: grid; align-content: start; gap: 5px; flex: 1; padding: 18px 22px 22px; border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
   .lead .tx { border-color: rgba(255, 255, 255, 0.2); }
   .nmk { font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(26px, 2.2vw, 36px); line-height: 0.92; }
   .home .nmk { font-family: inherit; font-weight: 700; text-transform: none; letter-spacing: -0.03em; font-size: clamp(24px, 2vw, 32px); line-height: 1; }
   .nm { font-size: 15px; font-weight: 600; }
   .meta { font-size: 14px; line-height: 1.45; color: var(--ink-3); }
   .lead .meta { color: rgba(255, 255, 255, 0.75); }
-  .verify { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 15px; font-weight: 650; color: var(--blue); text-decoration: none; }
+  .verify { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 15px; font-weight: 650; color: var(--accent); text-decoration: none; }
   .verify:hover { text-decoration: underline; text-underline-offset: 3px; }
   .verify.off { color: var(--ink-3); font-weight: 500; }
   .lead .verify { color: #fff; }
@@ -94,7 +88,6 @@ const certs = CERTS.map((c) => ({ ...c, mark: marks[c.id] }));
   @media (max-width: 560px) {
     .wall { grid-template-columns: minmax(0, 1fr); }
     .mk { aspect-ratio: 16 / 7; padding: 7% 22%; }
-    .mk[data-kind="ph"] { padding: 5% 14%; }
   }
   /* home page on phones: one row to swipe (the Certifications page keeps the full stack) */
   @media (max-width: 640px) {
@@ -102,6 +95,5 @@ const certs = CERTS.map((c) => ({ ...c, mark: marks[c.id] }));
     .home::-webkit-scrollbar { display: none; }
     .home .tile { flex: 0 0 80%; scroll-snap-align: start; }
     .home .mk { aspect-ratio: 16 / 9; padding: 10% 18%; }
-    .home .mk[data-kind="ph"] { padding: 7% 10%; }
   }
 </style>

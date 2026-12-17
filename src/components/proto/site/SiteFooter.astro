@@ -9,23 +9,19 @@ import Icon from '../Icon.astro';
 import PhoneDock from './PhoneDock.astro';
 import { LOGOS } from '../../../data/logo';
 import { CATEGORIES, OTHERS, categoryPath } from '../../../data/categories';
-import { SITE, isPlaceholder } from '../../../data/site';
+import { SITE, telHref, whatsappHref, mailHref, mapHref } from '../../../data/site';
 
-interface Props { base?: string; quote?: string; quoteLabel?: string }
-const { base = '/prototype', quote, quoteLabel } = Astro.props;
+interface Props { base?: string; quote?: string; quoteLabel?: string; waText?: string }
+const { base = '/prototype', quote, quoteLabel, waText } = Astro.props;
 const year = 2026;
 const company = [
   { href: '/about/', label: 'About' }, { href: '/certifications/', label: 'Certifications' },
   { href: '/guides/', label: 'Guides' }, { href: '/contact/', label: 'Contact and quotes' }, { href: '/privacy/', label: 'Privacy' },
 ];
-const contact = base + '/contact/';
-const tel = isPlaceholder(SITE.phone) ? contact : 'tel:' + SITE.phone.replace(/[^\d+]/g, '');
-const wa = SITE.whatsapp ? `https://wa.me/${SITE.whatsapp}` : contact;
-const mail = isPlaceholder(SITE.email) ? contact : 'mailto:' + SITE.email;
 const reach = [
-  { href: tel, icon: 'phone', k: 'Call', v: SITE.phone },
-  { href: wa, icon: 'whatsapp-logo', k: 'WhatsApp', v: '{{WhatsApp}}' },
-  { href: mail, icon: 'envelope-simple', k: 'Email', v: SITE.email },
+  { href: telHref(), icon: 'phone', k: 'Call', v: SITE.phone },
+  { href: whatsappHref(waText), icon: 'whatsapp-logo', k: 'WhatsApp', v: SITE.phone },
+  { href: mailHref(), icon: 'envelope-simple', k: 'Email', v: SITE.email },
 ];
 ---
 <footer class="sf">
@@ -48,30 +44,35 @@ const reach = [
     <div class="contact">
       <h2>Contact</h2>
       <ul class="reach">
-        {reach.map((r) => <li><a href={r.href}><Icon name={r.icon} size={20} /><span class="k">{r.k}</span><mark>{r.v}</mark></a></li>)}
-        <li><span class="addr"><Icon name="map-pin" size={20} /><span class="k">Factory</span><mark>{SITE.address}</mark></span></li>
+        {reach.map((r) => <li><a href={r.href} rel={r.href.startsWith('http') ? 'noopener' : undefined}><Icon name={r.icon} size={20} /><span class="k">{r.k}</span><span class="v tnum">{r.v}</span></a></li>)}
+        <li><a class="addr" href={mapHref()} rel="noopener"><Icon name="map-pin" size={20} /><span class="k">Factory</span><span class="v">{SITE.address}</span></a></li>
       </ul>
     </div>
   </div>
   <p class="legal">© {year} {SITE.name}. EPAL® is a registered trademark of the European Pallet Association e.V.</p>
   <svg class="bigmark" viewBox={LOGOS.C.viewBox} fill="currentColor" aria-hidden="true"><path d={LOGOS.C.d} /></svg>
 </footer>
-<PhoneDock base={base} quote={quote} label={quoteLabel} />
+<PhoneDock base={base} quote={quote} label={quoteLabel} waText={waText} />
 
 <style>
-  .sf { padding: 72px var(--pad) 100px; border-top: 1px solid var(--line); background: #fff; }
+  .sf { padding: 72px var(--pad) 100px; border-top: 1px solid var(--line); background: var(--paper); }
   .top { display: grid; grid-template-columns: minmax(0, 4fr) repeat(3, minmax(0, 2.6fr)); gap: 40px; }
   .brand p { margin-top: 18px; max-width: 22em; font-size: 15px; line-height: 1.6; color: var(--ink-3); }
   h2 { font-size: 13px; font-weight: 750; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
   ul { display: grid; gap: 10px; margin-top: 18px; list-style: none; padding: 0; }
   a { color: var(--ink-2); text-decoration: none; font-weight: 550; transition: color 0.2s; }
-  ul a:hover { color: var(--blue); }
-  .reach a, .reach .addr { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
-  .reach :global(svg), .reach .k { display: none; }
+  ul a:hover { color: var(--accent); }
+  /* computers: each way to reach us as a small label over its value */
+  .reach { gap: 14px; }
+  .reach a { display: grid; gap: 2px; color: var(--ink-2); }
+  .reach :global(svg) { display: none; }
+  .reach .k { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+  .reach .v { font-weight: 550; line-height: 1.45; }
+  .reach a:hover .v { color: var(--accent); }
   .legal { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
   /* APC ideas: the logo across the whole foot of the page */
   .bigmark { display: none; }
-  :global(html[data-apc='1']) .bigmark { display: block; width: min(56%, 820px); height: auto; margin: 64px 0 0 auto; color: var(--ink); }
+  :global(html[data-apc='1']) .bigmark { display: block; width: min(56%, 820px); height: auto; margin: 64px 0 0 auto; color: var(--logo); }
   :global(html[data-apc='1']) .sf { padding-bottom: 40px; }
   @media (max-width: 1100px) { .top { grid-template-columns: repeat(2, minmax(0, 1fr)); } .brand { grid-column: 1 / -1; } }
 
@@ -82,10 +83,14 @@ const reach = [
     .contact { grid-column: 1 / -1; order: -1; }
     .brand { order: -2; }
     .reach { gap: 0; margin-top: 8px; border-top: 1px solid var(--line); }
-    .reach a, .reach .addr { display: grid; grid-template-columns: 22px auto minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; min-height: 58px; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 650; }
-    .reach :global(svg) { display: block; color: var(--blue); }
-    .reach .k { display: inline; }
-    .reach mark { justify-self: end; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: var(--ink-3); }
+    .reach a { display: grid; grid-template-columns: 22px auto minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; min-height: 58px; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 650; }
+    .reach :global(svg) { display: block; color: var(--accent); }
+    .reach .k { font-size: 16px; font-weight: 650; letter-spacing: 0; text-transform: none; color: var(--ink); }
+    .reach .v { justify-self: end; max-width: 100%; font-weight: 500; color: var(--ink-3); }
+    /* the address is long: under its label, not squeezed beside it */
+    .reach a.addr { grid-template-columns: 22px minmax(0, 1fr); align-items: start; gap: 4px 12px; padding: 17px 0 16px; }
+    .reach a.addr :global(svg) { grid-row: span 2; }
+    .reach a.addr .v { justify-self: start; font-size: 15px; line-height: 1.5; }
     .f-prod ul, .f-co ul { gap: 0; margin-top: 8px; }
     .f-prod a, .f-co a { display: flex; align-items: center; min-height: 44px; font-size: 15px; line-height: 1.25; }
     .legal { margin-top: 32px; font-size: 12.5px; }

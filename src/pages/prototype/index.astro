@@ -2,7 +2,7 @@
 // PROTOTYPE (throwaway) · the whole home page (30 Nov 2026). The owner kept round 11's B "Exact fit" as the hero for now
 // (#122; round 11 archived at /prototype/round-11/) and asked for everything else:
 //   - an entrance before the home page: deep blue, the name in the middle (?entrance=G..O, see Entrance.astro; L-O are
-//     made of the final logo, #173, 14 Dec)
+//     made of the final logo, #173, 14 Dec; P, L's start with N's end, 17 Dec, the default)
 //   - the five product categories in place of the EPAL / CP cards (?cats=4..6, see Categories.astro; the owner chose
 //     6 "Five tiles" on 2026-12-14, #144: it is the default, the other two stay for comparison)
 //   - the Mark scroll story, second cut: wider, smoother (497 frames), no flight under the deck (site/MarkFilm.astro)
@@ -26,7 +26,7 @@ import HomeGuides from '../../components/proto/site/HomeGuides.astro';
 import Faq from '../../components/proto/site/Faq.astro';
 import ContainerFilm from '../../components/proto/r5/ContainerFilm.astro';
 ---
-<Proto title="Home · Pallet Euro (prototype)" params={{ entrance: 'L', cats: '6' }}>
+<Proto title="Home · Pallet Euro (prototype)" params={{ entrance: 'P', cats: '6' }}>
   <script is:inline slot="head">
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('pe-enter');
   </script>
@@ -48,8 +48,9 @@ import ContainerFilm from '../../components/proto/r5/ContainerFilm.astro';
   </div>
   <Picker replay="Play entrance again" switches={[
     { param: 'entrance', label: 'Entrance', options: [
-      { key: 'L', name: 'Logo · Stacked (new)' }, { key: 'M', name: 'Logo · Bars part (new)' }, { key: 'N', name: 'Logo · Home (new)' },
-      { key: 'O', name: 'Logo · Into the page (new)' }, { key: 'G', name: 'Exact fit, in depth' }, { key: 'H', name: 'Conveyor' },
+      { key: 'P', name: 'Logo · Stacked, then home (new: L + N)' }, { key: 'L', name: 'Logo · Stacked' }, { key: 'N', name: 'Logo · Home' },
+      { key: 'M', name: 'Logo · Bars part' },
+      { key: 'O', name: 'Logo · Into the page' }, { key: 'G', name: 'Exact fit, in depth' }, { key: 'H', name: 'Conveyor' },
       { key: 'I', name: 'Through the name' }, { key: 'J', name: 'Dock door' }, { key: 'K', name: 'Pressed' }] },
     { param: 'cats', label: 'Categories', options: [
       { key: '6', name: 'Five tiles (chosen)' }, { key: '4', name: 'One a screen' }, { key: '5', name: 'Big list' }] },

@@ -2,6 +2,61 @@
 
 Owner answers, newest first. Never re-ask anything answered here.
 
+## 2026-12-17 (colours, entrance P, capitals, contact details, domains, certificate logos, brochure)
+
+The owner's message, with three palette PDFs ("Blue Palettes", "Colour Palettes", "Shortlist"; kept in `private/owner-files/palettes/`, git-ignored, with the earlier profile and Plex guideline moved beside them):
+
+| # | Instruction or answer |
+|---|---|
+| — | **Colours:** "I want you try out all of them properly and neatly and give me in the next prototype, along with the option to be able to switch between them all." |
+| — | **Entrance:** "I like the L and N entrances, why don't you make a new one with the combination of both, which would have the starting part of the L and then the ending part of the N where the logo goes to the corner of the screen where our logo is." Bug: on the first run N's logo sometimes flew to the top centre instead of the header logo. |
+| 180 | **Answered: the logo in FULL CAPS only**; remove the toggle. |
+| — | **Phones:** primary **98455 56286**; others **94483 77035**, **98441 24014**; all three are WhatsApp numbers; use WhatsApp's direct link. |
+| — | **Emails:** sales@, info@, enquiry@, finance@, accounts@ palleteuro.com: "let me know which will fit the best where" (Claude's proposal: #207). |
+| — | **Address:** Sy. No. 18/1, Kasaba Hobli, K. Kempalinganahalli, Nelamangala Town, Bangalore, Karnataka 562123. |
+| — | **Domains owned:** palleteuro.com, palleteuro.in, europallet.in, epalpallet.com ("we can use it for our advantage in SEO"). Recorded in `src/data/site.ts` (`DOMAINS`) and the handoff. Plan: #208. |
+| — | **SEO first, on everything** ("note it down somewhere and remember it"): it is the first rule in `CLAUDE.md` ("SEO is the top priority, on every decision") and in the handoff; restated here. |
+| — | **Certificate logos:** "add the logos for the rest of the certifications just as a placeholder ... this is all for internal use only." |
+| 194 | **Answered:** keep the older company unnamed for now; the owner will ask the board. |
+| 195 | **Answered:** CHEP and LEAP have agreed: name them as plain text. |
+| 196 | **Answered:** keep the roots band, make it **25+**. |
+| 197 | **Answered:** the palettes are the three PDFs; store owner files outside the repo root. |
+| 198 | **Answered for now:** IBM Plex across the site, "but the typeface is still not fully confirmed". |
+| 199 | **Answered:** keep all the APC ideas, and keep their switch. |
+| 200 | **Answered:** yes to the pale bands and the reading line. |
+| 201 | **Open, later:** keep the phone-bar switch for now. |
+| 202 | **Answered:** keep the phone menu; "for the rest of the phone layout, there are a lot of bugs and a lot of not so apealing things which we have to fix." |
+| 203 | **Answered:** the brochure is for WhatsApp and email only (no print version). "Which would be better portrait or landscape? well make both." |
+| 204 | **Answered:** no edition without the EPAL marks or claims ("we will be getting our licence soon ... this is all for early production purpose only"). |
+| 205 | **Answered:** the page plan as proposed. |
+| 206 | **Answered:** make the brochure now, in the current blue. |
+
+What Claude did (2026-12-17):
+- **Colours.** `tools/brand/palettes.mjs` turns the PDFs into 15 palettes: 0 the current deep blue; the Shortlist S1–S6 (★); B2 Cobalt Industrial, B4 Navy and Amber, B6 Navy and Oak; C1 Forest Green, C2 Navy and Sky (refined), C3 Forest and Timber, C4 Graphite and Signal Orange, C7 Slate and Ochre (palettes repeated across the PDFs appear once). Output: `src/styles/palettes.css` and `src/data/palettes.json`; global switch **"Colours"** (`?pal=0|S1|…|C7`, kept across pages). Colour now comes in roles: `--blue` the lead (bands, panels), `--btn` buttons, `--accent` links, emphasis and drawing lines, `--signal` the reading line, `--tint` the big 25+, plus paper, box, band, ink, line and logo; every live component was moved onto them (palette 0 looks as before). The script checks contrast: C4, C7 and S1 have no accent dark enough for text, so their links and emphasis use the lead colour and the warm colour appears in the reading line and the 25+. Limit: the renders and films have a warm grey studio baked in, which sits beside cool palettes (#210).
+- **APC (#200):** pale `--band` sections (`src/styles/bands.css`) and a reading line under the header on computers, both under "APC ideas".
+- **Entrance P** (`?entrance=P`, now the home default): L's opening, then N's ending, where the logo flies into the header logo. The N bug: until the script had measured the header logo, the CSS used its fallback offset (straight up, 42 % of the screen), so a first visit flew to the top centre. The flight now runs from measured positions with the Web Animations API, for N and P. Checked at 1440 and 390 px.
+- **Capitals only:** the header, footer, entrances and wall of marks use the capitals lockup; the "Logo" switch is gone.
+- **Contact details** in `src/data/site.ts` (address, three numbers, WhatsApp, emails, `telHref`, `whatsappHref`, `mailHref`, `mapHref`) and on every page: header, footer, phone bar, Contact, About's company details (each number a link), product pages (WhatsApp with the product's name already typed) and the schema (address, telephone, email, contactPoint).
+- **Certificates:** one map of marks for the wall and the Documents view (`CERT_MARKS`); FSC, PEFC and IIP show their real logos tagged "Placeholder" (`public/dev/marks/`, Wikipedia's files cleaned); ISO 9001 shows a stand-in for the certification body's mark, never ISO's logo (hard rule 3).
+- **About:** the roots band says 25+ and "New name. Twenty-five years in pallets.", with CHEP and LEAP named in the text; the company details list the factory address and links.
+- **Phones (#202):** audited 25 pages at 360, 390 and 430 px. Fixed: the Certifications heading and "Specification." running off screen, a guide placeholder overflowing, taps under 44 px (menu, labels, contact links, hotspots, anatomy arrows), Contact's watermark striping the details (now behind the heading), film captions too faint (opacity 0.32 → 0.6), About's details cramped (wide rows span both columns), a size at the end of a title breaking across lines. After: no sideways scroll; only deliberate items left. Ask for screenshots of the rest: #213.
+- **Drawings:** the shared drawing called its front view "Front (long side)" even where it shows the short side (EPAL 2, CP6, CP7, PW-02, HW-01, HW-04, GMA: the geometry's X runs along the top boards). Each view is now named for the side it shows.
+- **Brochure (#203–#206):** 13 A4 pages in portrait and in landscape from one page (`src/pages/prototype/brochure/[o].astro`), the site's own words, data and renders: cover; who we are (25+, CHEP and LEAP); why EPAL (the unmarked pallet beside the EPAL 1, then two close-ups of the marks from the Mark film); EPAL 1, 2 and 3 (render, figures, drawing, three container floors to one scale); CP1–CP9 (nine plans to one scale); the other pallets; how a pallet is made (the five stations, the four checks); certificates (with Verify links); pallets per container (three floors and a table of every EPAL-family size); industries; contact on deep blue. The links are clickable in the PDF (call, WhatsApp, email, map, the registers; 16 in all). New renders: EPAL 2, EPAL 3 and CP1 in the rough-sawn look (`public/dev/brochure/`). Tools: `tools/brochure/images.py` (JPEG copies), `fonts.py` (static Plex instances so the PDF embeds real fonts, kept in `private/`), `pdf.mjs` (prints both PDFs to `private/brochure/`, about 1.9 MB each, and reports anything that runs off a page). Placeholders stay visible (licence number, IN-XXX, capacity and the rest).
+
+Open questions (asked 2026-12-17):
+
+207. Emails: sales@ wherever a buyer acts (header, product pages, quote form, phone bar, brochure); info@ for everything else (About, company details, the schema); accounts@ only on Contact, for invoices; enquiry@ forwards to sales@ and is not shown; finance@ stays off the site? (Recommended: yes.)
+208. Domains: palleteuro.com is the site; palleteuro.in, europallet.in and epalpallet.com each redirect permanently (301) to it, the last two to the EPAL pallets page, so every visit and every link counts for one site? (Recommended: yes. Copies of the site on several domains split its ranking and can be treated as duplicate or doorway pages, and a domain that matches a search term gives no ranking boost of its own. "EPAL" is the association's registered trademark, so keep epalpallet.com as a redirect only and check the licence terms on domain names when the licence arrives.)
+209. Colours: S4 "Midnight and Ocean" for the site (midnight navy leads, ocean blue for links and lines, pale blue-grey surfaces)? (Recommended: yes: it stays deep blue, as the brief says, and every role works, including an accent dark enough for text. Compare with the "Colours" switch; any other key is fine.)
+210. Once the palette is chosen, re-render the studio backgrounds of the renders and films in its paper colour, so the pictures match the page? (Recommended: yes.)
+211. Certificate logos: FSC, PEFC and IIP stay tagged "Placeholder" and come off before launch unless each body approves their use, and ISO 9001 keeps the certification body's stand-in? (Recommended: yes.)
+212. The Nelamangala address is the factory and also the registered office? (If yes, Claude fills About's "Factory" and "Where" with Nelamangala, Bangalore, and the registered-office line; if the office is elsewhere, send that address.)
+213. Phones: send screenshots from your own phone of what still looks wrong or unappealing, page by page? (Recommended: yes; the audit above fixed everything it could measure.)
+214. Brochure: portrait for WhatsApp, landscape for email to people at a computer? (Recommended: yes. On a phone held upright, a portrait page fills the screen and its text shows about 40 % larger than a landscape page at the same width.)
+215. The brochure as built (13 pages, the EPAL 1 render on the cover because it reads well as WhatsApp's small preview, the logo's symbol large on the back cover as in Contact accent 1)? (Recommended: yes; name any page to change.)
+216. Entrance P as the entrance, with G–O dropped once the home page is ported? (Recommended: yes.)
+217. #186 before any push: palleteuro.com is public and pushes deploy, so the next push publishes the new phone numbers and address beside the EPAL ovals and the placeholder logos meant for internal use. Make the site private first (a holding page plus a password set in hPanel; Claude prepares the files)? (Recommended: yes; until then, do not push.)
+
 ## 2026-12-15, later (roots, brochure, APC, typeface, palette, phones, Hostinger plugin)
 
 The owner sent eight items in one message, with two files: the Ambica company profile (16 slides, as an example of a brochure, "I don't want you to copy that exactly") and `PALLET_EURO_IBM_Plex_Sans_Typography_Guideline_Revised.pdf`. Both are kept out of git (`.gitignore`; the repo is public and the profile is Ambica's, hard rule 1).

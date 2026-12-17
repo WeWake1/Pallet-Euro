@@ -77,8 +77,8 @@ const rest = (n: number, cols: number) => cols - (n % cols || cols) || cols;   /
   .pg-gh h3 { display: flex; align-items: baseline; gap: 12px; font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(30px, 2.8vw, 46px); line-height: 0.9; }
   .pg-gh .n { font-family: var(--f-text); font-size: 15px; font-weight: 650; letter-spacing: 0; color: var(--ink-3); }
   .pg-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  .pg-grid a { display: flex; flex-direction: column; height: 100%; background: #f2f1ee; color: var(--ink); text-decoration: none; transition: background 0.35s; }
-  .pg-grid a:hover { background: #e9e7e2; }
+  .pg-grid a { display: flex; flex-direction: column; height: 100%; background: var(--box); color: var(--ink); text-decoration: none; transition: background 0.35s; }
+  .pg-grid a:hover { background: var(--box-2); }
   /* the picture fills the card's width; it grows a little under the pointer and is never cut (its white ground
      multiplies away on the card, so nothing shows past the picture's box) */
   .pic { display: grid; place-items: center; aspect-ratio: 4 / 3; }
@@ -86,7 +86,7 @@ const rest = (n: number, cols: number) => cols - (n % cols || cols) || cols;   /
   .pg-grid a:hover .pic :global(img), .one-pic:hover .pic :global(img) { transform: scale(1.05); }
   .t { display: grid; gap: 3px; padding: 2px 20px 20px; font-size: 14px; color: var(--ink-3); }
   .t b { margin-bottom: 4px; font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(24px, 2vw, 32px); line-height: 0.9; color: var(--ink); transition: color 0.3s; }
-  .pg-grid a:hover .t b { color: var(--blue); }
+  .pg-grid a:hover .t b { color: var(--accent); }
   .t span:nth-child(2) { color: var(--ink-2); }
 
   /* the closing tile: ink, the rest of the last row */
@@ -101,10 +101,10 @@ const rest = (n: number, cols: number) => cols - (n % cols || cols) || cols;   /
 
   /* a group of one: two views and the words, one row */
   .pg-one { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  .one-pic { display: grid; place-items: center; background: #f2f1ee; transition: background 0.35s; }
-  .one-pic:hover { background: #e9e7e2; }
+  .one-pic { display: grid; place-items: center; background: var(--box); transition: background 0.35s; }
+  .one-pic:hover { background: var(--box-2); }
   .one-pic .pic { width: 100%; }
-  .one-t { grid-column: span 2; display: flex; flex-direction: column; gap: 4px; padding: 24px 28px 26px; background: #f2f1ee; font-size: 15px; color: var(--ink-3); }
+  .one-t { grid-column: span 2; display: flex; flex-direction: column; gap: 4px; padding: 24px 28px 26px; background: var(--box); font-size: 15px; color: var(--ink-3); }
   .one-t b { margin-bottom: 6px; font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(30px, 2.8vw, 46px); line-height: 0.9; color: var(--ink); }
   .one-t p { max-width: 30em; margin-top: 14px; font-size: 16.5px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
   .one-act { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: auto; padding-top: 20px; }

@@ -7,6 +7,8 @@ import type { ImageMetadata } from 'astro';
 interface Media { kind: 'scene' | 'object'; alt: string; src?: string; srcSm?: string; w?: number; h?: number; img?: ImageMetadata; white?: boolean }
 interface Props { kicker?: string; title: string; lede?: string; media?: Media }
 const { kicker, title, lede, media } = Astro.props;
+// a size in the title ("1200 × 800 mm", "48 × 40 in") stays on one line: "PALLET, 1200 / × 800 MM" read badly on phones
+const size = title.match(/^(.*?)(\d[\d.,]* × \d[\d.,]*(?: × \d[\d.,]*)?(?: ?mm| in)?)(.*)$/);
 ---
 <header class="hx" data-media={media ? media.kind : 'none'} data-white={media?.white ? '' : undefined}>
   {media && (
@@ -22,7 +24,7 @@ const { kicker, title, lede, media } = Astro.props;
   )}
   <div class="h-copy">
     {kicker && <span class="kick">{kicker}</span>}
-    <h1 class="h-title">{title}</h1>
+    <h1 class="h-title">{size ? <>{size[1]}<span class="nw">{size[2]}</span>{size[3]}</> : title}</h1>
     {lede && <p class="h-lede">{lede.includes('{{') ? <mark>{lede}</mark> : lede}</p>}
     {Astro.slots.has('default') && <div class="h-act"><slot /></div>}
   </div>

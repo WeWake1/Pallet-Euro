@@ -46,19 +46,19 @@ const list = GUIDES.slice(0, 4);
 
   .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .cards li { transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); transition-delay: calc(var(--i) * 70ms); }
-  .cards a { display: flex; flex-direction: column; height: 100%; background: #f2f1ee; color: var(--ink); text-decoration: none; transition: background 0.35s; }
-  .cards a:hover { background: #ebe9e4; }
+  .cards a { display: flex; flex-direction: column; height: 100%; background: var(--box); color: var(--ink); text-decoration: none; transition: background 0.35s; }
+  .cards a:hover { background: var(--box-2); }
   .pic { display: grid; place-items: center; margin: 16px 16px 0; aspect-ratio: 4 / 3; padding: 7%; background: #fff; color: var(--ink); transition: color 0.4s; }
   .pic :global(.gd) { width: 100%; height: auto; max-height: 100%; transition: transform 0.9s var(--ease); }
-  .cards a:hover .pic { color: var(--blue); }
+  .cards a:hover .pic { color: var(--accent); }
   .cards a:hover .pic :global(.gd) { transform: scale(1.04); }
   .tx { display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 20px 22px 22px; }
   .k { display: flex; gap: 12px; font-size: 12.5px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
-  .k b { color: var(--blue); }
+  .k b { color: var(--accent); }
   .t { font-size: clamp(22px, 1.75vw, 28px); line-height: 1.08; font-weight: 700; letter-spacing: -0.025em; text-wrap: balance; transition: color 0.3s; }
-  .cards a:hover .t { color: var(--blue); }
+  .cards a:hover .t { color: var(--accent); }
   .s { font-size: 15px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
-  .go { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 6px; font-size: 15px; font-weight: 650; color: var(--blue); }
+  .go { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 6px; font-size: 15px; font-weight: 650; color: var(--accent); }
   .go :global(svg) { transition: transform 0.35s var(--ease); }
   .cards a:hover .go :global(svg) { transform: translateX(4px); }
 

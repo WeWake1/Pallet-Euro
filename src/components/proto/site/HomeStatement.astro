@@ -24,11 +24,11 @@ const text = 'We make EPAL Euro pallets in India: built to EPAL’s drawing, hea
   :global(html[data-apc='1']) .stm { position: relative; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); border-bottom: 1px solid var(--line); }
   /* the page grid, drawn: a line at the margin, one between the columns, one at the far margin */
   :global(html[data-apc='1']) .stm::before { content: ''; position: absolute; inset: 0 var(--pad); pointer-events: none;
-    border-left: 1px solid var(--line); border-right: 1px dashed #d3d9e3; }
-  .stm-side { position: relative; padding: 110px 32px 48px calc(var(--pad) + 26px); border-right: 1px dashed #d3d9e3; font-size: 15px; line-height: 1.7; color: var(--ink-2); }
+    border-left: 1px solid var(--line); border-right: 1px dashed color-mix(in srgb, var(--ink) 18%, var(--paper)); }
+  .stm-side { position: relative; padding: 110px 32px 48px calc(var(--pad) + 26px); border-right: 1px dashed color-mix(in srgb, var(--ink) 18%, var(--paper)); font-size: 15px; line-height: 1.7; color: var(--ink-2); }
   .stm-side span { display: block; margin-bottom: 4px; font-weight: 650; color: var(--ink); }
   .stm-side a { color: var(--ink-2); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-  .stm-side a:hover { color: var(--blue); }
+  .stm-side a:hover { color: var(--accent); }
   .stm-main { padding: 104px calc(var(--pad) + 26px) 120px 56px; }
   .stm-main :global(.stm-text) { max-width: 21em; font-size: clamp(30px, 3.3vw, 56px); line-height: 1.14; font-weight: 560; letter-spacing: -0.025em; color: var(--ink); text-wrap: pretty; }
   .stm-main .btn { margin-top: 40px; }

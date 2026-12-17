@@ -1,0 +1,755 @@
+---
+// PROTOTYPE (2026-12-17) · the brochure (#203–#206): A4, made for WhatsApp and email only (a screen PDF, not print),
+// in portrait and in landscape (owner: "which would be better portrait or landscape? well make both"), in the current
+// deep blue (#206) and IBM Plex (#198), with the EPAL marks (#204: "don't make any without the EPAL marks or claims ...
+// this is all for early production purpose only"). The page plan the owner approved (#205): cover; who we are and our
+// roots; why EPAL; EPAL 1, 2 and 3; CP1 to CP9; the other pallets; how a pallet is made; certificates; pallets per
+// container; industries; contact.
+// Every fact comes from the site's own data: EPAL's figures (src/data/certificates.ts RANGE, checked on EPAL's pages),
+// the production geometry (drawings and plans), the container floors (src/lib/containers.ts), the owner's contact
+// details (src/data/site.ts) and the approved copy (About, Certifications, the product pages). What is not known yet is
+// a visible {{placeholder}} (hard rule 4). Hard rules: nothing of the old company (1); the EPAL oval and claims stay
+// internal until the licence (2); only Pallet Euro's own certificates, other bodies' logos only as tagged placeholders
+// (3); pictures are this repo's dev renders (6), as JPEGs from tools/brochure/images.py so the PDF stays small.
+// PDFs: node tools/brochure/pdf.mjs -> private/brochure/ (git-ignored). On screen: the pages one under another.
+//   /prototype/brochure/portrait/    /prototype/brochure/landscape/
+import '../../../styles/palettes.css';
+import '@fontsource-variable/ibm-plex-sans/wdth.css';
+import pCond from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wdth-normal.woff2?url';
+import { CERTS, CERT_MARKS, RANGE } from '../../../data/certificates';
+import { RANGE28 } from '../../../data/range28';
+import { CATEGORIES, OTHERS } from '../../../data/categories';
+import { INDUSTRIES } from '../../../components/proto/r10/industries';
+import { SITE, telHref, whatsappHref, mailHref, mapHref } from '../../../data/site';
+import { LOGOS, SYMBOL } from '../../../data/logo';
+import { CONTAINERS, floorFit } from '../../../lib/containers';
+import { palletDrawing } from '../../../lib/pallet-drawing';
+import { FACTORY_SCENES } from '../../../lib/factory-scenes';
+import Drawing from '../../../components/proto/site/Drawing.astro';
+import ContainerPlan from '../../../components/proto/site/ContainerPlan.astro';
+import Icon from '../../../components/proto/Icon.astro';
+
+export function getStaticPaths() {
+  return [{ params: { o: 'portrait' } }, { params: { o: 'landscape' } }];
+}
+const { o } = Astro.params as { o: 'portrait' | 'landscape' };
+const J = '/dev/brochure/jpg';
+const isPh = (v: string) => v.includes('{{') || /X/.test(v) || /0X|00-00|C000000/.test(v);   // as CertWall.astro
+const parts = (t: string) => t.split(/(\{\{[^}]+\}\})/).filter(Boolean);
+const kg = (n?: number) => (n ? n.toLocaleString('en-IN') + ' kg' : '');
+const web = 'https://palleteuro.com/';
+
+// ---------- the products (the product pages' own wording)
+const epal = ['EPAL 1', 'EPAL 2', 'EPAL 3'].map((code) => {
+  const r = RANGE.find((x) => x.code === code)!;
+  const id = r.id;
+  const lede = code === 'EPAL 1'
+    ? 'The Euro pallet, built to EPAL’s drawing: 11 boards, 9 pressed-chip blocks and 78 nails, heat treated to ISPM 15 and branded with the EPAL marks.'
+    : `Built to EPAL’s drawing: ${r.boards} boards, ${r.blocks} pressed-chip blocks and ${r.nails} nails, heat treated to ISPM 15 and branded with the EPAL marks.`;
+  const specs: [string, string][] = [
+    ['Size, L × W × H', `${r.L} × ${r.W} × ${r.H} mm`], ['Entry', '4-way'],
+    ['Safe working load', kg(r.swl)], ['Bottom pallet of a stack', `max. ${kg(r.stack)}`], ['Weight', `approx. ${kg(r.kg)}`],
+    ['Boards · blocks · nails', `${r.boards} · ${r.blocks} · ${r.nails}`], ['Blocks', 'Pressed wood chips'], ['Heat treatment', 'ISPM 15 (HT)'],
+    ['Marks', '“EPAL in oval” on the corner blocks; IPPC HT mark, EPAL ID and control staple on the middle block'],
+  ];
+  const fits = CONTAINERS.filter((c) => c.id !== '40hc').map((c) => ({ c, n: floorFit(c, r.L, r.W).count }));
+  return { id, code, name: r.name, r, lede, specs, fits };
+});
+const floorName: Record<string, string> = { '20': '20-foot', '40': '40-foot', '40hc': '40-foot high cube', '45pw': '45-foot pallet-wide' };
+
+// CP1 to CP9: plan views, all to one scale (the largest, 1300 mm, sets it)
+const cps = RANGE28.filter((p) => p.family === 'cp').map((p) => {
+  const id = p.code.toLowerCase();
+  const d = palletDrawing(id);
+  return { ...p, id, top: d.top, gL: d.L, gW: d.W };   // gL × gW: the geometry's axes (X along the top boards)
+});
+const CPS = 1300 + 120;
+// the rows every CP product page shares (ProductPage.astro, family 'cp')
+const cpSpecs: [string, string][] = [
+  ['Entry', '4-way'], ['Blocks', 'Pressed wood chips'], ['Heat treatment', 'ISPM 15 (HT)'],
+  ['Marks', 'IPPC mark on the left corner block; the CP number, EPAL ID and control staple on the middle block; “EPAL in oval” on the right'],
+];
+
+// the other pallets (the category cards' wording)
+const more = (['used', 'custom', 'compressed', 'collar'] as const).map((k) => CATEGORIES.find((c) => c.key === k)!);
+
+// pallets per container: every distinct footprint of the EPAL family, one tier
+const footprints = [
+  { codes: 'EPAL 1', L: 1200, W: 800 }, { codes: 'EPAL 2 · CP6', L: 1200, W: 1000 }, { codes: 'EPAL 3 · CP1', L: 1000, W: 1200 },
+  { codes: 'CP2', L: 800, W: 1200 }, { codes: 'CP3 · CP8 · CP9', L: 1140, W: 1140 }, { codes: 'CP4', L: 1100, W: 1300 },
+  { codes: 'CP5', L: 760, W: 1140 }, { codes: 'CP7', L: 1300, W: 1100 },
+];
+const cols = CONTAINERS.filter((c) => c.id !== '40hc');
+const span = Math.max(...cols.map((c) => c.L));
+
+// certificates
+const certs = CERTS.map((c) => ({ ...c, mark: CERT_MARKS[c.id] }));
+const checks = [
+  { h: 'To EPAL’s drawing.', p: 'Board sizes, block positions and the 78 nails of the EPAL 1, as EPAL’s technical regulations set them, pallet after pallet.' },
+  { h: 'Inspected by EPAL.', p: 'An EPAL licence is not a one-time stamp: our production is checked by EPAL’s inspectors for as long as we hold it.' },
+  { h: 'Heat treated, then marked.', p: 'Pallets that cross a border are heated until the core of the wood has held 56 °C for 30 minutes (ISPM 15), then marked with the IPPC mark, HT and our code {{IN-XXX}}.' },
+  { h: 'Traceable to us.', p: 'Every EPAL pallet carries our licence number, the year and the month on its middle block. Anyone can look the number up in EPAL’s register.' },
+];
+const stations = [
+  { t: 'Timber', d: 'Sawn timber, graded and stacked to dry.' },
+  { t: 'Cutting', d: 'Boards cut to EPAL’s sizes.' },
+  { t: 'Nailing', d: 'Boards and blocks joined, nail by nail.' },
+  { t: 'Heat treatment', d: '56 °C at the core for 30 minutes.' },
+  { t: 'Marks and loading', d: 'Branded, counted, loaded.' },
+];
+const roots = 'Pallet Euro is a new company. The people behind it are not new to pallets: they have made them for more than twenty-five years, in a business its founders started decades ago and they have carried forward since. In that time they have worked with some of the largest pallet companies in India, CHEP and LEAP among them. They saw the demand for EPAL Euro pallets here, and the gap in who could supply it. Pallet Euro is the company they started to fill it.';
+const lede = 'Pallet Euro Packaging is a new Indian company built to make one thing properly: EPAL pallets, to the European Pallet Association’s drawings, for exporters in India and the companies that supply Europe.';
+
+const sections = ['Who we are', 'Why EPAL', 'EPAL 1', 'EPAL 2', 'EPAL 3', 'CP pallets', 'More pallets', 'How a pallet is made', 'Certificates', 'Export', 'Industries'];
+const TOTAL = sections.length + 2;
+const no = (i: number) => String(i + 1).padStart(2, '0');
+const faces = `@font-face{font-family:'PE Plex Cond';font-style:normal;font-display:block;font-weight:100 700;font-stretch:80%;src:url(${pCond}) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`
+  + `@page{size:A4 ${o};margin:0}`;
+---
+<!doctype html>
+<html lang="en" class={o}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="data:," />
+  <title>Pallet Euro Packaging · Product brochure ({o})</title>
+  <Fragment set:html={`<style>${faces}</style>`} />
+</head>
+<body>
+<main class="doc">
+
+  <!-- ============ cover ============ -->
+  <section class="pg cover">
+    <div class="cv-top">
+      <svg class="lockup" viewBox={LOGOS.C.viewBox} role="img" aria-label="Pallet Euro"><path d={LOGOS.C.d} fill="currentColor" /></svg>
+      <p class="cv-kind"><span class="lab">Product brochure</span><span>EPAL Euro pallets, CP pallets and pallets made to your size</span></p>
+    </div>
+    <figure class="cv-pic"><img src={`${J}/cover.jpg`} alt="A new EPAL 1 Euro pallet in a white studio, EPAL in oval on its corner blocks" /></figure>
+    <div class="cv-copy">
+      <h1 class="dsp">Europe’s standard pallet, <em>made in India.</em></h1>
+      <p class="cv-sub">EPAL Euro pallets and CP pallets, built to the European Pallet Association’s drawings and heat treated to ISPM 15 for export.</p>
+    </div>
+    <div class="cv-foot">
+      <a href={web}>palleteuro.com</a>
+      <a href={telHref()}>{SITE.phone}</a>
+      <a href={mailHref(SITE.emails.sales)}>{SITE.emails.sales}</a>
+    </div>
+  </section>
+
+  <!-- ============ 01 who we are ============ -->
+  <section class="pg who">
+    <span class="lab sec">01 · Who we are</span>
+    <figure class="who-pic"><img src={`${J}/room.jpg`} alt="An EPAL 1 pallet in a pale stone room, morning light through a jaali" /></figure>
+    <div class="who-roots">
+      <p class="num" aria-hidden="true">25<span>+</span></p>
+      <div>
+        <h2 class="dsp h2">New name. Twenty-five years in pallets.</h2>
+        <p class="body">{roots}</p>
+      </div>
+    </div>
+    <div class="who-one">
+      <h3 class="h3">Built around one standard.</h3>
+      <p class="body">{lede}</p>
+      <p class="body">Any pallet can be made 1200 × 800. An EPAL pallet is built to EPAL’s drawing by a licensed producer, marked, and traceable to the people who made it. We started Pallet Euro to make that pallet in India: for exporters here who ship to Europe on Euro pallets, and for the companies that supply them. Everything we make follows a drawing, EPAL’s or yours.</p>
+    </div>
+    <dl class="facts who-facts">
+      <div><dt>Registered name</dt><dd>{SITE.legalName}</dd></div>
+      <div><dt>Factory</dt><dd>Nelamangala, Bangalore, Karnataka</dd></div>
+      <div><dt>Makes</dt><dd>EPAL 1, 2 and 3 · CP1 to CP9 · pallets to your size · collars</dd></div>
+      <div><dt>EPAL licence</dt><dd><mark>{'{{number, once issued}}'}</mark></dd></div>
+    </dl>
+    <footer class="fo"><span>01 · {sections[0]}</span><span>Pallet Euro Packaging</span><span class="tnum">02 / {TOTAL}</span></footer>
+  </section>
+
+  <!-- ============ 02 why EPAL ============ -->
+  <section class="pg why">
+    <span class="lab sec">02 · Why EPAL</span>
+    <header class="ph-head">
+      <h2 class="dsp h1">Same size. Not the same pallet.</h2>
+      <p class="lead">Any pallet can measure 1200 × 800. An EPAL Euro pallet is built to one drawing, marked, and traceable to the licensed producer who made it.</p>
+    </header>
+    <div class="why-pair">
+      <figure>
+        <img src={`${J}/generic.jpg`} alt="A generic unmarked pallet of the same size: grey, worn, a deck board missing and another broken" />
+        <figcaption class="lab">Unmarked pallet</figcaption>
+        <ul class="dash">
+          <li>No mark: nothing says who made it, or how.</li>
+          <li>Board sizes, gaps and nails as the maker chose.</li>
+          <li>Repairs in any timber, to no set standard.</li>
+        </ul>
+      </figure>
+      <figure class="good">
+        <img src={`${J}/epal-photo.jpg`} alt="An EPAL 1 Euro pallet: clean, even boards, branded marks on the blocks" />
+        <figcaption class="lab">EPAL Euro pallet</figcaption>
+        <ul class="dash">
+          <li>Built to EPAL’s drawing: 11 boards, 9 blocks, 78 nails in set positions.</li>
+          <li>Branded markings: EPAL in oval on the corner blocks, the EPAL ID on the middle block.</li>
+          <li>Heat treated to ISPM 15, with the HT mark.</li>
+        </ul>
+      </figure>
+    </div>
+    <div class="read">
+      <h3 class="h3">Read the pallet.</h3>
+      <ol>
+        <li>
+          <img src={`${J}/mark-oval.jpg`} alt="Close-up of a corner block branded with EPAL in oval" />
+          <div><b><span class="k">1</span>EPAL in oval</b><p>On the corner blocks of both long sides: the pallet was made by an EPAL licensee, to EPAL’s drawing. Our licence is checked by EPAL’s inspectors.</p></div>
+        </li>
+        <li>
+          <img src={`${J}/mark-ippc.jpg`} alt="Close-up of the middle block: the IPPC mark with HT and the producer’s code" />
+          <div><b><span class="k">2</span>IPPC mark · HT · our code</b><p>On the middle block: heat treated to ISPM 15, by the producer registered under the code <mark>{'{{IN-XXX}}'}</mark>.</p></div>
+          <div><b><span class="k">+</span>Licence number, year, month</b><p>Also on the middle block of every EPAL pallet. Enter the number in <a href="https://www.epal-pallets.org/eu-en/licensee-search">EPAL’s licensee register</a> to see who made it.</p></div>
+        </li>
+      </ol>
+    </div>
+    <footer class="fo"><span>02 · {sections[1]}</span><span>Pallet Euro Packaging</span><span class="tnum">03 / {TOTAL}</span></footer>
+  </section>
+
+  <!-- ============ 03-05 EPAL 1, 2, 3 ============ -->
+  {epal.map((p, i) => (
+    <section class="pg prod">
+      <span class="lab sec">{no(i + 2)} · EPAL pallets</span>
+      <figure class="box prod-pic">
+        <img src={`${J}/${p.id}.jpg`} alt={`A new ${p.code} pallet, ${p.r.L} × ${p.r.W} mm, with the EPAL marks on its blocks`} />
+        <figcaption class="prod-name"><span class="dsp">{p.code}</span><span class="prod-sub">{p.name} · <span class="tnum">{p.r.L} × {p.r.W} × {p.r.H} mm</span></span></figcaption>
+      </figure>
+      <p class="lead prod-lede">{p.lede}</p>
+      <dl class="spec">
+        {p.specs.map(([k, v]) => <div data-long={v.length > 26 ? '' : undefined}><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+      <div class="prod-dwg">
+        <Drawing recipe={p.id} title={p.code} />
+      </div>
+      <div class="prod-fit">
+        <p class="lab">Pallets per container, one tier · drawn to one scale</p>
+        <ul class="fits">
+          {p.fits.map((f) => (
+            <li><p><b class="tnum">{f.n}</b> in a {floorName[f.c.id]}</p><ContainerPlan id={f.c.id} L={p.r.L} W={p.r.W} span={span} /></li>
+          ))}
+        </ul>
+      </div>
+      <p class="note">Figures: EPAL’s product page. Stacking on a solid, even surface.</p>
+      <footer class="fo"><span>{no(i + 2)} · {p.code}</span><span>Pallet Euro Packaging</span><span class="tnum">{no(i + 3)} / {TOTAL}</span></footer>
+    </section>
+  ))}
+
+  <!-- ============ 06 CP pallets ============ -->
+  <section class="pg cpp">
+    <span class="lab sec">06 · CP pallets</span>
+    <header class="ph-head cp-head">
+      <h2 class="dsp h1">CP1 to CP9.</h2>
+      <p class="lead">The nine CP pallets of the chemical industry, each made to its CP drawing, with pressed-chip blocks and the EPAL marks.</p>
+    </header>
+    <figure class="box cp-pic"><img src={`${J}/cp1.jpg`} alt="A new CP1 chemical pallet, 1000 × 1200 mm" /><figcaption class="lab">CP1 · 1000 × 1200 × 138 mm</figcaption></figure>
+    <dl class="spec cp-spec">
+      {cpSpecs.map(([k, v]) => <div data-long={v.length > 26 ? '' : undefined}><dt>{k}</dt><dd>{v}</dd></div>)}
+    </dl>
+    <ul class="cp-grid">
+      {cps.map((c) => (
+        <li>
+          <svg viewBox={`${-CPS / 2} ${-CPS / 2} ${CPS} ${CPS}`} role="img" aria-label={`${c.code} seen from above, ${c.L} × ${c.W} mm`}>
+            <g transform={`translate(${-c.gL / 2} ${-c.gW / 2})`}>
+              {[...c.top].sort((a, b) => Number(b.hidden) - Number(a.hidden)).map((r) => <rect class:list={['p', { h: r.hidden }]} x={r.x} y={r.y} width={r.w} height={r.h} />)}
+            </g>
+          </svg>
+          <p><b>{c.code}</b><span class="tnum">{c.L} × {c.W} × {c.H}</span></p>
+        </li>
+      ))}
+    </ul>
+    <p class="note">Plans from above, all to one scale · mm · hidden parts dashed.</p>
+    <footer class="fo"><span>06 · {sections[5]}</span><span>Pallet Euro Packaging</span><span class="tnum">07 / {TOTAL}</span></footer>
+  </section>
+
+  <!-- ============ 07 more pallets ============ -->
+  <section class="pg more">
+    <span class="lab sec">07 · More pallets</span>
+    <header class="ph-head">
+      <h2 class="dsp h1">Pallets for every load.</h2>
+      <p class="lead">Beside the EPAL range: used EPAL pallets, pinewood pallets made to your size, compressed wood pallets and pallet collars.</p>
+    </header>
+    <ul class="more-grid">
+      {more.map((c) => (
+        <li>
+          <figure class="box"><img src={`${J}/${c.key}.jpg`} alt={c.alt} /></figure>
+          <span class="lab">{c.kicker}</span>
+          <h3 class="h3">{c.name}</h3>
+          <p class="body">{parts(c.line).map((t) => (t.startsWith('{{') ? <mark>{t}</mark> : t))}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="body more-also"><b>Also:</b> {parts(OTHERS.line).map((t) => (t.startsWith('{{') ? <mark>{t}</mark> : t))}</p>
+    <footer class="fo"><span>07 · {sections[6]}</span><span>Pallet Euro Packaging</span><span class="tnum">08 / {TOTAL}</span></footer>
+  </section>
+
+  <!-- ============ 08 how a pallet is made ============ -->
+  <section class="pg make">
+    <span class="lab sec">08 · How a pallet is made</span>
+    <header class="ph-head">
+      <h2 class="dsp h1">How a pallet is made.</h2>
+      <p class="lead">Five stations, in this order, for every pallet we make.</p>
+    </header>
+    <ol class="stations">
+      {stations.map((s, i) => (
+        <li>
+          <span class="st-no tnum">{i + 1}</span>
+          <svg viewBox={FACTORY_SCENES[i].vb} aria-hidden="true">
+            {FACTORY_SCENES[i].under.map((d) => <path class="ln" d={d} />)}
+            {FACTORY_SCENES[i].faces.map((f) => <path class={'fc ' + f.k} d={f.d} />)}
+            {FACTORY_SCENES[i].marks.map((d) => <path class="mk" d={d} />)}
+            {FACTORY_SCENES[i].over.map((d) => <path class="ln" d={d} />)}
+          </svg>
+          <div><h3 class="h4">{s.t}</h3><p class="body">{s.d}</p></div>
+        </li>
+      ))}
+    </ol>
+    <div class="checks">
+      <h3 class="h3">How we check our work.</h3>
+      <ol>
+        {checks.map((c, i) => <li><span class="ck-no tnum">{no(i)}</span><div><b>{c.h}</b><p>{parts(c.p).map((t) => (t.startsWith('{{') ? <mark>{t}</mark> : t))}</p></div></li>)}
+      </ol>
+    </div>
+    <dl class="facts make-facts">
+      <div><dt>Where</dt><dd>Nelamangala, Bangalore</dd></div>
+      <div><dt>Site</dt><dd><mark>{'{{area, m²}}'}</mark></dd></div>
+      <div><dt>Heat treatment</dt><dd><mark>{'{{chamber, pallets a cycle}}'}</mark></dd></div>
+      <div><dt>Capacity</dt><dd><mark>{'{{pallets a month}}'}</mark></dd></div>
+    </dl>
+    <footer class="fo"><span>08 · {sections[7]}</span><span>Pallet Euro Packaging</span><span class="tnum">09 / {TOTAL}</span></footer>
+  </section>
+
+  <!-- ============ 09 certificates ============ -->
+  <section class="pg certs">
+    <span class="lab sec">09 · Certificates</span>
+    <header class="ph-head">
+      <h2 class="dsp h1">Certificates you can check.</h2>
+      <p class="lead">Every certificate here is issued to Pallet Euro Packaging. Each shows its number, who issued it and until when it is valid, with a link to the register where you can check it yourself.</p>
+    </header>
+    <ul class="cert-grid">
+      {certs.map((c, i) => (
+        <li class:list={{ first: i === 0 }}>
+          <div class="mk" data-kind={c.mark.kind}>
+            {c.mark.kind === 'img' || c.mark.kind === 'stand-in' ? <img src={c.mark.src} alt={c.mark.kind === 'stand-in' ? `${c.short} logo, placeholder` : `${c.name} mark`} />
+              : c.mark.kind === 'body' ? <span class="bodymk"><small><mark>{'{{certification body}}'}</mark></small><b>{c.mark.std}</b><small>Certified</small></span>
+              : c.mark.kind === 'logo' ? <svg viewBox={LOGOS.C.viewBox} role="img" aria-label="Pallet Euro"><path d={LOGOS.C.d} fill="currentColor" /></svg>
+              : <Icon name={c.mark.name} size={52} class="sop" />}
+            {(c.mark.kind === 'stand-in' || c.mark.kind === 'body') && <span class="tag">Placeholder</span>}
+          </div>
+          <div class="ct">
+            <b class="ct-short">{c.short}</b>
+            <span class="ct-name">{c.name}</span>
+            <span class="ct-meta">{c.issuer.includes('{{') ? <mark>{c.issuer}</mark> : c.issuer}</span>
+            <span class="ct-meta tnum">No. {isPh(c.number) ? <mark>{c.number}</mark> : c.number} · {isPh(c.valid) ? <mark>{c.valid}</mark> : c.valid}</span>
+            {c.verifyUrl ? <a class="ct-verify" href={c.verifyUrl}>Verify on {c.verifyLabel} <Icon name="arrow-up-right" size={9} /></a> : <span class="ct-verify off">On request</span>}
+          </div>
+        </li>
+      ))}
+    </ul>
+    <footer class="fo"><span>09 · {sections[8]}</span><span>Pallet Euro Packaging</span><span class="tnum">10 / {TOTAL}</span></footer>
+  </section>
+
+  <!-- ============ 10 export ============ -->
+  <section class="pg exp">
+    <span class="lab sec">10 · Export</span>
+    <header class="ph-head">
+      <h2 class="dsp h1">Pallets per container.</h2>
+      <p class="lead">One tier on the floor, in the standard layout. A 40-foot high cube has the same floor as a 40-foot. No allowance for door clearance or overhang.</p>
+    </header>
+    <div class="plans">
+      {epal[0].fits.map((f) => (
+        <figure>
+          <figcaption><b class="tnum">{f.n}</b><span>EPAL 1 in a {floorName[f.c.id]}</span></figcaption>
+          <ContainerPlan id={f.c.id} L={1200} W={800} span={span} />
+        </figure>
+      ))}
+      <p class="note">Drawn to one scale, doors on the right.</p>
+    </div>
+    <table class="fit-table">
+      <thead><tr><th>Pallet</th><th>Size, mm</th>{cols.map((c) => <th class="tnum">{c.id === '40' ? '40′ · 40′ HC' : c.short.replace("'", '′')}</th>)}</tr></thead>
+      <tbody>
+        {footprints.map((f) => (
+          <tr><td>{f.codes}</td><td class="tnum">{f.L} × {f.W}</td>{cols.map((c) => <td class="tnum n">{floorFit(c, f.L, f.W).count}</td>)}</tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="note">Inside floors (typical ISO values): 20′ {CONTAINERS[0].L} × {CONTAINERS[0].W} mm · 40′ {CONTAINERS[1].L} × {CONTAINERS[1].W} mm · 45′ pallet-wide {CONTAINERS[3].L} × {CONTAINERS[3].W} mm. One tier; with stacking, a container holds as many tiers as its height and the load allow.</p>
+    <footer class="fo"><span>10 · {sections[9]}</span><span>Pallet Euro Packaging</span><span class="tnum">11 / {TOTAL}</span></footer>
+  </section>
+
+  <!-- ============ 11 industries ============ -->
+  <section class="pg ind">
+    <span class="lab sec">11 · Industries</span>
+    <header class="ph-head">
+      <h2 class="dsp h1">Where EPAL pallets work.</h2>
+      <p class="lead">The same Euro pallet carries the loads of every industry that ships goods. One pallet, eleven of them.</p>
+    </header>
+    <ul class="ind-grid">
+      {INDUSTRIES.map((x) => (
+        <li><figure><img src={`${J}/ind-${x.key}.jpg`} alt={`An EPAL 1 Euro pallet carrying ${x.load.toLowerCase()}`} /><figcaption><b>{x.name}</b><span>{x.load}</span></figcaption></figure></li>
+      ))}
+      <li class="ind-you"><b>Your load?</b><span>Tell us what you ship, and where.</span><a href={mailHref(SITE.emails.sales, 'Pallets for our load')}>{SITE.emails.sales}</a></li>
+    </ul>
+    <footer class="fo"><span>11 · {sections[10]}</span><span>Pallet Euro Packaging</span><span class="tnum">12 / {TOTAL}</span></footer>
+  </section>
+
+  <!-- ============ back cover: contact ============ -->
+  <section class="pg back">
+    <svg class="bk-sym" data-bleed viewBox={SYMBOL.viewBox} aria-hidden="true"><path d={SYMBOL.d} fill="currentColor" /></svg>
+    <svg class="lockup" viewBox={LOGOS.C.viewBox} role="img" aria-label="Pallet Euro"><path d={LOGOS.C.d} fill="currentColor" /></svg>
+    <div class="bk-copy">
+      <h2 class="dsp">Request a quote.</h2>
+      <p class="lead">Tell us the pallet, how many, and where it goes. We reply with a price and, for a pallet made to your size, a drawing to approve.</p>
+    </div>
+    <dl class="reach">
+      <div class="big"><dt>Call</dt><dd><a class="tnum" href={telHref()}>{SITE.phone}</a></dd></div>
+      <div class="big"><dt>WhatsApp</dt><dd><a class="tnum" href={whatsappHref()}>{SITE.phone}</a></dd></div>
+      <div class="big"><dt>Email</dt><dd><a href={mailHref(SITE.emails.sales, 'Quote request')}>{SITE.emails.sales}</a></dd></div>
+      <div><dt>Also call or WhatsApp</dt><dd>{SITE.phones.slice(1).map((n) => <a class="tnum" href={telHref(n)}>{n}</a>)}</dd></div>
+      <div><dt>Factory</dt><dd><a href={mapHref()}>{SITE.address}</a></dd></div>
+      <div><dt>Web</dt><dd><a href={web}>palleteuro.com</a></dd></div>
+    </dl>
+    <p class="fine">{SITE.legalName} · EPAL® is a registered trademark of the European Pallet Association e.V. · Draft of 17 December 2026: figures in {'{{braces}}'} are still to come.</p>
+  </section>
+
+</main>
+</body>
+</html>
+
+<style is:global>
+  :root {
+    /* 'PE Print …': static instances that tools/brochure/pdf.mjs serves while printing (no Type 3 text in the PDF) */
+    --sans: 'PE Print Sans', 'IBM Plex Sans Variable', system-ui, sans-serif;
+    --cond: 'PE Print Cond', 'PE Plex Cond', 'Arial Narrow', sans-serif;
+    --f-text: var(--sans);
+    --m: 14mm;            /* page margin */
+    --pb: 24mm;           /* bottom margin: room for the running foot */
+    --g: 6mm;             /* gutter */
+    --pw: 210mm; --ph: 297mm;
+  }
+  html.landscape { --pw: 297mm; --ph: 210mm; --m: 12mm; --pb: 20mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html[class], html[class] body { background: #7d7f84; }   /* beats palettes.css's paper */
+  body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; font-kerning: normal; }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+  ul, ol { list-style: none; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  mark { background: none; color: var(--ink-3); border-bottom: 0.25mm dashed currentColor; }
+
+  /* the sheet: on screen, pages one under another; in the PDF, one page each */
+  .doc { display: grid; justify-content: center; gap: 10mm; padding: 10mm 0; }
+  .pg { position: relative; width: var(--pw); height: var(--ph); overflow: hidden; background: var(--paper); padding: var(--m) var(--m) var(--pb); box-shadow: 0 2mm 8mm rgba(0, 0, 0, 0.25); }
+  @media print {
+    html[class], html[class] body { background: #fff; }
+    .doc { display: block; padding: 0; }
+    .pg { box-shadow: none; break-after: page; }
+    .pg:last-child { break-after: auto; }
+  }
+
+  /* type */
+  .dsp { font-family: var(--cond); font-weight: 700; text-transform: uppercase; line-height: 0.86; letter-spacing: -0.005em; }
+  .dsp em { font-style: normal; color: var(--blue); }
+  .h1 { font-size: 40pt; }
+  .h2 { font-size: 26pt; }
+  .h3 { font-family: var(--cond); font-weight: 700; text-transform: uppercase; font-size: 15pt; line-height: 0.95; }
+  .h4 { font-size: 10.5pt; font-weight: 600; }
+  .lead { font-size: 11pt; line-height: 1.45; color: var(--ink-2); }
+  .body { font-size: 8.6pt; line-height: 1.5; color: var(--ink-2); }
+  .lab { display: block; font-size: 6.4pt; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+  .note { font-size: 6.8pt; line-height: 1.45; color: var(--ink-3); }
+  .sec { color: var(--blue); }
+
+  /* page furniture */
+  .fo { position: absolute; left: var(--m); right: var(--m); bottom: 8mm; display: flex; justify-content: space-between; padding-top: 2.4mm; border-top: 0.2mm solid var(--line); font-size: 6.4pt; font-weight: 600; letter-spacing: 0.06em; color: var(--ink-3); }
+  .fo span:first-child { color: var(--ink-2); }
+  .box { background: var(--box); }
+  .ph-head { display: grid; gap: 4mm; margin-top: 5mm; }
+  .ph-head .lead { max-width: 120mm; }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 var(--g); }
+  .facts > div { display: grid; align-content: start; gap: 1.6mm; padding-top: 2.6mm; border-top: 0.5mm solid var(--ink); }
+  .facts dt { font-size: 6.2pt; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+  .facts dd { font-size: 9pt; line-height: 1.3; font-weight: 600; }
+  .spec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 4mm; align-content: start; }
+  .spec div { display: grid; align-content: start; gap: 1mm; padding: 2.2mm 0 2.6mm; border-top: 0.35mm solid var(--ink); }
+  .spec div[data-long] { grid-column: 1 / -1; }
+  .spec dt { font-size: 5.8pt; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+  .spec dd { font-size: 9.6pt; line-height: 1.2; font-weight: 600; }
+  .spec div[data-long] dd { font-size: 8.4pt; line-height: 1.35; }
+
+  /* ---------- cover ---------- */
+  .cover { display: grid; grid-template-rows: auto 1fr auto auto; padding: var(--m) var(--m) 12mm; }
+  .cv-top { display: flex; justify-content: space-between; align-items: start; gap: 10mm; }
+  .cover .lockup { width: 56mm; color: var(--logo); }
+  .cv-kind { display: grid; gap: 1.6mm; max-width: 62mm; text-align: right; font-size: 8pt; line-height: 1.4; color: var(--ink-2); }
+  .cv-kind .lab { color: var(--blue); }
+  .cv-pic { align-self: center; margin: 0 calc(-1 * var(--m)); }
+  .cv-pic img { width: 100%; }
+  .cv-copy { display: grid; gap: 5mm; padding-bottom: 9mm; }
+  .cover h1 { font-size: 58pt; }
+  .cv-sub { max-width: 128mm; font-size: 11.5pt; line-height: 1.45; color: var(--ink-2); }
+  .cv-foot { display: flex; gap: 8mm; padding-top: 3mm; border-top: 0.5mm solid var(--ink); font-size: 8.4pt; font-weight: 600; }
+  .cv-foot a:first-child { margin-right: auto; color: var(--blue); }
+
+  /* ---------- 01 who ---------- */
+  .who { display: grid; grid-template-rows: auto auto auto auto 1fr; align-content: start; gap: 6mm; }
+  .who-pic { margin: 0 calc(-1 * var(--m)); }
+  .who-roots { display: grid; grid-template-columns: 58mm minmax(0, 1fr); gap: var(--g); align-items: start; }
+  .num { font-family: var(--cond); font-weight: 700; font-size: 118pt; line-height: 0.78; letter-spacing: -0.03em; color: var(--tint); }
+  .num span { font-size: 0.5em; vertical-align: 0.62em; }
+  .who-roots .h2 { margin-bottom: 3.4mm; color: var(--blue); }
+  .who-one { display: grid; grid-template-columns: 58mm minmax(0, 1fr) minmax(0, 1fr); gap: var(--g); }
+  .who-facts { align-self: end; }
+
+  /* ---------- 02 why ---------- */
+  .why { display: grid; grid-template-rows: auto auto auto 1fr; gap: 6mm; align-content: start; }
+  .why-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--g); }
+  .why-pair figure { display: grid; gap: 2.6mm; align-content: start; }
+  .why-pair .lab { color: var(--ink-2); }
+  .why-pair .good .lab { color: var(--blue); }
+  .dash li { position: relative; padding-left: 4.4mm; font-size: 8.4pt; line-height: 1.45; color: var(--ink-2); }
+  .dash li + li { margin-top: 1.4mm; }
+  .dash li::before { content: ''; position: absolute; left: 0; top: 2.3mm; width: 2.4mm; height: 0.35mm; background: var(--ink-3); }
+  .good .dash li::before { background: var(--blue); }
+  .read { align-self: end; padding-top: 4mm; border-top: 0.5mm solid var(--ink); }
+  .read ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--g); margin-top: 4mm; }
+  .read li { display: grid; align-content: start; gap: 3mm; }
+  .read li img { width: 100%; }
+  .read .k { display: inline-block; min-width: 4.6mm; font-family: var(--cond); font-weight: 700; color: var(--blue); }
+  .read b { font-size: 9pt; }
+  .read p { margin-top: 1mm; font-size: 8pt; line-height: 1.45; color: var(--ink-2); }
+  .read a { color: var(--blue); border-bottom: 0.2mm solid currentColor; }
+
+  /* ---------- 03-05 product ---------- */
+  .prod { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr auto; column-gap: var(--g); align-content: start; }
+  .prod .sec { grid-column: 1 / -1; }
+  /* the render whole, never cropped: its ground is the box colour, so the box can be wider than the picture */
+  .prod-pic { position: relative; grid-column: 1 / -1; height: 122mm; margin: 4mm calc(-1 * var(--m)) 0; display: flex; justify-content: center; align-items: flex-end; }
+  .prod-pic img { height: 100%; width: auto; }
+  .prod-name { position: absolute; left: var(--m); top: 7mm; display: grid; gap: 2mm; }
+  .prod-name .dsp { font-size: 64pt; line-height: 0.8; }
+  .prod-sub { font-size: 10pt; font-weight: 600; color: var(--ink-2); }
+  .prod-lede { grid-column: 1 / -1; margin: 6mm 0 5mm; max-width: 150mm; }
+  .prod .spec { grid-column: 1; }
+  .prod-dwg { grid-column: 2; align-self: start; padding-top: 2mm; }
+  /* the drawing's figures, big enough to read on A4 (the component's own sizes are for a screen 1240px wide) */
+  .prod .prod-dwg .dim text { font-size: 72px; }
+  .prod .prod-dwg .vl { font-size: 54px; }
+  .prod-fit { grid-column: 1 / -1; display: grid; gap: 2.4mm; margin-top: 5mm; padding-top: 2.6mm; border-top: 0.5mm solid var(--ink); }
+  .fits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g); align-items: end; }
+  .fits li { display: grid; gap: 1.8mm; }
+  .fits p { font-size: 8.4pt; font-weight: 600; color: var(--ink-2); }
+  .fits b { font-family: var(--cond); font-size: 15pt; font-weight: 700; color: var(--blue); margin-right: 0.6mm; }
+  .prod > .note { grid-column: 1 / -1; align-self: end; }
+
+  /* ---------- 06 CP ---------- */
+  .cpp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto auto auto auto 1fr; column-gap: var(--g); align-content: start; }
+  .cpp .sec, .cp-head { grid-column: 1 / -1; }
+  .cp-pic { grid-column: 1; margin-top: 6mm; position: relative; }
+  .cp-pic .lab { position: absolute; left: 3mm; bottom: 2.6mm; }
+  .cp-spec { grid-column: 2 / -1; align-self: end; margin-top: 6mm; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cp-grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4mm var(--g); margin-top: 6mm; }
+  .cp-grid li { display: grid; gap: 1.6mm; padding-top: 2.4mm; border-top: 0.35mm solid var(--ink); }
+  .cp-grid svg { width: 100%; height: 40mm; color: var(--blue); }
+  .cp-grid p { display: flex; justify-content: space-between; gap: 2mm; font-size: 8.4pt; }
+  .cp-grid p span { color: var(--ink-3); }
+  .cp-grid rect { vector-effect: non-scaling-stroke; }
+  .cp-grid .p { fill: #fff; stroke: currentColor; stroke-width: 0.9; }
+  .cp-grid .p.h { fill: none; stroke-dasharray: 3 2.5; stroke-width: 0.7; opacity: 0.55; }
+  .cpp > .note { grid-column: 1 / -1; margin-top: 3mm; }
+
+  /* ---------- 07 more ---------- */
+  .more { display: grid; grid-template-rows: auto auto auto 1fr; align-content: start; }
+  .more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7mm var(--g); margin-top: 7mm; }
+  .more-grid li { display: grid; gap: 2mm; align-content: start; }
+  .more-grid .box { margin-bottom: 1.6mm; display: flex; justify-content: center; align-items: center; }
+  .more-grid .lab { color: var(--blue); }
+  .more-also { align-self: end; padding-top: 2.6mm; border-top: 0.35mm solid var(--ink); }
+  .more-also b { color: var(--ink); }
+
+  /* ---------- 08 make: the five stations beside the four checks ---------- */
+  .make { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 8mm; align-content: start; }
+  .make .sec, .make .ph-head { grid-column: 1 / -1; }
+  .stations { grid-column: 1; grid-row: 3 / 5; margin-top: 7mm; }
+  .stations li { display: grid; grid-template-columns: 7mm 50mm minmax(0, 1fr); gap: 3.4mm; align-items: center; padding: 2.6mm 0; border-top: 0.35mm solid var(--ink); }
+  .stations svg { width: 100%; height: auto; }
+  .st-no { font-family: var(--cond); font-size: 20pt; font-weight: 700; color: var(--blue); }
+  .stations .fc { stroke: var(--blue); stroke-width: 1; stroke-linejoin: round; }
+  .stations .fc.t { fill: #fff; } .stations .fc.s { fill: color-mix(in srgb, var(--blue) 12%, #fff); } .stations .fc.f { fill: color-mix(in srgb, var(--blue) 5%, #fff); }
+  .stations .ln { fill: none; stroke: var(--blue); stroke-width: 1; stroke-dasharray: 5 5; opacity: 0.55; }
+  .stations .mk { fill: var(--blue); }
+  .checks { grid-column: 2; grid-row: 3; margin-top: 7mm; padding-top: 3mm; border-top: 0.5mm solid var(--ink); }
+  .checks ol { display: grid; gap: 5mm; margin-top: 5mm; }
+  .checks li { display: grid; grid-template-columns: 8mm minmax(0, 1fr); gap: 2mm; }
+  .ck-no { font-family: var(--cond); font-weight: 700; font-size: 13pt; color: var(--blue); }
+  .checks b { font-size: 9pt; }
+  .checks p { margin-top: 0.8mm; font-size: 8pt; line-height: 1.45; color: var(--ink-2); }
+  .make-facts { grid-column: 2; grid-row: 4; align-self: end; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 5mm; }
+
+  /* ---------- 09 certificates ---------- */
+  .certs { display: grid; grid-template-rows: auto auto 1fr; align-content: start; }
+  .cert-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.4mm; margin-top: 6mm; }
+  .cert-grid li { display: grid; grid-template-columns: 34mm minmax(0, 1fr); background: var(--box); }
+  .cert-grid li.first { background: var(--blue); color: #fff; }
+  .cert-grid .mk { position: relative; display: grid; place-items: center; padding: 4mm; }
+  .cert-grid .mk img { max-height: 19mm; width: auto; max-width: 100%; mix-blend-mode: multiply; }
+  .cert-grid .first .mk img { mix-blend-mode: normal; filter: brightness(0) invert(1); }
+  .cert-grid .mk[data-kind="logo"] svg { width: 100%; color: var(--logo); }
+  .cert-grid .mk .sop { width: 14mm; height: 14mm; color: var(--ink-2); }
+  .cert-grid .tag { position: absolute; left: 1.6mm; top: 1.6mm; padding: 0.4mm 1.2mm 0.2mm; border: 0.2mm dashed var(--ink-3); font-size: 4.8pt; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+  .bodymk { display: grid; justify-items: center; gap: 0.8mm; padding: 1.6mm 2.2mm 1.4mm; border: 0.7mm double var(--ink-2); text-align: center; }
+  .bodymk b { font-family: var(--cond); font-size: 10pt; font-weight: 700; line-height: 1; }
+  .bodymk small { font-size: 4.6pt; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
+  .ct { display: grid; align-content: center; gap: 0.9mm; padding: 3.4mm 4mm 3.4mm 0; }
+  .ct-short { font-family: var(--cond); font-weight: 700; font-size: 13pt; text-transform: uppercase; line-height: 0.95; }
+  .ct-name { font-size: 7.6pt; font-weight: 600; }
+  .ct-meta { font-size: 6.8pt; line-height: 1.4; color: var(--ink-3); }
+  .first .ct-meta { color: rgba(255, 255, 255, 0.75); }
+  .first mark { color: rgba(255, 255, 255, 0.85); }
+  .ct-verify { margin-top: 0.8mm; font-size: 7pt; font-weight: 600; color: var(--blue); }
+  .ct-verify svg { display: inline-block; vertical-align: -0.08em; }
+  .first .ct-verify { color: #fff; }
+  .ct-verify.off { color: var(--ink-3); }
+
+  /* ---------- 10 export ---------- */
+  .exp { display: grid; grid-template-rows: auto auto auto auto 1fr; align-content: start; }
+  .plans { display: grid; gap: 4mm; margin-top: 7mm; }
+  .plans figure { display: grid; grid-template-columns: 34mm minmax(0, 1fr); gap: var(--g); align-items: center; }
+  .plans figcaption { display: grid; gap: 0.6mm; }
+  .plans figcaption b { font-family: var(--cond); font-size: 30pt; font-weight: 700; line-height: 0.85; color: var(--blue); }
+  .plans figcaption span { font-size: 7.6pt; font-weight: 600; color: var(--ink-2); }
+  .plans .note { margin-left: calc(34mm + var(--g)); }
+  .fit-table { width: 100%; margin-top: 7mm; border-collapse: collapse; font-size: 8.6pt; }
+  .fit-table th { padding: 0 0 2mm; text-align: left; font-size: 6pt; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); border-bottom: 0.5mm solid var(--ink); }
+  .fit-table td { padding: 2mm 0; border-bottom: 0.2mm solid var(--line); font-weight: 600; }
+  .fit-table td:nth-child(2) { color: var(--ink-3); font-weight: 500; }
+  .fit-table th:nth-child(n+3), .fit-table td.n { text-align: right; }
+  .fit-table td.n { font-family: var(--cond); font-size: 12pt; font-weight: 700; color: var(--blue); }
+  .exp > .note { align-self: end; max-width: 150mm; }
+
+  /* ---------- 11 industries ---------- */
+  .ind { display: grid; grid-template-rows: auto auto 1fr; align-content: start; }
+  .ind-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5mm var(--g); align-content: start; margin-top: 7mm; }
+  .ind-grid figure { display: grid; gap: 2mm; }
+  .ind-grid figcaption { display: grid; gap: 0.6mm; padding-top: 1.6mm; border-top: 0.35mm solid var(--ink); }
+  .ind-grid figcaption b { font-family: var(--cond); font-weight: 700; font-size: 10pt; text-transform: uppercase; line-height: 0.95; }
+  .ind-grid figcaption span { font-size: 7pt; line-height: 1.35; color: var(--ink-2); }
+  .ind-you { display: grid; align-content: end; gap: 1mm; padding: 3.4mm; background: var(--blue); color: #fff; }
+  .ind-you b { font-family: var(--cond); font-weight: 700; font-size: 14pt; text-transform: uppercase; line-height: 0.95; }
+  .ind-you span { font-size: 7pt; opacity: 0.85; }
+  .ind-you a { font-size: 7.4pt; font-weight: 600; border-bottom: 0.2mm solid rgba(255, 255, 255, 0.6); justify-self: start; }
+
+  /* ---------- back cover ---------- */
+  .back { display: grid; grid-template-rows: auto 1fr auto auto; gap: 10mm; background: var(--blue); color: #fff; padding: 18mm var(--m) 12mm; }
+  .back { position: relative; isolation: isolate; }
+  .back .lockup { width: 78mm; color: #fff; }
+  /* the logo's symbol, large and tone on tone, run off the page edge (as Contact A, accent 1, #187) */
+  .bk-sym { position: absolute; z-index: -1; top: 46mm; right: -58mm; width: 210mm; color: color-mix(in srgb, #fff 7%, var(--blue)); }
+  html.landscape .bk-sym { top: -14mm; right: -40mm; width: 200mm; }
+  .bk-copy { align-self: end; display: grid; gap: 5mm; }
+  .back h2 { font-size: 66pt; }
+  .back .lead { max-width: 130mm; color: rgba(255, 255, 255, 0.85); }
+  .reach { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--g); }
+  .reach > div { display: grid; align-content: start; gap: 1.6mm; padding: 3mm 0 5mm; border-top: 0.35mm solid rgba(255, 255, 255, 0.4); }
+  .reach dt { font-size: 6.2pt; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; }
+  .reach dd { display: grid; gap: 0.6mm; font-size: 9pt; line-height: 1.4; font-weight: 600; }
+  .reach .big dd { font-size: 14pt; line-height: 1.15; }
+  .fine { font-size: 6.4pt; line-height: 1.5; opacity: 0.7; }
+
+  /* ================= landscape ================= */
+  html.landscape .fo { bottom: 7mm; }
+  html.landscape .h1 { font-size: 36pt; }
+  html.landscape .cover { grid-template-columns: 108mm minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 10mm; }
+  html.landscape .cv-top { grid-column: 1 / -1; }
+  html.landscape .cv-pic { grid-column: 2; grid-row: 2 / 4; align-self: center; margin: 0 calc(-1 * var(--m)) 0 0; }
+  html.landscape .cv-copy { grid-column: 1; grid-row: 2; align-self: end; padding-bottom: 6mm; }
+  html.landscape .cover h1 { font-size: 46pt; }
+  html.landscape .cv-foot { grid-column: 1; grid-row: 3; flex-direction: column; gap: 1.4mm; }
+  html.landscape .cv-foot a:first-child { margin-right: 0; }
+
+  html.landscape .who { grid-template-columns: 128mm minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 10mm; row-gap: 5mm; }
+  html.landscape .who .sec { grid-column: 1 / -1; }
+  html.landscape .who-pic { grid-column: 1; grid-row: 2; margin: 0 0 0 calc(-1 * var(--m)); }
+  html.landscape .who-roots { grid-column: 2; grid-row: 2 / 4; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4mm; }
+  html.landscape .who-roots .body { font-size: 10pt; line-height: 1.5; }
+  html.landscape .num { font-size: 104pt; }
+  html.landscape .who-one { grid-column: 1; grid-row: 3; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; row-gap: 3mm; }
+  html.landscape .who-one .h3 { grid-column: 1 / -1; }
+  html.landscape .who-facts { grid-column: 1 / -1; grid-row: 4; }
+
+  html.landscape .why { grid-template-columns: minmax(0, 1fr) 84mm; grid-template-rows: auto auto 1fr; column-gap: 10mm; }
+  html.landscape .why .sec { grid-column: 1 / -1; }
+  html.landscape .why .ph-head { grid-column: 1; }
+  html.landscape .why-pair { grid-column: 1; grid-row: 3; align-self: start; }
+  html.landscape .read { grid-column: 2; grid-row: 2 / 4; align-self: start; margin: 5mm 0 0; }
+  html.landscape .read ol { grid-template-columns: minmax(0, 1fr); gap: 4mm; margin-top: 3mm; }
+  html.landscape .read li { gap: 2.4mm; }
+  html.landscape .why-pair .dash li { font-size: 9pt; }
+
+  /* product: the render on the left, full height; the facts and the drawing on the right */
+  html.landscape .prod { grid-template-columns: 138mm minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto; column-gap: 9mm; }
+  html.landscape .prod-pic { grid-column: 1; grid-row: 2 / 5; height: auto; margin: 3mm 0 0 calc(-1 * var(--m)); align-items: center; }
+  html.landscape .prod-pic img { width: 100%; height: auto; }
+  html.landscape .prod-name { left: var(--m); }
+  html.landscape .prod-name .dsp { font-size: 56pt; }
+  html.landscape .prod-lede { grid-column: 2; grid-row: 2; margin: 3mm 0 4mm; font-size: 10pt; }
+  html.landscape .prod .spec { grid-column: 2; grid-row: 3; }
+  html.landscape .prod-dwg { grid-column: 2; grid-row: 4; padding-top: 4mm; }
+  /* one height for the three drawings (EPAL 2 and 3 are deeper), so the column always ends above the foot */
+  html.landscape .prod .prod-dwg svg { height: 62mm; width: auto; max-width: 100%; }
+  html.landscape .prod .prod-dwg .dim text { font-size: 60px; }
+  html.landscape .prod .prod-dwg .vl { font-size: 46px; }
+  html.landscape .prod-fit { grid-column: 1; grid-row: 5; margin-top: 4mm; }
+  html.landscape .fits b { font-size: 13pt; }
+  html.landscape .fits p { font-size: 7.6pt; }
+  html.landscape .prod > .note { grid-column: 2; grid-row: 5; }
+
+  html.landscape .cpp { grid-template-columns: 96mm minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; column-gap: 9mm; }
+  html.landscape .cp-head { grid-column: 1; grid-row: 2; }
+  html.landscape .cp-pic { grid-column: 1; grid-row: 3; margin-top: 5mm; }
+  html.landscape .cp-spec { grid-column: 1; grid-row: 4; align-self: start; margin-top: 4mm; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.landscape .cp-spec div:nth-child(3) { grid-column: 1 / -1; }
+  html.landscape .cp-grid { grid-column: 2; grid-row: 2 / 6; align-self: start; margin-top: 4mm; gap: 3mm 5mm; }
+  html.landscape .cpp > .note { grid-column: 1; grid-row: 5; align-self: end; }
+
+  html.landscape .more { grid-template-columns: 82mm minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 9mm; }
+  html.landscape .more .sec { grid-column: 1 / -1; }
+  html.landscape .more .ph-head { grid-column: 1; grid-row: 2; }
+  html.landscape .more-grid { grid-column: 2; grid-row: 2 / 4; margin-top: 4mm; gap: 5mm var(--g); }
+  html.landscape .more-grid .box { height: 52mm; }
+  html.landscape .more-grid .box img { height: 100%; width: auto; }
+  html.landscape .more-also { grid-column: 1; grid-row: 3; }
+
+  html.landscape .make { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr; }
+  html.landscape .stations { grid-column: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--g); margin-top: 5mm; }
+  html.landscape .stations li { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; align-items: start; gap: 2mm; padding: 2.4mm 0 0; }
+  html.landscape .stations { grid-row: auto; }
+  html.landscape .checks { grid-column: 1; grid-row: auto; margin-top: 5mm; }
+  html.landscape .make-facts { grid-column: 1; grid-row: auto; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html.landscape .checks ol { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--g); margin-top: 4mm; }
+
+  html.landscape .certs .ph-head { grid-template-columns: minmax(0, 1fr) 120mm; align-items: end; }
+  html.landscape .cert-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 5mm; }
+  html.landscape .cert-grid li { grid-template-columns: minmax(0, 1fr); grid-template-rows: 26mm auto; }
+  html.landscape .cert-grid .ct { padding: 0 4mm 4mm; align-content: start; }
+
+  html.landscape .exp { grid-template-columns: 118mm minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; column-gap: 10mm; }
+  html.landscape .exp .sec { grid-column: 1 / -1; }
+  html.landscape .exp .ph-head { grid-column: 1; grid-row: 2; }
+  html.landscape .plans { grid-column: 2; grid-row: 2 / 4; margin-top: 5mm; gap: 6mm; align-content: start; }
+  html.landscape .plans figure { grid-template-columns: minmax(0, 1fr); gap: 1.6mm; }
+  html.landscape .plans figcaption { grid-auto-flow: column; justify-content: start; align-items: baseline; gap: 2.4mm; }
+  html.landscape .plans figcaption b { font-size: 22pt; }
+  html.landscape .plans .note { margin-left: 0; }
+  html.landscape .fit-table { grid-column: 1; grid-row: 3; margin-top: 7mm; align-self: start; }
+  html.landscape .exp > .note { grid-column: 1 / -1; grid-row: 4; }
+
+  html.landscape .ind .ph-head { grid-template-columns: minmax(0, 1fr) 120mm; align-items: end; }
+  html.landscape .ind-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 5mm; }
+
+  html.landscape .back { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 12mm; padding: 14mm var(--m) 10mm; }
+  html.landscape .back .lockup { grid-column: 1 / -1; }
+  html.landscape .bk-copy { grid-column: 1; grid-row: 2; }
+  html.landscape .back h2 { font-size: 56pt; }
+  html.landscape .reach { grid-column: 2; grid-row: 2; align-self: end; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.landscape .fine { grid-column: 1 / -1; grid-row: 3; }
+</style>

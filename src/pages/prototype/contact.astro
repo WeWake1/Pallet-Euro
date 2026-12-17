@@ -9,25 +9,31 @@
 // Round 4 (#162: A is "good enough for now ... add a few accents of our logo somewhere in it, perhaps in the blue
 // side"): A's blue panel carries the symbol, ?acc=1..3 (1 the symbol large and cropped, tone on tone; 2 its bars across
 // the foot of the panel; 3 a small white stamp of it by the heading; 0 none). The bars slide in one by one on arrival.
-// Phone, WhatsApp, email, address, hours and reply time are visible placeholders until the owner sends them (#146);
-// the domain is confirmed (#44). Round 2: /prototype/site-r2/contact/; round 1: /prototype/site-r1/contact/.
+// Phone, WhatsApp, email and address are the owner's (2026-12-17): three numbers, all on WhatsApp; sales@ for quotes,
+// info@ for anything else, accounts@ for invoices (#207). Hours and reply time stay placeholders until the owner sends them. Round 2: /prototype/site-r2/contact/; round 1: /prototype/site-r1/contact/.
 import Shell from '../../components/proto/site/v2/Shell.astro';
 import QuoteForm from '../../components/proto/site/QuoteForm.astro';
 import Icon from '../../components/proto/Icon.astro';
-import { SITE, isPlaceholder } from '../../data/site';
+import { SITE, telHref, whatsappHref, mailHref, mapHref } from '../../data/site';
 import { SYMBOL } from '../../data/logo';
 // the symbol's five bars as separate paths, so each can move on its own (Contact A's accents, #162)
 const bars = SYMBOL.d.split('M').filter(Boolean).map((b) => 'M' + b);
 
-const tel = isPlaceholder(SITE.phone) ? undefined : `tel:${SITE.phone.replace(/[^+\d]/g, '')}`;
-const wa = SITE.whatsapp ? `https://wa.me/${SITE.whatsapp}` : undefined;
-const mail = isPlaceholder(SITE.email) ? undefined : `mailto:${SITE.email}`;
+const others = SITE.phones.slice(1);
 const ways = [
-  { k: 'call', label: 'Call', icon: 'phone', href: tel, value: isPlaceholder(SITE.phone) ? '+91 XXXXX XXXXX' : SITE.phone, ph: isPlaceholder(SITE.phone), note: '{{working hours}}' },
-  { k: 'wa', label: 'WhatsApp', icon: 'whatsapp-logo', href: wa, value: SITE.whatsapp ? `+${SITE.whatsapp}` : '+91 XXXXX XXXXX', ph: !SITE.whatsapp, note: 'Send a photo or a drawing of the pallet' },
-  { k: 'mail', label: 'Email', icon: 'envelope-simple', href: mail, value: isPlaceholder(SITE.email) ? 'XXXX@palleteuro.com' : SITE.email, ph: isPlaceholder(SITE.email), note: 'We reply within {{reply time}}' },
+  { k: 'call', label: 'Call', icon: 'phone', href: telHref(), value: SITE.phone, ph: false, note: '{{working hours}}' },
+  { k: 'wa', label: 'WhatsApp', icon: 'whatsapp-logo', href: whatsappHref(), value: SITE.phone, ph: false, note: 'Send a photo or a drawing of the pallet' },
+  { k: 'mail', label: 'Email', icon: 'envelope-simple', href: mailHref(SITE.email, 'Quote request'), value: SITE.email, ph: false, note: 'We reply within {{reply time}}' },
 ];
-const where: [string, string][] = [['Factory', SITE.address], ['Hours', '{{working hours}}'], ['Reply', '{{reply time}}']];
+// the details under the three ways: each value plain text, a link, or several links
+type Where = { k: string; v?: string; links?: { label: string; href: string }[] };
+const where: Where[] = [
+  { k: 'Also call', links: others.map((n) => ({ label: n, href: telHref(n) })) },
+  { k: 'Factory', links: [{ label: SITE.address, href: mapHref() }] },
+  { k: 'Hours', v: '{{working hours}}' },
+  { k: 'Other', links: [{ label: SITE.emails.info, href: mailHref(SITE.emails.info) }] },
+  { k: 'Invoices', links: [{ label: SITE.emails.accounts, href: mailHref(SITE.emails.accounts) }] },
+];
 const send: [string, string][] = [['The pallet', 'A product name, a size, or your drawing'], ['Quantity', 'How many, and how often'],
   ['Load', 'What goes on it, and the weight'], ['Destination', 'City or port, and whether it is exported'], ['When', 'The date you need them by']];
 const ph = (v: string) => v.includes('{{');
@@ -58,7 +64,7 @@ const schema = [{ '@type': 'ContactPage', name: 'Contact and quotes', about: { '
           </a></li>
         ))}
       </ul>
-      <dl class="where">{where.map(([k, v]) => <div><dt>{k}</dt><dd>{ph(v) ? <mark>{v}</mark> : v}</dd></div>)}</dl>
+      <dl class="where">{where.map((w) => <div><dt>{w.k}</dt><dd>{w.links ? w.links.map((l) => <a href={l.href} rel={l.href.startsWith('http') ? 'noopener' : undefined}>{l.label}</a>) : ph(w.v!) ? <mark>{w.v}</mark> : w.v}</dd></div>)}</dl>
     </div>
     <div class="a-form">
       <h2 class="form-h">Send the details</h2>
@@ -89,7 +95,7 @@ const schema = [{ '@type': 'ContactPage', name: 'Contact and quotes', about: { '
       </div>
       <QuoteForm id="qb" look="b" />
     </div>
-    <dl class="b-where">{where.map(([k, v]) => <div><dt>{k}</dt><dd>{ph(v) ? <mark>{v}</mark> : v}</dd></div>)}</dl>
+    <dl class="b-where">{where.map((w) => <div><dt>{w.k}</dt><dd>{w.links ? w.links.map((l) => <a href={l.href} rel={l.href.startsWith('http') ? 'noopener' : undefined}>{l.label}</a>) : ph(w.v!) ? <mark>{w.v}</mark> : w.v}</dd></div>)}</dl>
   </section>
 
   <!-- C · Form first -->
@@ -111,7 +117,7 @@ const schema = [{ '@type': 'ContactPage', name: 'Contact and quotes', about: { '
             </a></li>
           ))}
         </ul>
-        <dl class="where">{where.map(([k, v]) => <div><dt>{k}</dt><dd>{ph(v) ? <mark>{v}</mark> : v}</dd></div>)}</dl>
+        <dl class="where">{where.map((w) => <div><dt>{w.k}</dt><dd>{w.links ? w.links.map((l) => <a href={l.href} rel={l.href.startsWith('http') ? 'noopener' : undefined}>{l.label}</a>) : ph(w.v!) ? <mark>{w.v}</mark> : w.v}</dd></div>)}</dl>
         <ol class="next">
           <li><b>We reply</b> with questions or a price, within <mark>{'{{reply time}}'}</mark>.</li>
           <li><b>Drawing and price.</b> For a pallet made to your size, a drawing to approve.</li>
@@ -134,6 +140,9 @@ const schema = [{ '@type': 'ContactPage', name: 'Contact and quotes', about: { '
   .where { display: grid; gap: 14px; }
   .where div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 12px; font-size: 16px; line-height: 1.5; }
   .where dt { font-size: 12px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; padding-top: 3px; }
+  /* a detail that is a link (other numbers, the map, the other addresses): one per line, underlined */
+  .where dd a, .b-where dd a { display: block; width: fit-content; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+  .where dd a:hover, .b-where dd a:hover { text-decoration-color: currentColor; }
 
   /* ---------- A · Statement ---------- */
   :global(html[data-contact="A"]) .cv.a[data-v="A"] { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: calc(100svh - var(--head-h)); margin-top: 18px; }
@@ -168,7 +177,7 @@ const schema = [{ '@type': 'ContactPage', name: 'Contact and quotes', about: { '
   .way[href]:hover :global(.go-ic) { opacity: 1; transform: rotate(45deg); }
   .a-panel .where { margin-top: auto; padding-top: 40px; color: rgba(255, 255, 255, 0.9); }
   .a-panel .where dt { color: rgba(255, 255, 255, 0.6); }
-  .a-form { padding: 64px var(--pad) 72px; background: #fff; }
+  .a-form { padding: 64px var(--pad) 72px; background: var(--paper); }
   .form-h { margin-bottom: 28px; font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(32px, 2.8vw, 48px); line-height: 0.9; }
   .a-form :global(.qf) { max-width: 760px; }
 
@@ -177,8 +186,8 @@ const schema = [{ '@type': 'ContactPage', name: 'Contact and quotes', about: { '
   .b-head h1 { margin-top: 18px; font-size: clamp(56px, 7.2vw, 128px); }
   .b-head .lede { max-width: 30em; color: var(--ink-2); }
   .doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 var(--pad); }
-  .door { display: flex; flex-direction: column; min-height: clamp(260px, 30vw, 380px); height: 100%; padding: 26px 28px 30px; background: #efeeeb; transition: background 0.35s; }
-  .door:hover { background: #e7e5e0; }
+  .door { display: flex; flex-direction: column; min-height: clamp(260px, 30vw, 380px); height: 100%; padding: 26px 28px 30px; background: var(--box); transition: background 0.35s; }
+  .door:hover { background: var(--box-2); }
   .door.lead { background: var(--blue); color: #fff; }
   .door.lead:hover { background: var(--blue-deep); }
   .d-top { display: flex; justify-content: space-between; align-items: flex-start; }
@@ -196,7 +205,7 @@ const schema = [{ '@type': 'ContactPage', name: 'Contact and quotes', about: { '
   .send div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; }
   .send dt { font-weight: 700; }
   .send dd { color: var(--ink-2); }
-  .b-where { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; padding: 56px var(--pad) 72px; background: #f1f0ed; }
+  .b-where { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px 32px; padding: 56px var(--pad) 72px; background: var(--box); }
   .b-where div { display: grid; gap: 8px; padding-top: 16px; border-top: 2px solid var(--ink); }
   .b-where dt { font-size: 12px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
   .b-where dd { font-size: 20px; font-weight: 600; }
@@ -207,18 +216,18 @@ const schema = [{ '@type': 'ContactPage', name: 'Contact and quotes', about: { '
   .c-form { grid-column: 1; grid-row: 2; }
   .c-title h1 { margin-top: 16px; font-size: clamp(48px, 5vw, 88px); }
   .c-title .lede { margin-top: 18px; max-width: 34em; color: var(--ink-2); }
-  .c-side { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: calc(var(--head-h) + 24px); display: grid; gap: 28px; padding: 32px 32px 36px; background: #f1f0ed; }
+  .c-side { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: calc(var(--head-h) + 24px); display: grid; gap: 28px; padding: 32px 32px 36px; background: var(--box); }
   .c-side-h { font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(30px, 2.6vw, 44px); line-height: 0.9; }
   .c-side ul { border-top: 2px solid var(--ink); }
-  .c-side ul li { border-bottom: 1px solid #d9d6cf; }
+  .c-side ul li { border-bottom: 1px solid color-mix(in srgb, var(--ink) 15%, var(--box)); }
   .cway { display: grid; gap: 4px; padding: 14px 0 16px; }
   .cway .lab { color: var(--ink-3); }
   .cway .val { font-size: clamp(24px, 2.1vw, 34px); line-height: 1.1; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); overflow-wrap: anywhere; transition: color 0.25s; }
-  .cway[href]:hover .val { color: var(--blue); }
+  .cway[href]:hover .val { color: var(--accent); }
   .c-side .where dt { color: var(--ink-3); }
-  .next { display: grid; gap: 10px; padding-top: 22px; border-top: 1px solid #d9d6cf; counter-reset: n; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+  .next { display: grid; gap: 10px; padding-top: 22px; border-top: 1px solid color-mix(in srgb, var(--ink) 15%, var(--box)); counter-reset: n; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
   .next li { position: relative; padding-left: 30px; counter-increment: n; }
-  .next li::before { content: counter(n, decimal-leading-zero); position: absolute; left: 0; top: 1px; font-size: 12.5px; font-weight: 750; color: var(--blue); }
+  .next li::before { content: counter(n, decimal-leading-zero); position: absolute; left: 0; top: 1px; font-size: 12.5px; font-weight: 750; color: var(--accent); }
   .next b { color: var(--ink); font-weight: 650; }
 
   @media (max-width: 1100px) {
@@ -238,6 +247,10 @@ const schema = [{ '@type': 'ContactPage', name: 'Contact and quotes', about: { '
     .b-form { grid-template-columns: minmax(0, 1fr); padding: 72px var(--pad); }
     .b-where { grid-template-columns: minmax(0, 1fr); gap: 20px; }
     .a-panel { padding: 44px var(--pad) 40px; }
+    .where dd a, .b-where dd a { padding: 10px 0; }
+    .where { gap: 8px; }
+    /* the symbol behind the heading, not behind the small print below (it striped the details list) */
+    .acc1 { top: 8px; bottom: auto; right: -34%; width: 80%; }
     .a-form { padding: 48px var(--pad) 64px; }
     .c-grid { padding: 36px var(--pad) 80px; }
     .c-side { padding: 24px 20px 28px; }

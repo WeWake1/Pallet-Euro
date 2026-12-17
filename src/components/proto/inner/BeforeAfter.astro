@@ -39,21 +39,21 @@ const DIR = '/dev/inner';
   .ba { padding: 72px var(--pad) 96px; }
   .head { max-width: 760px; margin-bottom: 40px; }
   .sub { margin-top: 18px; font-size: 18px; line-height: 1.6; color: var(--ink-2); }
-  .cmp { position: relative; aspect-ratio: 1920 / 1200; max-width: min(100%, 1240px, calc((100svh - 120px) * 1.6)); border-radius: 6px; overflow: hidden; background: #f4f4f3; user-select: none; touch-action: pan-y; }   /* the whole picture fits on screen */
+  .cmp { position: relative; aspect-ratio: 1920 / 1200; max-width: min(100%, 1240px, calc((100svh - 120px) * 1.6)); border-radius: 6px; overflow: hidden; background: var(--box); user-select: none; touch-action: pan-y; }   /* the whole picture fits on screen */
   .cmp img { position: absolute; inset: 0; width: 100%; height: 100%; }
   .before { clip-path: inset(0 calc(100% - var(--x)) 0 0); }
   .seam { position: absolute; top: 0; bottom: 0; left: var(--x); width: 0; pointer-events: none; }
-  .seam::before { content: ''; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(11, 19, 36, 0.08); }
+  .seam::before { content: ''; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: #fff; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent); }
   .seam i { position: absolute; top: 50%; left: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: #fff;
-    box-shadow: 0 0 0 1px rgba(11, 19, 36, 0.1), 0 10px 24px -12px rgba(11, 19, 36, 0.5); }
-  .seam i::before, .seam i::after { content: ''; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -4px; border: solid var(--blue); border-width: 0 0 2px 2px; }
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent), 0 10px 24px -12px color-mix(in srgb, var(--ink) 50%, transparent); }
+  .seam i::before, .seam i::after { content: ''; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -4px; border: solid var(--accent); border-width: 0 0 2px 2px; }
   .seam i::before { left: 12px; transform: rotate(45deg); }
   .seam i::after { right: 12px; transform: rotate(-135deg); }
   .lbl { position: absolute; top: 20px; padding: 7px 13px; border-radius: 6px; background: rgba(255, 255, 255, 0.9); font-size: 14px; font-weight: 700; pointer-events: none; transition: opacity 0.3s; }
   .lbl.l { left: 20px; color: var(--ink-2); opacity: clamp(0, (var(--n) - 12) / 10, 1); }
-  .lbl.r { right: 20px; color: var(--blue); opacity: clamp(0, (88 - var(--n)) / 10, 1); }
+  .lbl.r { right: 20px; color: var(--accent); opacity: clamp(0, (88 - var(--n)) / 10, 1); }
   .cmp input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
-  .cmp:has(input:focus-visible) .seam i { box-shadow: 0 0 0 3px var(--blue); }
+  .cmp:has(input:focus-visible) .seam i { box-shadow: 0 0 0 3px var(--accent); }
   .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; max-width: 1240px; margin-top: 32px; }
   .facts ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; font-size: 16px; line-height: 1.55; }
   .facts li { padding-left: 22px; position: relative; color: var(--ink-2); }

@@ -22,7 +22,7 @@ tools/brand/.venv/
 # typefaces for the logo type study: downloaded by tools/brand/fetch_fonts.sh, never committed (public repo; ITF licence)
 tools/brand/fonts/
 
-# Owner reference files (2026-12-15): never commit. The Ambica profile must not reach this public repo (hard rule 1).
-/Ambica Company Profiel.pdf
-/PALLET_EURO_IBM_Plex_Sans_Typography_Guideline_Revised.pdf
+# Owner reference files: never commit. They live in private/owner-files/ (palettes, typeface, brochure-reference);
+# the Ambica profile must not reach this public repo (hard rule 1). Any PDF dropped in the root stays out too.
+/*.pdf
 /private/

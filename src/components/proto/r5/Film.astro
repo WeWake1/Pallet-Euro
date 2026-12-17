@@ -62,7 +62,7 @@ const last = String(phoneCount - 1).padStart(phoneCount > 100 ? 3 : 2, '0');
     .beats :global(.at-left) { top: 30vh; }
     .beats :global(.at-top-left) { top: 14vh; }
     .beats :global(.at-bottom-left) { bottom: 11vh; }
-    .beats :global(.card) { padding: 28px 30px 30px; border-radius: 26px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 24px 60px -30px rgba(11, 19, 36, 0.35); }
+    .beats :global(.card) { padding: 28px 30px 30px; border-radius: 26px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 24px 60px -30px color-mix(in srgb, var(--ink) 35%, transparent); }
     :global(.static) .beats :global(.beat) { position: relative; }
   }
 
@@ -71,7 +71,8 @@ const last = String(phoneCount - 1).padStart(phoneCount > 100 ? 3 : 2, '0');
     .poster { aspect-ratio: 16 / 9; height: auto; object-fit: cover; }
     .beats { display: grid; gap: 22px; padding: 26px var(--pad) 18px; }
     .beats :global(.beat) { transition: opacity 0.45s; }
-    .film:not(.ended):not(:global(.static)) .beats :global(.beat:not(.on)) { opacity: 0.32; }
+    /* the captions still to come are dimmed while the film plays, but stay readable (0.32 read as disabled, 2026-12-17) */
+    .film:not(.ended):not(:global(.static)) .beats :global(.beat:not(.on)) { opacity: 0.6; }
     .beats :global(.beat h2) { font-size: 34px; }
     .beats :global(.beat h3) { font-size: 26px; }
     .beats :global(.beat p) { font-size: 16px; margin-top: 10px; }

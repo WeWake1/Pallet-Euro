@@ -9,30 +9,20 @@
 //   then              Read the pallet: the marks where they sit on an EPAL 1; each number jumps to its certificate
 // Hard rule 3: only certificates issued to Pallet Euro Packaging, each with number, issuer, validity and a Verify link;
 // never the ISO logo (the certification body's mark goes there); FSC and PEFC logos only with a licence code and the
-// certifier's approval, so they are placeholders. Hard rule 2: the EPAL oval is shown here only because the prototype is
+// certifier's approval, so their logos (and IIP's) show as tagged placeholders for internal review (owner, 2026-12-17);
+// the marks come from CERT_MARKS in src/data/certificates.ts. Hard rule 2: the EPAL oval is shown here only because the prototype is
 // private (public/dev/stamps, never published before the licence). Which certificates exist is open (round 2, Q4):
 // every number is a placeholder from src/data/certificates.ts. Round 2: /prototype/site-r2/certifications/.
 import Shell from '../../components/proto/site/v2/Shell.astro';
 import Band from '../../components/proto/site/v2/Band.astro';
 import CertWall from '../../components/proto/site/CertWall.astro';
 import Icon from '../../components/proto/Icon.astro';
-import { CERTS } from '../../data/certificates';
+import { CERTS, CERT_MARKS } from '../../data/certificates';
 import { LOGO } from '../../data/logo';
 
 const B = '/prototype';
 const isPh = (v: string) => v.includes('{{') || /X/.test(v) || /0X|00-00|C000000/.test(v);
-type Mark = { kind: 'img'; src: string; w: number; h: number } | { kind: 'ph'; text: string } | { kind: 'logo' } | { kind: 'icon'; name: string };
-const marks: Record<string, Mark> = {
-  epal: { kind: 'img', src: '/dev/stamps/epal.png', w: 600, h: 300 },
-  ispm15: { kind: 'img', src: '/dev/stamps/ippc_IN-XXX_HT.svg', w: 582, h: 300 },
-  iso9001: { kind: 'ph', text: 'Mark of the certification body (never the ISO logo)' },
-  fsc: { kind: 'ph', text: 'FSC logo, once the licence code and approval exist' },
-  pefc: { kind: 'ph', text: 'PEFC logo, once the licence code and approval exist' },
-  iip: { kind: 'ph', text: 'IIP mark, with its permission' },
-  tm: { kind: 'logo' },
-  sop: { kind: 'icon', name: 'clipboard-text' },
-};
-const certs = CERTS.map((c) => ({ ...c, mark: marks[c.id] }));
+const certs = CERTS.map((c) => ({ ...c, mark: CERT_MARKS[c.id] }));
 const hotspots = [
   { n: 1, x: 35.8, y: 83.7, t: 'EPAL in oval', id: 'epal' },
   { n: 1, x: 87.9, y: 50.4, t: 'EPAL in oval', id: 'epal', small: true },
@@ -62,10 +52,11 @@ const schema = [{ '@type': 'WebPage', name: 'Certifications', about: { '@type': 
         <li class="doc" id={`d-${c.id}`} data-cid={c.id}>
           <div class="paper">
             <div class="p-mark" data-kind={c.mark.kind}>
-              {c.mark.kind === 'img' ? <img src={c.mark.src} width={c.mark.w} height={c.mark.h} alt={`${c.name} mark`} loading="lazy" />
-                : c.mark.kind === 'ph' ? <span class="ph">{c.mark.text}</span>
+              {c.mark.kind === 'img' || c.mark.kind === 'stand-in' ? <img src={c.mark.src} width={c.mark.w} height={c.mark.h} alt={c.mark.kind === 'stand-in' ? `${c.short} logo, placeholder` : `${c.name} mark`} loading="lazy" />
+                : c.mark.kind === 'body' ? <span class="body"><small><mark>{'{{certification body}}'}</mark></small><b>{c.mark.std}</b></span>
                 : c.mark.kind === 'logo' ? <svg viewBox={LOGO.viewBox} role="img" aria-label="Pallet Euro"><path d={LOGO.d} fill="currentColor" /></svg>
                 : <Icon name={c.mark.name} size={56} />}
+              {(c.mark.kind === 'stand-in' || c.mark.kind === 'body') && <span class="tag">Placeholder</span>}
             </div>
             <p class="p-kind">Certificate</p>
             <h2>{c.name}</h2>
@@ -137,8 +128,12 @@ const schema = [{ '@type': 'WebPage', name: 'Certifications', about: { '@type': 
   .c-head p { animation-delay: 0.12s; }
 
   /* C's placeholders and links */
-  .ph { display: grid; place-items: center; width: 100%; height: 100%; padding: 12px; border: 1.5px dashed #c9c5bc; font-size: 13px; line-height: 1.4; text-align: center; color: var(--ink-3); }
-  .verify { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 650; color: var(--blue); text-decoration: none; }
+  .body { display: grid; align-content: center; gap: 4px; height: 100%; padding: 4px 10px; border: 3px double color-mix(in srgb, var(--ink) 55%, transparent); color: var(--ink-2); white-space: nowrap; }
+  .body b { font-family: var(--cond); font-weight: 850; font-size: clamp(13px, 1.1vw, 17px); line-height: 1; color: var(--ink); }
+  .body small { font-size: 8.5px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; }
+  .body mark { white-space: nowrap; }
+  .tag { padding: 2px 6px 1px; border: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent); font-size: 10px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+  .verify { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 650; color: var(--accent); text-decoration: none; }
   .verify:hover { text-decoration: underline; text-underline-offset: 3px; }
   .verify.off { color: var(--ink-3); font-weight: 500; }
 
@@ -146,15 +141,15 @@ const schema = [{ '@type': 'WebPage', name: 'Certifications', about: { '@type': 
   .cv[data-v="A"] { padding: 0 var(--pad) 110px; }
 
   /* ---------- Read the pallet (under A or C) ---------- */
-  .rp-wrap { padding: 96px var(--pad) 110px; background: #f1f0ed; }
+  .rp-wrap { padding: 96px var(--pad) 110px; background: var(--box); }
   .rp-h { margin-bottom: 36px; font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(44px, 5.6vw, 96px); line-height: 0.88; }
   .rp { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 48px; align-items: center; }
-  .rp-pic { position: relative; aspect-ratio: 1920 / 1200; background: #f4f4f3; }
+  .rp-pic { position: relative; aspect-ratio: 1920 / 1200; background: var(--box); }
   .rp-pic img { width: 100%; height: 100%; object-fit: cover; }
   .hs { position: absolute; display: flex; align-items: center; gap: 10px; translate: -18px -50%; color: var(--ink); text-decoration: none; }
   .hs .dot { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 15px; font-weight: 750; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.85); }
-  .hs .dot::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--blue); opacity: 0; }
-  .hs em { padding: 7px 12px; background: rgba(255, 255, 255, 0.94); font-style: normal; font-size: 14px; font-weight: 650; white-space: nowrap; box-shadow: 0 8px 20px -12px rgba(11, 19, 36, 0.4); }
+  .hs .dot::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; }
+  .hs em { padding: 7px 12px; background: rgba(255, 255, 255, 0.94); font-style: normal; font-size: 14px; font-weight: 650; white-space: nowrap; box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--ink) 40%, transparent); }
   .hs.small { translate: -14px -50%; }
   .hs.small .dot { width: 28px; height: 28px; font-size: 13px; }
   .hs:hover .dot, .hs:focus-visible .dot { background: var(--blue-deep); }
@@ -166,21 +161,21 @@ const schema = [{ '@type': 'WebPage', name: 'Certifications', about: { '@type': 
   .rp-key { display: grid; gap: 0; border-top: 2px solid var(--ink); }
   .rp-key li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 18px 0 20px; border-bottom: 1px solid var(--line); }
   .rp-key .k { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 13px; font-weight: 750; }
-  .rp-key .also .k { background: none; color: var(--blue); box-shadow: inset 0 0 0 1.5px var(--blue); }
+  .rp-key .also .k { background: none; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
   .rp-key b { font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: 24px; line-height: 1; }
   .rp-key p { margin-top: 8px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
-  .rp-key .more { margin-top: 10px; font-size: 15px; color: var(--blue); }
+  .rp-key .more { margin-top: 10px; font-size: 15px; color: var(--accent); }
 
   /* ---------- C · Documents ---------- */
   .cv[data-v="C"] { padding: 0 var(--pad) 110px; }
-  .docs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 44px 28px; padding: 44px 40px 52px; background: #efeeeb; }
+  .docs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 44px 28px; padding: 44px 40px 52px; background: var(--box); }
   .doc { display: flex; flex-direction: column; gap: 14px; }
-  .paper { position: relative; display: flex; flex-direction: column; aspect-ratio: 1 / 1.3; padding: 9% 9% 8%; background: #fff; box-shadow: 0 1px 2px rgba(11, 19, 36, 0.06), 0 26px 40px -28px rgba(11, 19, 36, 0.45); transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease); }
-  .doc:hover .paper { transform: translateY(-4px); box-shadow: 0 1px 2px rgba(11, 19, 36, 0.06), 0 36px 50px -30px rgba(11, 19, 36, 0.5); }
-  .p-mark { display: grid; place-items: center start; height: 17%; }
-  .p-mark img, .p-mark svg { width: auto; height: 100%; max-width: 70%; mix-blend-mode: multiply; }
-  .p-mark[data-kind="logo"] { color: #000; }
-  .p-mark .ph { width: 100%; font-size: 11px; padding: 6px; }
+  .paper { position: relative; display: flex; flex-direction: column; aspect-ratio: 1 / 1.3; padding: 9% 9% 8%; background: #fff; box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent), 0 26px 40px -28px color-mix(in srgb, var(--ink) 45%, transparent); transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease); }
+  .doc:hover .paper { transform: translateY(-4px); box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent), 0 36px 50px -30px color-mix(in srgb, var(--ink) 50%, transparent); }
+  .p-mark { display: grid; grid-auto-flow: column; grid-template-rows: 100%; justify-content: start; align-items: center; gap: 12px; height: 17%; flex-shrink: 0; }
+  .p-mark img, .p-mark svg { width: auto; height: 100%; min-height: 0; max-width: 70%; mix-blend-mode: multiply; }
+  .p-mark .tag { align-self: start; }
+  .p-mark[data-kind="logo"] { color: var(--logo); }
   .p-mark[data-kind="icon"] { color: var(--ink-2); }
   .p-kind { margin-top: 10%; font-size: 10.5px; font-weight: 750; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); }
   .paper h2 { margin-top: 6px; font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(20px, 1.7vw, 28px); line-height: 0.95; }
@@ -190,11 +185,11 @@ const schema = [{ '@type': 'WebPage', name: 'Certifications', about: { '@type': 
   .paper dt { color: var(--ink-3); }
   .paper dd { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
   .lines { display: grid; gap: 5px; margin-top: 12px; }
-  .lines i { display: block; height: 3px; background: #eceef2; }
+  .lines i { display: block; height: 3px; background: var(--line); }
   .lines i:nth-child(2) { width: 82%; }
   .lines i:nth-child(3) { width: 56%; }
   .doc.flash .paper { animation: c-flash 1.6s var(--ease); }
-  @keyframes c-flash { 0%, 40% { box-shadow: 0 0 0 3px var(--blue), 0 26px 40px -28px rgba(11, 19, 36, 0.45); } 100% { box-shadow: 0 1px 2px rgba(11, 19, 36, 0.06), 0 26px 40px -28px rgba(11, 19, 36, 0.45); } }
+  @keyframes c-flash { 0%, 40% { box-shadow: 0 0 0 3px var(--blue), 0 26px 40px -28px color-mix(in srgb, var(--ink) 45%, transparent); } 100% { box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent), 0 26px 40px -28px color-mix(in srgb, var(--ink) 45%, transparent); } }
   .d-act { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 14px; }
   .pdf { color: var(--ink-3); }
 
@@ -210,6 +205,10 @@ const schema = [{ '@type': 'WebPage', name: 'Certifications', about: { '@type': 
     .docs { padding: 28px 20px 36px; gap: 32px 16px; }
   }
   @media (max-width: 560px) {
+    .c-head h1 { font-size: min(56px, calc((100vw - 2 * var(--pad)) / 6.7)); }
+    /* the numbers on the picture: a 44 px tap area around each dot */
+    .hs::before { content: ''; position: absolute; inset: -7px; }
+    .hs.small::before { inset: -8px; }
     .docs { grid-template-columns: minmax(0, 1fr); padding: 28px 28px 36px; }
   }
 </style>

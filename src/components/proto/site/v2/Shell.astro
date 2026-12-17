@@ -13,9 +13,10 @@ import SiteFooter from '../SiteFooter.astro';
 
 interface Crumb { name: string; href?: string }
 interface Switch { param: string; label: string; options: { key: string; name: string }[] }
-// quote, quoteLabel: where the contact bar's quote button goes on this page (a product page asks about that product)
-interface Props { title: string; current?: string; crumbs?: Crumb[]; schema?: object[]; switches?: Switch[]; params?: Record<string, string>; quote?: string; quoteLabel?: string }
-const { title, current = '', crumbs = [], schema = [], switches = [], params = {}, quote, quoteLabel } = Astro.props;
+// quote, quoteLabel, waText: where the contact bar's quote button goes on this page and the WhatsApp message it starts
+// with (a product page asks about that product)
+interface Props { title: string; current?: string; crumbs?: Crumb[]; schema?: object[]; switches?: Switch[]; params?: Record<string, string>; quote?: string; quoteLabel?: string; waText?: string }
+const { title, current = '', crumbs = [], schema = [], switches = [], params = {}, quote, quoteLabel, waText } = Astro.props;
 const site = 'https://palleteuro.com';
 const trail = [{ name: 'Home', href: '/' }, ...crumbs];
 const breadcrumb = {
@@ -38,7 +39,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [breadcrumb, ...sche
       </nav>
     )}
     <main><slot /></main>
-    <SiteFooter quote={quote} quoteLabel={quoteLabel} />
+    <SiteFooter quote={quote} quoteLabel={quoteLabel} waText={waText} />
   </div>
   <script type="application/ld+json" set:html={JSON.stringify(graph)} />
   <Picker switches={switches} />

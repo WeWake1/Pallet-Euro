@@ -40,7 +40,7 @@ const words = text.split(/\s+/).filter(Boolean);
 </script>
 
 <style>
-  :global(html.ra-js[data-apc='1']) .ra span { color: var(--ra-dim, rgba(11, 19, 36, 0.16)); transition: color 0.35s; }
+  :global(html.ra-js[data-apc='1']) .ra span { color: var(--ra-dim, color-mix(in srgb, var(--ink) 16%, transparent)); transition: color 0.35s; }
   :global(html.ra-js[data-apc='1']) .ra span:global(.in) { color: inherit; }
   @media (max-width: 900px) {
     :global(html.ra-js[data-apc='1']) .ra:global(.play) span { color: inherit; transition: color 0.45s calc(var(--i) * 28ms); }

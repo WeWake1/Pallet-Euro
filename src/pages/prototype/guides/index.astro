@@ -49,18 +49,18 @@ const schema = [{ '@type': 'CollectionPage', name: 'Guides', hasPart: GUIDES.map
 
   .gl { padding: 72px var(--pad) 110px; }
   .g-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .g a { display: flex; flex-direction: column; height: 100%; background: #efeeeb; color: var(--ink); text-decoration: none; transition: background 0.35s; }
-  .g a:hover { background: #e7e5e0; }
+  .g a { display: flex; flex-direction: column; height: 100%; background: var(--box); color: var(--ink); text-decoration: none; transition: background 0.35s; }
+  .g a:hover { background: var(--box-2); }
   .g-pic { display: grid; place-items: center; margin: 20px 20px 0; aspect-ratio: 4 / 3; padding: 6%; background: #fff; color: var(--ink); transition: color 0.4s; }
   .g-pic :global(.gd) { width: 100%; height: auto; max-height: 100%; transition: transform 0.9s var(--ease); }
-  .g a:hover .g-pic { color: var(--blue); }
+  .g a:hover .g-pic { color: var(--accent); }
   .g a:hover .g-pic :global(.gd) { transform: scale(1.03); }
   .g-tx { display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 22px 24px 24px; }
   .g-k { display: flex; gap: 12px; font-size: 12.5px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
-  .g-k b { color: var(--blue); }
+  .g-k b { color: var(--accent); }
   .g-t { font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(28px, 2.5vw, 42px); line-height: 0.92; text-wrap: balance; }
   .g-s { font-size: 15.5px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
-  .g-go { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px; font-size: 15px; font-weight: 650; color: var(--blue); }
+  .g-go { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px; font-size: 15px; font-weight: 650; color: var(--accent); }
   .g-go :global(svg) { transition: transform 0.35s var(--ease); }
   .g a:hover .g-go :global(svg) { transform: translateX(4px); }
 

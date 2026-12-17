@@ -1,8 +1,7 @@
 // The logo used on the site: the final symbol (owner's file, 2026-12-14, rebuilt without the box) beside the name.
 // Geometry and the name's outlines come from src/data/logo-final.json (tools/brand/final.py).
-// Typeface: 4, Zalando Sans Expanded (owner, 2026-12-14, #154). Case: the owner wants to see capitals and title case in
-// the header before choosing (#155), so the prototype header carries both (?lc=C | T, kept while browsing) and
-// LOGO_CASE is the one shown where there is no switch (production header, favicon pages).
+// Typeface: 4, Zalando Sans Expanded (owner, 2026-12-14, #154). Case: capitals only (owner, 2026-12-17, "The logo
+// will be in FULL CAPS only"); the title-case outlines stay in the data for the logo board's history.
 import data from './logo-final.json';
 
 export const LOGO_FACE = '4';

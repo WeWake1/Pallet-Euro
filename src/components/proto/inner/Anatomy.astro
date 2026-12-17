@@ -78,20 +78,20 @@ const DIR = '/dev/inner/anatomy';
 <style>
   .anatomy { padding: 72px var(--pad) 96px; }
   .head { max-width: 760px; margin-bottom: 36px; }
-  .kicker { font-size: 15px; font-weight: 650; color: var(--blue); font-variant-numeric: tabular-nums; margin-bottom: 14px; }
+  .kicker { font-size: 15px; font-weight: 650; color: var(--accent); font-variant-numeric: tabular-nums; margin-bottom: 14px; }
   .sub { margin-top: 18px; font-size: 18px; line-height: 1.6; color: var(--ink-2); }
   .body { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); gap: 48px; align-items: start; }
-  .stage { position: relative; aspect-ratio: 1600 / 1000; background: #f4f4f3; border-radius: 8px; overflow: hidden; touch-action: pan-y; user-select: none; }
+  .stage { position: relative; aspect-ratio: 1600 / 1000; background: var(--box); border-radius: 8px; overflow: hidden; touch-action: pan-y; user-select: none; }
   .stage img, .stage canvas, .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .stage canvas { opacity: 0; transition: opacity 0.4s; }
   .stage canvas.ready { opacity: 1; }
   .anatomy.apart .stage { cursor: grab; }
   .anatomy.dragging .stage { cursor: grabbing; }
   .hl { pointer-events: none; }
-  .veil { fill: #fbfbfa; opacity: 0; transition: opacity 0.35s var(--ease); }
+  .veil { fill: var(--paper); opacity: 0; transition: opacity 0.35s var(--ease); }
   .hl.on .veil { opacity: 0.62; }
   .halo :global(path) { fill: none; stroke: #fff; stroke-width: 5; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: 0.95; }
-  .line :global(path) { fill: none; stroke: var(--blue); stroke-width: 1.75; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .line :global(path) { fill: none; stroke: var(--accent); stroke-width: 1.75; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .halo, .line { opacity: 0; transition: opacity 0.3s var(--ease); }
   .hl.on .halo, .hl.on .line { opacity: 1; }
   /* the paths are drawn by the script, so they need :global() to get these styles */
@@ -99,11 +99,11 @@ const DIR = '/dev/inner/anatomy';
   .anatomy.dragging .hit :global(path) { pointer-events: none; }
   .hl :global([data-cut] path) { fill: #000; }
   .tag { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; gap: 2px; padding: 9px 13px 10px; border-radius: 6px; background: #fff;
-    box-shadow: 0 0 0 1px rgba(11, 58, 158, 0.16), 0 12px 28px -16px rgba(11, 19, 36, 0.45); pointer-events: none; white-space: nowrap;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--blue) 16%, transparent), 0 12px 28px -16px color-mix(in srgb, var(--ink) 45%, transparent); pointer-events: none; white-space: nowrap;
     opacity: 0; transform: translate(var(--tx, 0), var(--ty, 0)); transition: opacity 0.2s; }
   .tag.on { opacity: 1; }
   .tag b { font-size: 14.5px; font-weight: 700; }
-  .tag span { font-size: 13.5px; color: var(--blue); font-variant-numeric: tabular-nums; }
+  .tag span { font-size: 13.5px; color: var(--accent); font-variant-numeric: tabular-nums; }
   .drag { position: absolute; left: 16px; bottom: 14px; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 7px 12px; border-radius: 999px;
     background: rgba(255, 255, 255, 0.86); font-size: 13.5px; font-weight: 600; color: var(--ink-2); opacity: 0; transition: opacity 0.4s; pointer-events: none; }
   .anatomy.apart:not(.turned) .drag { opacity: 1; }
@@ -114,11 +114,12 @@ const DIR = '/dev/inner/anatomy';
   .anatomy.apart .turn { opacity: 1; pointer-events: auto; }
   .turn button, .step button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: var(--ink);
     box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; transition: box-shadow 0.25s, color 0.25s; }
-  .turn button:hover, .step button:hover { color: var(--blue); box-shadow: inset 0 0 0 1.5px var(--blue); }
+  .turn button:hover, .step button:hover { color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
   .lhead { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--ink); }
   .lhead h3 { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
   .step { display: flex; gap: 6px; }
   .step button { width: 36px; height: 36px; }
+  @media (max-width: 900px) { .step button { width: 44px; height: 44px; } }
   .layers ol { list-style: none; margin: 0; padding: 0; }
   .layer { border-bottom: 1px solid var(--line); }
   .lbtn { display: grid; grid-template-columns: 34px 1fr auto; align-items: baseline; width: 100%; padding: 15px 4px; border: 0; background: none; font: inherit; text-align: left;
@@ -126,7 +127,7 @@ const DIR = '/dev/inner/anatomy';
   .lbtn .n { font-size: 13px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
   .lbtn .nm { font-size: 17px; font-weight: 650; }
   .lbtn .c { font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-  .layer.on .lbtn .n, .layer.on .lbtn .nm { color: var(--blue); }
+  .layer.on .lbtn .n, .layer.on .lbtn .nm { color: var(--accent); }
   .more { display: grid; grid-template-rows: 0fr; grid-template-columns: minmax(0, 1fr); overflow: hidden; transition: grid-template-rows 0.45s var(--ease); }
   .more > * { min-height: 0; min-width: 0; overflow: hidden; padding-left: 34px; }
   .layer.on .more { grid-template-rows: 1fr; }
@@ -136,7 +137,7 @@ const DIR = '/dev/inner/anatomy';
   .more td { font-weight: 450; color: var(--ink-2); font-variant-numeric: tabular-nums; }
   .more td:last-child { text-align: right; width: 2.5em; }
   .more tr { cursor: pointer; outline: none; transition: color 0.2s; }
-  .more tr.on th, .more tr:focus-visible th { color: var(--blue); }
+  .more tr.on th, .more tr:focus-visible th { color: var(--accent); }
   /* phones and tablets: the layers sit under the picture and stay expanded (all the text in view) */
   @media (max-width: 1100px) { .body { grid-template-columns: 1fr; } }
   @media (max-width: 640px) {

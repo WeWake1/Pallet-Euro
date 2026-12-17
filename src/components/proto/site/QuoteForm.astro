@@ -86,14 +86,14 @@ const groups = [
   .qf { display: grid; gap: 28px; }
   fieldset { display: grid; gap: 16px; border: 0; margin: 0; padding: 0; min-width: 0; }
   legend { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; padding: 0; font-size: 13px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
-  .no { color: var(--blue); }
+  .no { color: var(--accent); }
   .row.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   p { display: grid; gap: 7px; min-width: 0; }
   label { font-size: 14.5px; font-weight: 650; color: var(--ink); }
-  label i { font-style: normal; color: var(--blue); }
-  input, select, textarea { width: 100%; min-width: 0; font: inherit; font-size: 16px; color: var(--ink); background: #fff; border: 1px solid #d5dce6; padding: 12px 14px; transition: border-color 0.2s, box-shadow 0.2s; }
-  input::placeholder, textarea::placeholder { color: #98a1b2; }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(11, 58, 158, 0.12); }
+  label i { font-style: normal; color: var(--accent); }
+  input, select, textarea { width: 100%; min-width: 0; font: inherit; font-size: 16px; color: var(--ink); background: #fff; border: 1px solid color-mix(in srgb, var(--ink) 18%, #fff); padding: 12px 14px; transition: border-color 0.2s, box-shadow 0.2s; }
+  input::placeholder, textarea::placeholder { color: var(--ink-3); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
   .err input, .err select { border-color: #b4232a; }
   .pair { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px; }
   .file input { padding: 10px; background: var(--mist); }
@@ -108,7 +108,7 @@ const groups = [
   .qf-a input, .qf-a select, .qf-a textarea { border-radius: 14px; }
   .qf-a .go { border-radius: 999px; }
   .qf-a .done { border-radius: 14px; }
-  .qf-b input, .qf-b select, .qf-b textarea { border-radius: 0; border-color: #c9d1dd; }
+  .qf-b input, .qf-b select, .qf-b textarea { border-radius: 0; border-color: color-mix(in srgb, var(--ink) 22%, #fff); }
   .qf-b legend { width: 100%; padding-bottom: 10px; border-bottom: 1.5px solid var(--ink); }
   .qf-c input, .qf-c select, .qf-c textarea { border-radius: 0; border-width: 0 0 1.5px; border-color: var(--ink); padding-left: 0; background: transparent; }
   .qf-c input:focus, .qf-c select:focus, .qf-c textarea:focus { box-shadow: none; }

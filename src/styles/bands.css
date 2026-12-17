@@ -1,0 +1,15 @@
+/* PROTOTYPE · APC ideas, round 2 (#200, owner 2026-12-17: "Yes add those two"). Only with the global switch "APC ideas"
+   on (html[data-apc="1"]).
+   1. Pale bands between white sections, after apc-pallets.nl: a few text-led sections take the palette's --band (the
+      current palette: a pale blue). The boxes and cards inside a band turn white, so they still stand out from it, and
+      the renders in them (white ground, multiplied) sit on white.
+   2. The reading line under the header (SiteHeader.astro): computers only; nothing moves with the scroll on phones
+      (CLAUDE.md, hard rule 7). */
+html[data-apc="1"] .pe :is(.hcw, .faq, .people, .checks, .rp-wrap, .cmp, .dwg) {
+  background: var(--band);
+  --box: #ffffff;
+  --box-2: color-mix(in srgb, var(--band) 30%, #ffffff);
+  --mist: color-mix(in srgb, var(--band) 40%, #ffffff);
+}
+/* on a band, a hairline drawn in the page's colour would vanish: draw it in ink */
+html[data-apc="1"] .pe :is(.hcw, .faq, .people, .checks, .rp-wrap, .cmp, .dwg) { --line: color-mix(in srgb, var(--ink) 14%, var(--band)); }

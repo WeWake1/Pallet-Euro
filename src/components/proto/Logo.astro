@@ -1,23 +1,18 @@
 ---
-// The logo: the final symbol beside "Pallet Euro" in Zalando Sans Expanded (#154). Black on light, white on dark
-// (tone="light"); no box. Both cases are in the markup until the owner picks one (#155): html[data-lc] (C capitals,
-// the default, or T title case, the prototype's global "Logo" switch) shows one of them.
+// The logo: the final symbol beside "Pallet Euro" in Zalando Sans Expanded (#154). Black on light (in the other colour
+// palettes, the palette's lead colour, as the owner's palette sheets show it: --logo), white on dark
+// (tone="light"); no box. Always in capitals (owner, 2026-12-17: "The logo will be in FULL CAPS only").
 import { LOGOS } from '../../data/logo';
 interface Props { tone?: 'dark' | 'light'; class?: string; href?: string }
 const { tone = 'dark', class: cls = '', href = '#' } = Astro.props;
 ---
 <a class:list={['logo', tone, cls]} href={href} aria-label="Pallet Euro Packaging, home">
-  {(['C', 'T'] as const).map((k) => (
-    <svg data-lc={k} viewBox={LOGOS[k].viewBox} style={`--ar:${LOGOS[k].ar.toFixed(4)}`} fill="currentColor" aria-hidden="true"><path d={LOGOS[k].d} /></svg>
-  ))}
+  <svg viewBox={LOGOS.C.viewBox} style={`--ar:${LOGOS.C.ar.toFixed(4)}`} fill="currentColor" aria-hidden="true"><path d={LOGOS.C.d} /></svg>
 </a>
 
 <style>
-  .logo { --h: 36px; display: inline-flex; flex: none; align-items: center; color: #000; line-height: 0; text-decoration: none; }
+  .logo { --h: 36px; display: inline-flex; flex: none; align-items: center; color: var(--logo, #000); line-height: 0; text-decoration: none; }
   svg { display: block; height: var(--h); width: calc(var(--h) * var(--ar)); }
-  svg[data-lc='T'] { display: none; }
-  :global(html[data-lc='T']) svg[data-lc='T'] { display: block; }
-  :global(html[data-lc='T']) svg[data-lc='C'] { display: none; }
   .light { color: #fff; }
   /* narrow phones: keep the header's quote button on screen */
   @media (max-width: 420px) { .logo { --h: 28px; } }

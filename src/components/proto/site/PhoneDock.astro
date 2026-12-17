@@ -6,21 +6,21 @@
 //   computers, with "APC ideas" on (html[data-apc="1"]): a small card in the corner, after apc-pallets.nl's
 //   "Liever snel in contact?" (call, WhatsApp, email and the quote form)
 // It shows once the first screen is passed and hides while the menu is open or a quote form, a quote band or the footer
-// is on screen (those already offer the same). Placeholders lead to the contact page until the owner sends the numbers.
+// is on screen (those already offer the same). WhatsApp opens a chat with the message already typed (`waText`; on a
+// product page it names the pallet).
 import Icon from '../Icon.astro';
-import { SITE, isPlaceholder } from '../../../data/site';
+import { telHref, whatsappHref, mailHref } from '../../../data/site';
 
-interface Props { base?: string; quote?: string; label?: string }
-const { base = '/prototype', quote = base + '/contact/', label = 'Get a quote' } = Astro.props;
-const contact = base + '/contact/';
-const tel = isPlaceholder(SITE.phone) ? contact : 'tel:' + SITE.phone.replace(/[^\d+]/g, '');
-const wa = SITE.whatsapp ? `https://wa.me/${SITE.whatsapp}` : contact;
-const mail = isPlaceholder(SITE.email) ? contact : 'mailto:' + SITE.email;
+interface Props { base?: string; quote?: string; label?: string; waText?: string }
+const { base = '/prototype', quote = base + '/contact/', label = 'Get a quote', waText } = Astro.props;
+const tel = telHref();
+const wa = whatsappHref(waText);
+const mail = mailHref();
 ---
 <aside class="dock" data-dock aria-label="Contact Pallet Euro">
   <p class="d-q">Questions? Talk to us.</p>
   <a class="d-b d-call" href={tel}><Icon name="phone" size={22} /><span>Call</span></a>
-  <a class="d-b d-wa" href={wa}><Icon name="whatsapp-logo" size={22} /><span>WhatsApp</span></a>
+  <a class="d-b d-wa" href={wa} rel="noopener"><Icon name="whatsapp-logo" size={22} /><span>WhatsApp</span></a>
   <a class="d-b d-mail" href={mail}><Icon name="envelope-simple" size={22} /><span>Email</span></a>
   <a class="d-b d-quote" href={quote}><span>{label}</span><Icon name="arrow-right" size={18} /></a>
 </aside>
@@ -59,21 +59,21 @@ const mail = isPlaceholder(SITE.email) ? contact : 'mailto:' + SITE.email;
   @media (max-width: 900px) {
     /* A: three buttons, the whole width, at the foot of the screen */
     :global(html[data-pb='A']) .dock { left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 6px;
-      padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.96); box-shadow: 0 -1px 0 var(--line), 0 -12px 30px -18px rgba(11, 19, 36, 0.3);
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.96); box-shadow: 0 -1px 0 var(--line), 0 -12px 30px -18px color-mix(in srgb, var(--ink) 30%, transparent);
       transform: translateY(110%); }
-    :global(html[data-pb='A']) .d-b { min-height: 50px; border-radius: 12px; font-size: 15px; color: var(--ink); background: #f1f0ed; }
-    :global(html[data-pb='A']) .d-b :global(svg) { color: var(--blue); }
+    :global(html[data-pb='A']) .d-b { min-height: 50px; border-radius: 12px; font-size: 15px; color: var(--ink); background: var(--box); }
+    :global(html[data-pb='A']) .d-b :global(svg) { color: var(--accent); }
     :global(html[data-pb='A']) .d-mail { display: none; }
-    :global(html[data-pb='A']) .d-quote { background: var(--blue); color: #fff; }
+    :global(html[data-pb='A']) .d-quote { background: var(--btn); color: #fff; }
     :global(html[data-pb='A']) .d-quote :global(svg) { color: #fff; }
     /* B: a floating pill in the corner */
     :global(html[data-pb='B']) .dock { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; gap: 6px; padding: 6px; border-radius: 999px; background: #fff;
-      box-shadow: 0 0 0 1px var(--line), 0 18px 36px -18px rgba(11, 19, 36, 0.45); transform: translateY(160%); }
+      box-shadow: 0 0 0 1px var(--line), 0 18px 36px -18px color-mix(in srgb, var(--ink) 45%, transparent); transform: translateY(160%); }
     :global(html[data-pb='B']) .d-call, :global(html[data-pb='B']) .d-mail { display: none; }
     :global(html[data-pb='B']) .d-b { min-height: 48px; border-radius: 999px; font-size: 15px; }
-    :global(html[data-pb='B']) .d-wa { width: 48px; color: var(--blue); box-shadow: inset 0 0 0 1.5px var(--line); }
+    :global(html[data-pb='B']) .d-wa { width: 48px; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--line); }
     :global(html[data-pb='B']) .d-wa span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    :global(html[data-pb='B']) .d-quote { padding: 0 20px; background: var(--blue); color: #fff; }
+    :global(html[data-pb='B']) .d-quote { padding: 0 20px; background: var(--btn); color: #fff; }
     :global(html[data-pb]) .dock.on { transform: none; }
     :global(html:has(.mob[open])) .dock { transform: translateY(160%); }
     /* the prototype's switches sit above the bar */
@@ -84,13 +84,13 @@ const mail = isPlaceholder(SITE.email) ? contact : 'mailto:' + SITE.email;
   /* computers, APC ideas on: a small card in the corner */
   @media (min-width: 901px) {
     :global(html[data-apc='1']) .dock { right: 24px; bottom: 24px; display: grid; grid-template-columns: auto repeat(3, 44px); align-items: center; gap: 6px; padding: 8px 8px 8px 18px;
-      border-radius: 6px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 24px 48px -24px rgba(11, 19, 36, 0.4); opacity: 0; transform: translateY(16px); pointer-events: none; }
+      border-radius: 6px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 24px 48px -24px color-mix(in srgb, var(--ink) 40%, transparent); opacity: 0; transform: translateY(16px); pointer-events: none; }
     :global(html[data-apc='1']) .dock.on { opacity: 1; transform: none; pointer-events: auto; }
     :global(html[data-apc='1']) .d-q { display: block; margin-right: 10px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
-    :global(html[data-apc='1']) .d-b:not(.d-quote) { width: 44px; height: 44px; border-radius: 4px; background: var(--blue); color: #fff; transition: background 0.25s; }
-    :global(html[data-apc='1']) .d-b:not(.d-quote):hover { background: var(--blue-deep); }
+    :global(html[data-apc='1']) .d-b:not(.d-quote) { width: 44px; height: 44px; border-radius: 4px; background: var(--btn); color: #fff; transition: background 0.25s; }
+    :global(html[data-apc='1']) .d-b:not(.d-quote):hover { background: var(--btn-hover); }
     :global(html[data-apc='1']) .d-b:not(.d-quote) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    :global(html[data-apc='1']) .d-quote { grid-column: 1 / -1; justify-content: space-between; height: 40px; margin: 4px 0 0 -10px; padding: 0 6px 0 10px; border-top: 1px solid var(--line); border-radius: 0; font-size: 14px; color: var(--blue); }
+    :global(html[data-apc='1']) .d-quote { grid-column: 1 / -1; justify-content: space-between; height: 40px; margin: 4px 0 0 -10px; padding: 0 6px 0 10px; border-top: 1px solid var(--line); border-radius: 0; font-size: 14px; color: var(--accent); }
     :global(html[data-apc='1']) .d-quote :global(svg) { transition: transform 0.3s var(--ease); }
     :global(html[data-apc='1']) .d-quote:hover :global(svg) { transform: translateX(4px); }
   }

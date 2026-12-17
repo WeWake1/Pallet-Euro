@@ -61,7 +61,8 @@ const schema = [{
 const crumbs = [{ name: 'Products', href: '/products/' }, { name: cat.name, href: categoryPath(cat) }, { name: title, href: p.path.replace('/prototype', '') }];
 const quote = `${B}/contact/?about=${p.slug}`;
 ---
-<Shell title={title} current="products" crumbs={crumbs} schema={schema} quote={quote} quoteLabel={p.code === 'PC-1208' ? 'Quote collars' : `Quote ${p.code}`}>
+<Shell title={title} current="products" crumbs={crumbs} schema={schema} quote={quote} quoteLabel={p.code === 'PC-1208' ? 'Quote collars' : `Quote ${p.code}`}
+  waText={`Hello Pallet Euro, I would like a quote for the ${title}.`}>
   <Head kicker={cat.name} title={title} lede={lede} media={p.views[0] ? { kind: 'object', img: p.views[0], alt: `${title}, studio picture`, white: true } : undefined}>
     <a class="btn primary" href={quote}>Request a quote</a>
     <button type="button" class="more three" data-3d={glb}><Icon name="cube" size={18} /> Turn it in 3D</button>
@@ -138,14 +139,14 @@ const quote = `${B}/contact/?about=${p.slug}`;
 <style>
   .three { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
   .dwg { padding: 24px var(--pad) 64px; }
-  .dwg h2 { font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(44px, 5vw, 88px); line-height: 0.88; color: var(--blue); text-wrap: balance; }
+  .dwg h2 { font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(44px, 5vw, 88px); line-height: 0.88; color: var(--accent); text-wrap: balance; }
   .dwg p { max-width: 26em; margin-top: 18px; font-size: 18px; line-height: 1.65; color: var(--ink-2); text-wrap: pretty; }
   .floors { display: grid; gap: 26px; }
   .floors figure { margin: 0; }
   .floors figcaption { margin-bottom: 8px; font-size: 13px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
-  .floors figcaption b { margin-right: 4px; font-family: var(--cond); font-size: 26px; font-weight: 850; letter-spacing: 0; color: var(--blue); }
+  .floors figcaption b { margin-right: 4px; font-family: var(--cond); font-size: 26px; font-weight: 850; letter-spacing: 0; color: var(--accent); }
   @media (max-width: 900px) { .dwg { padding: 56px var(--pad); } }
-  .mv-box { position: fixed; inset: 0; z-index: 70; display: grid; background: rgba(250, 250, 248, 0.97); }
+  .mv-box { position: fixed; inset: 0; z-index: 70; display: grid; background: color-mix(in srgb, var(--paper) 97%, transparent); }
   .mv-box[hidden] { display: none; }
   .mv-box :global(model-viewer) { width: 100%; height: 100%; }
   .mv-close { position: absolute; right: 24px; top: 24px; z-index: 1; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
