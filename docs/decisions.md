@@ -2,6 +2,57 @@
 
 Owner answers, newest first. Never re-ask anything answered here.
 
+## 2026-12-15, later (roots, brochure, APC, typeface, palette, phones, Hostinger plugin)
+
+The owner sent eight items in one message, with two files: the Ambica company profile (16 slides, as an example of a brochure, "I don't want you to copy that exactly") and `PALLET_EURO_IBM_Plex_Sans_Typography_Guideline_Revised.pdf`. Both are kept out of git (`.gitignore`; the repo is public and the profile is Ambica's, hard rule 1).
+
+| # | Instruction or answer |
+|---|---|
+| 191 | **Answered: B "In a box"** ("The new product pages look much better and I like this 'B In a box (new)' better, so keep that"). B stays the default; the "Pictures" switch stays until the port, then S goes. |
+| — | **About, new facts:** Pallet Euro "is kinda being converted from an old company of ours which is over 2 decades old and our visionaries started it decades ago and we are pushing it ahead. We have worked with some of the biggest companies like Chep, Leap etc." The company starts because of the gap in the market and the demand for EPAL Euro pallets. "You can use this for the about page too." This also answers round 2's question 7 (may the site say 20+ years of experience): **yes**. |
+| — | **Brochure:** "a company profile / brochure pdf which has all the information about the company and includes all the product info"; "very cool and unique and it SHOULD NOT look ai generated in anyway at all!!!" |
+| — | **Inspiration:** https://apc-pallets.nl ("I love it so much!!!"). |
+| — | **Typeface:** the IBM Plex Sans guideline: "let me know if it is good then we can incorporate it." |
+| — | **Colour palette:** "Can you try this colour palette": **the image did not arrive** (an empty placeholder in the message). Asked again: #197. |
+| — | **Phones:** "we haven't really worked on a mobile version of the site ... So lets do that". |
+| — | **Install the Hostinger plugin** `hostinger@claude-plugins-official`. |
+
+What Claude did (2026-12-15, later):
+- **Hostinger plugin** installed (v1.2.0, user scope: seven deploy skills and Hostinger's MCP server at `mcp.hostinger.com`). It loads in the next session and asks for a Hostinger sign-in (or an API token) on first use. Not used yet; nothing on palleteuro.com changed (#186 is still open).
+- **About, roots.** A new blue band before "Who we are": a big "20+", "Our roots", the heading "New name. Twenty years in pallets." and: "Pallet Euro is a new company. The people behind it are not new to pallets: they have made them for more than twenty years, in a business its founders started decades ago and they have carried forward since. In that time they have worked with some of the largest pallet companies in India. They saw the demand for EPAL Euro pallets here, and the gap in who could supply it. Pallet Euro is the company they started to fill it." No company is named: the older company stays unnamed (hard rule 1) and CHEP and LEAP wait for their written consent, behind a visible placeholder (#194, #195).
+- **APC study** (apc-pallets.nl: Webflow with GSAP, Lenis and Swiper; ten videos; the Aspekta typeface; deep green with a pale green and lilac). Borrowed what fits our rules (no video, no Lenis, no scroll-driven motion on phones), all behind a new global switch **"APC ideas"** (`?apc=1` on, the default; `0` off):
+  - **Home statement** (`HomeStatement.astro`, after the hero): one paragraph that inks in word by word as it rises up the screen on computers, and plays once in view on phones (`ReadAlong.astro`), with a side column "Makers of" linking the categories, between drawn column lines (one solid, one dashed).
+  - **Quick contact** on computers: a small card in the corner after the first screen, "Questions? Talk to us." with Call, WhatsApp and Email and a "Get a quote" row (from APC's "Liever snel in contact?"). It steps aside while a form, the quote band or the footer is on screen.
+  - **The big logo** across the foot of every page.
+  - **The factory's five stations** on About as a numbered carousel of isometric line drawings made from the EPAL 1's real geometry (`FactorySteps.astro`): timber on stickers, the cut kit, nailing in layers, the heat-treatment chamber, the finished stack with its marks. Tabs 1–5, arrows, swipe, arrow keys.
+- **Typeface (Claude's verdict).** IBM Plex Sans is a good choice: a serious, engineered face made for IBM by Bold Monday, free (SIL Open Font License), variable, with very clear figures (1, l and I never mix up, which matters in spec tables) and a Devanagari companion if Hindi pages come later. Against it: many technology companies use it, and it stops at Bold (700), so the big headings are a little lighter than now. The guideline PDF's rules are sound (Plex for everything, four weights, 16/26 body, a 65-character line), but the document itself has faults (page 2 empty, page 9 cut off mid-sentence, the page-10 heading over its table), and its heading scale (48 px, no long capitals) would undo look D's big condensed capitals. Built as **Type 3** (`?ty=3`): Plex for text and labels, Plex's own condensed width for the headings, Zalando Sans Expanded only in the logo (package `@fontsource-variable/ibm-plex-sans`). Asked: #198.
+- **Phones (≤ 640 px; tablets checked at 820 px).**
+  - **Menu:** a full-screen sheet under the header: the five categories as picture tiles, the pages in big capitals, Call / WhatsApp / Email and a full-width "Request a quote".
+  - **Phone bar:** new global switch **"Phone bar"** (`?pb=A` three buttons along the foot of the screen: Call, WhatsApp, Get a quote (it says "Quote EPAL 1" on a product page); `B` a floating WhatsApp + quote pill; `0` none). It appears after the first screen and hides over forms, the quote band, the footer and the open menu.
+  - **Footer:** contact first, as big rows (Call, WhatsApp, Email, Factory), Products and Company side by side.
+  - **Pages:** a single back link instead of the full breadcrumb trail; specifications in two columns with their rows level (subgrid); product views as a row to swipe; picture tiles two to a row (EPAL across the row on Home and the hub; text under the picture); the EPAL 1/2/3 table with each label over its values (its labels were 10 px); About's facts in two columns and its checks as a row to swipe; shorter section spacing.
+  - **Taps:** every button and link at least 44 px high (the logo, Verify links, the industries list, the hotspots (their hit area), the category link, Privacy); only inline links inside sentences are smaller.
+  - **Container story:** the quote card no longer dims while the film plays.
+  - **Checked at 390 × 844:** 0 sideways overflow and 0 console errors on Home, About, the hub, the EPAL category, EPAL 1, Certifications, Contact and Guides. Page heights are 3,490 px (Contact) to 9,496 px (About; it gained the roots band); Home went from 8,650 to 8,159 px even with the new statement. `npm run check`: 0 errors.
+- **The switch bar** folds into one "Switches" button on phones.
+- **Brochure:** not started. It waits for the answers below (format, timing under hard rule 2, the palette and the typeface).
+
+Open questions (asked 2026-12-15, later):
+
+194. The roots without names: the About page tells the twenty years and the founders' business, but never names the older company, its founding year or its address (hard rule 1 stays as it is)? (Recommended: yes.)
+195. CHEP and LEAP: named only after each one agrees in writing, as plain text, never their logos; until then the page keeps "some of the largest pallet companies in India" and the placeholder? (Recommended: yes. Naming a customer without consent can break supply contracts and trademark rules.)
+196. The roots band as built: "New name. Twenty years in pallets.", the big "20+" and the paragraph above? (Recommended: yes; tell Claude if the true figure is higher, e.g. 25+.)
+197. The palette: send the image again, as a file in the chat or saved in the project's `private/` folder (git-ignored), and Claude builds it as a global "Colours" switch beside the current deep blue on every page? (Recommended: yes.)
+198. IBM Plex Sans across the site (Type 3), keeping the big condensed capitals for headings (not the guideline's smaller lower-case ones), Zalando Sans Expanded only in the logo? This would replace #181 (the Zalando family). (Recommended: yes.)
+199. The APC ideas as built: the home statement, the quick-contact card on computers, the big logo at the foot, the column lines and the five stations as line drawings? (Recommended: yes; name any to drop.)
+200. Two more from APC: pale blue bands between white sections, and a thin reading-progress line under the header on computers? (Recommended: yes.)
+201. Phone bar A (Call, WhatsApp, Get a quote along the foot of the screen)? (Recommended: yes; B, the small pill, covers less of the page but hides the phone number one tap away.)
+202. The phone menu and the rest of the phone layout as built? (Recommended: yes.)
+203. Brochure format: A4 portrait, about 16 pages, built from the site's own renders, drawings and data; delivered as a print-ready PDF (vector text, 3 mm bleed, CMYK checked with the printer) and a light PDF for WhatsApp and email? (Recommended: yes.)
+204. Brochure timing: it shows EPAL ovals and EPAL claims, so it goes to no one before the licence is granted (hard rule 2); if you need one sooner, a pre-licence edition without EPAL marks or claims? (Recommended: yes.)
+205. Brochure content: renders and line drawings only (nothing from the Ambica profile: no photos, certificates, contacts or text), every missing fact as a visible placeholder, and this page plan: cover; who we are and our roots; why EPAL; EPAL 1, 2 and 3 (a spread each, drawing and figures); CP 1–9 (one spread, table); used, made-to-size, compressed and collars; how a pallet is made (the five stations); certificates (only Pallet Euro's own, with number, issuer, validity and Verify link); export (pallets per container); industries; contact? (Recommended: yes.)
+206. Build the brochure once the palette (#197) and the typeface (#198) are settled, so it is not made twice? (Recommended: yes.)
+
 ## 2026-12-15 (product pictures cut off, shadow edges, dead space)
 
 The owner sent five screenshots of the prototype (EPAL 1, a CP pallet and the pallet collar product pages; the drawing and container sections) and asked:

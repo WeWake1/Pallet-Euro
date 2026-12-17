@@ -61,7 +61,7 @@ const schema = [{
 const crumbs = [{ name: 'Products', href: '/products/' }, { name: cat.name, href: categoryPath(cat) }, { name: title, href: p.path.replace('/prototype', '') }];
 const quote = `${B}/contact/?about=${p.slug}`;
 ---
-<Shell title={title} current="products" crumbs={crumbs} schema={schema}>
+<Shell title={title} current="products" crumbs={crumbs} schema={schema} quote={quote} quoteLabel={p.code === 'PC-1208' ? 'Quote collars' : `Quote ${p.code}`}>
   <Head kicker={cat.name} title={title} lede={lede} media={p.views[0] ? { kind: 'object', img: p.views[0], alt: `${title}, studio picture`, white: true } : undefined}>
     <a class="btn primary" href={quote}>Request a quote</a>
     <button type="button" class="more three" data-3d={glb}><Icon name="cube" size={18} /> Turn it in 3D</button>

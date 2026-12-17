@@ -1,5 +1,6 @@
 ---
 // Round-2 key-value list (v2.css .lx): specifications, factory facts, steps. Values in {{braces}} show as placeholders.
+// data-long: a value too long for half a phone screen takes the whole row there (phone.css, 2026-12-15).
 interface Props { heading: string; intro?: string; rows: [string, string][]; note?: string; id?: string }
 const { heading, intro, rows, note, id } = Astro.props;
 const ph = (v: string) => v.includes('{{');
@@ -7,7 +8,7 @@ const ph = (v: string) => v.includes('{{');
 <section class="lx" id={id}>
   <div class="lx-head"><h2>{heading}</h2>{intro && <p>{intro}</p>}</div>
   <div class="lx-body">
-    <dl class="lx-dl">{rows.map(([k, v]) => <div><dt>{k}</dt><dd>{ph(v) ? <mark>{v}</mark> : v}</dd></div>)}</dl>
+    <dl class="lx-dl">{rows.map(([k, v]) => <div data-long={v.length > 22 ? '' : undefined}><dt>{k}</dt><dd>{ph(v) ? <mark>{v}</mark> : v}</dd></div>)}</dl>
     {note && <p class="lx-note">{note}</p>}
     <slot />
   </div>

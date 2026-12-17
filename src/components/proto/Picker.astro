@@ -8,13 +8,16 @@ const { switches: own, replay = '' } = Astro.props;
 // on every page, after the page's own switches: kept while browsing (Proto.astro reads them before first paint)
 const GLOBALS: Switch[] = [
   { param: 'lc', label: 'Logo', global: true, options: [{ key: 'C', name: 'CAPITALS' }, { key: 'T', name: 'Title case' }] },
-  { param: 'ty', label: 'Type', global: true, options: [{ key: '1', name: 'Urbanist + Sofia' }, { key: '2', name: 'Zalando family' }] },
+  { param: 'ty', label: 'Type', global: true, options: [{ key: '1', name: 'Urbanist + Sofia' }, { key: '2', name: 'Zalando family' }, { key: '3', name: 'IBM Plex Sans (your guideline)' }] },
   { param: 'wd', label: 'Wood', global: true, options: [{ key: 'B', name: 'Rough-sawn, warmer (new)' }, { key: 'A', name: 'Smooth (as before)' }] },
   { param: 'pic', label: 'Pictures', global: true, options: [{ key: 'B', name: 'In a box (new)' }, { key: 'S', name: 'Seamless' }] },
+  { param: 'pb', label: 'Phone bar', global: true, options: [{ key: 'A', name: 'Three buttons' }, { key: 'B', name: 'Floating' }, { key: '0', name: 'None' }] },
+  { param: 'apc', label: 'APC ideas', global: true, options: [{ key: '1', name: 'On' }, { key: '0', name: 'Off' }] },
 ];
 const switches = [...own, ...GLOBALS];
 ---
 <div id="proto-picker" role="toolbar" aria-label="Prototype switches">
+  <button type="button" class="tog" aria-expanded="false" data-tog>Switches</button>
   {switches.map((s) => (
     <div class="row" data-param={s.param}>
       <span class="lab">{s.label}</span>
@@ -52,6 +55,13 @@ const switches = [...own, ...GLOBALS];
     rows.find((r) => r.dataset.param === s.param).querySelectorAll('button').forEach((b) =>
       b.addEventListener('click', (e) => { e.stopPropagation(); go(s, Number(b.dataset.dir)); }));
   });
+  // phones: the switches fold into one button (2026-12-15)
+  const tog = document.querySelector('#proto-picker [data-tog]');
+  tog.addEventListener('click', () => {
+    const open = tog.parentElement.classList.toggle('open');
+    tog.setAttribute('aria-expanded', String(open));
+    tog.textContent = open ? 'Close switches' : 'Switches';
+  });
   addEventListener('keydown', (e) => {
     if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -73,5 +83,13 @@ const switches = [...own, ...GLOBALS];
   button { width: 28px; height: 28px; border-radius: 999px; background: #fff; color: #111; font: inherit; font-size: 14px; cursor: pointer; }
   .cur { min-width: 9.5em; text-align: center; }
   .again { width: auto; padding: 0 12px; background: #2f5bea; color: #fff; }
-  @media (max-width: 640px) { .cur { min-width: 0; } .lab { display: none; } }
+  .tog { display: none; }
+  @media (max-width: 640px) {
+    .cur { min-width: 0; }
+    .tog { display: block; width: auto; padding: 0 14px; background: #fff; color: #111; }
+    #proto-picker:not(.open) .row, #proto-picker:not(.open) .again { display: none; }
+    #proto-picker.open { flex-direction: column; align-items: stretch; border-radius: 16px; padding: 8px; }
+    #proto-picker.open .row { justify-content: space-between; }
+    .lab { padding-left: 4px; }
+  }
 </style>

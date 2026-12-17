@@ -1,0 +1,43 @@
+---
+// PROTOTYPE (2026-12-15) · home page, right after the hero, with "APC ideas" on: one plain statement of what we make,
+// inked in as it is read (ReadAlong), inside thin column lines like apc-pallets.nl's page grid; beside it, the
+// categories as plain links (more internal links for search). Facts only from the range as it stands (hard rule 4).
+import ReadAlong from './ReadAlong.astro';
+import Icon from '../Icon.astro';
+import { CATEGORIES, categoryPath } from '../../../data/categories';
+const B = '/prototype';
+const text = 'We make EPAL Euro pallets in India: built to EPAL’s drawing, heat treated to ISPM 15 and marked for export. Around them, every other pallet a load needs, made to your size.';
+---
+<section class="stm" aria-label="What we make">
+  <p class="stm-side">
+    <span>Makers of</span>
+    {CATEGORIES.map((c, i) => <>{i > 0 && (i === CATEGORIES.length - 1 ? ' and ' : ', ')}<a href={B + categoryPath(c)}>{c.name.toLowerCase().replace('epal', 'EPAL')}</a></>)}
+  </p>
+  <div class="stm-main">
+    <ReadAlong text={text} class="stm-text" />
+    <a class="btn primary" href={B + '/products/'}>See the range <Icon name="arrow-right" size={18} /></a>
+  </div>
+</section>
+
+<style>
+  .stm { display: none; }
+  :global(html[data-apc='1']) .stm { position: relative; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); border-bottom: 1px solid var(--line); }
+  /* the page grid, drawn: a line at the margin, one between the columns, one at the far margin */
+  :global(html[data-apc='1']) .stm::before { content: ''; position: absolute; inset: 0 var(--pad); pointer-events: none;
+    border-left: 1px solid var(--line); border-right: 1px dashed #d3d9e3; }
+  .stm-side { position: relative; padding: 110px 32px 48px calc(var(--pad) + 26px); border-right: 1px dashed #d3d9e3; font-size: 15px; line-height: 1.7; color: var(--ink-2); }
+  .stm-side span { display: block; margin-bottom: 4px; font-weight: 650; color: var(--ink); }
+  .stm-side a { color: var(--ink-2); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .stm-side a:hover { color: var(--blue); }
+  .stm-main { padding: 104px calc(var(--pad) + 26px) 120px 56px; }
+  .stm-main :global(.stm-text) { max-width: 21em; font-size: clamp(30px, 3.3vw, 56px); line-height: 1.14; font-weight: 560; letter-spacing: -0.025em; color: var(--ink); text-wrap: pretty; }
+  .stm-main .btn { margin-top: 40px; }
+  @media (max-width: 900px) {
+    :global(html[data-apc='1']) .stm { grid-template-columns: minmax(0, 1fr); }
+    :global(html[data-apc='1']) .stm::before { border-right: 0; }
+    .stm-side { order: 2; padding: 0 var(--pad) 56px calc(var(--pad) + 18px); border-right: 0; }
+    .stm-main { padding: 64px var(--pad) 28px calc(var(--pad) + 18px); }
+    .stm-main :global(.stm-text) { font-size: clamp(26px, 7.4vw, 40px); line-height: 1.18; }
+    .stm-main .btn { margin-top: 28px; }
+  }
+</style>

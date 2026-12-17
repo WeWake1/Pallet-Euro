@@ -1,0 +1,84 @@
+/* PROTOTYPE (2026-12-15) · the phone layer, for the home page (.pe) and every inner page (.v2). The owner: "we haven't
+   really worked on a mobile version of the site ... lets do that". What changes on a phone:
+     - a shorter header (64 px) and narrower margins (20 px)
+     - breadcrumbs: only the way back to the page above, as a link big enough to tap (the BreadcrumbList schema keeps
+       the full trail for search engines)
+     - every text link and button at least 44 px tall
+     - tighter section spacing (64 px), so a page is fewer screens long
+     - specifications in two columns; a long value takes the whole row
+     - a product's other views as a row to swipe, each larger than in the 2 × 2 grid
+   The menu (SiteHeader), the footer and the contact bar (SiteFooter, PhoneDock) carry their own phone rules.
+   Still never on phones: scroll-driven or pinned motion, smooth-scroll libraries, the 3D model before a tap (hard rule 7). */
+@media (max-width: 640px) {
+  .pe { --head-h: 64px; --pad: 20px; }
+
+  /* breadcrumbs: the way back up */
+  .v2 .crumbs { padding-top: 4px; }
+  .v2 .crumbs li { display: none; }
+  .v2 .crumbs li[data-up] { display: block; }
+  .v2 .crumbs li[data-up]::before { content: none; }
+  .v2 .crumbs li[data-up] a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--ink-2); }
+  .v2 .crumbs li[data-up] a::before { content: ''; width: 7px; height: 7px; margin-left: 3px; border-left: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg); }
+
+  /* taps */
+  .pe .more { min-height: 44px; }
+  .pe .btn { min-height: 48px; }
+
+  /* rhythm */
+  .v2 .ix, .v2 .lx, .v2 .bx { padding-top: 64px; padding-bottom: 64px; }
+  .v2 .ix-head { margin-bottom: 26px; }
+  html[data-variant="D"] .v2 .ix-head h2, html[data-variant="D"] .v2 .lx-head h2 { font-size: clamp(40px, 12.4vw, 56px); }
+  html[data-variant="D"] .v2 .bx .bx-big { font-size: clamp(42px, 13vw, 60px); }
+  .v2 .bx .bx-sub, .v2 .lx-head p, .v2 .sx-copy p { font-size: 17px; }
+
+  /* specifications: two columns */
+  html[data-variant="D"] .v2 .lx-dl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 18px; margin-top: 26px; }
+  /* each row's label and value share grid rows with its neighbour (subgrid), so a label that wraps keeps both values level */
+  html[data-variant="D"] .v2 .lx-dl div { display: grid; grid-row: span 2; grid-template-rows: subgrid; align-content: start; row-gap: 6px; padding: 13px 0 15px; }
+  html[data-variant="D"] .v2 .lx-dl div[data-long] { grid-column: 1 / -1; }
+  html[data-variant="D"] .v2 .lx-dl dd { font-size: 22px; line-height: 1.1; }
+
+  /* a product's other views: one row to swipe */
+  html[data-variant="D"] .v2 .ix[data-kind="views"] { padding-top: 8px; }
+  html[data-variant="D"] .v2 .ix[data-kind="views"] .ix-list { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+    margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad) 4px; scroll-padding: 0 var(--pad); scrollbar-width: none; }
+  html[data-variant="D"] .v2 .ix[data-kind="views"] .ix-list::-webkit-scrollbar { display: none; }
+  html[data-variant="D"] .v2 .ix[data-kind="views"] .ix-list li { flex: 0 0 80%; scroll-snap-align: start; }
+
+  /* picture tiles (the Products hub's categories, related pallets): two to a row; the lead tile (EPAL) across both */
+  html[data-variant="D"] .v2 .ix[data-kind="objects"] .ix-list, html[data-variant="D"] .v2 .ix[data-kind="products"] .ix-list { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  html[data-variant="D"] .v2 .ix[data-kind="objects"] .ix-list li:has(a[data-lead]) { grid-column: 1 / -1; }
+  /* small tiles: picture, then the words under it (not over it) */
+  html[data-variant="D"] .v2 .ix[data-kind="objects"] .ix-list li:not(:has(a[data-lead])) a,
+  html[data-variant="D"] .v2 .ix[data-kind="products"] .ix-list a { display: flex; flex-direction: column; aspect-ratio: auto; height: 100%; }
+  html[data-variant="D"] .v2 .ix[data-kind="objects"] .ix-list li:not(:has(a[data-lead])) .ix-pic,
+  html[data-variant="D"] .v2 .ix[data-kind="products"] .ix-pic { position: relative; inset: auto; aspect-ratio: 4 / 3; }
+  html[data-variant="D"] .v2 .ix[data-kind="objects"] .ix-list li:not(:has(a[data-lead])) .ix-pic img { width: 100%; }
+  html[data-variant="D"] .v2 .ix[data-kind="objects"] .ix-list li:not(:has(a[data-lead])) .ix-pic:has(.ix-arrow) { place-items: start; aspect-ratio: auto; min-height: 96px; padding: 18px; }
+  html[data-variant="D"] .v2 .ix[data-kind="objects"] .ix-list li:not(:has(a[data-lead])) .ix-t,
+  html[data-variant="D"] .v2 .ix[data-kind="products"] .ix-t { position: relative; left: auto; right: auto; bottom: auto; padding: 4px 14px 16px; }
+  html[data-variant="D"] .v2 .ix[data-kind="objects"] .ix-list li:not(:has(a[data-lead])) .ix-t b,
+  html[data-variant="D"] .v2 .ix[data-kind="products"] .ix-t b { font-size: 21px; }
+  html[data-variant="D"] .v2 .ix[data-kind="objects"] .ix-list li:not(:has(a[data-lead])) .ix-t span,
+  html[data-variant="D"] .v2 .ix[data-kind="products"] .ix-t span { font-size: 13px; line-height: 1.35; }
+  /* a tile left over at the end takes the whole row (no empty cell) */
+  html[data-variant="D"] .v2 .ix[data-kind="products"] .ix-list li:last-child:nth-child(odd),
+  html[data-variant="D"] .v2 .ix[data-kind="objects"] .ix-list:has(a[data-lead]) li:last-child:nth-child(even),
+  html[data-variant="D"] .v2 .ix[data-kind="objects"] .ix-list:not(:has(a[data-lead])) li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+  /* home sections: one rhythm, no tall empty bands between them (html raises these above each component's own rule) */
+  html .pe .cv[data-c="6"] { padding: 64px var(--pad) 48px; }
+  html .pe .hcw, html .pe .hg { padding: 56px var(--pad) 64px; }
+  html .pe .faq { gap: 28px; padding: 64px var(--pad); }
+
+  /* every tap target at least 44 px tall (the logo, Verify links, the industries list, the hotspots, small links) */
+  html .pe a.logo { min-height: 44px; }
+  html .pe a.verify { min-height: 44px; margin-top: 2px; }
+  html .pe .indf .list button { min-height: 46px; align-items: center; }
+  html .pe .cv .others { min-height: 44px; }
+  html .pe .fine a { display: inline-block; padding: 12px 4px; margin: -12px -4px; }
+  html .pe .hs::before { content: ''; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; translate: -50% -50%; }
+  html .pe .hs.small::before { left: 14px; }
+  html .pe .hs:not(.small)::before { left: 18px; }
+  html .pe .stm-side { line-height: 2.1; }
+}

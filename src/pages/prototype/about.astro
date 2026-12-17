@@ -14,11 +14,18 @@ import Band from '../../components/proto/site/v2/Band.astro';
 import BeforeAfter from '../../components/proto/inner/BeforeAfter.astro';
 import IndustriesFilm from '../../components/proto/site/IndustriesFilm.astro';
 import Icon from '../../components/proto/Icon.astro';
+import ReadAlong from '../../components/proto/site/ReadAlong.astro';
+import FactorySteps from '../../components/proto/site/FactorySteps.astro';
 import { SITE } from '../../data/site';
 
 const B = '/prototype';
 const ph = (v: string) => v.includes('{{');
 const parts = (t: string) => t.split(/(\{\{[^}]+\}\})/);
+// Our roots (owner, 2026-12-15): Pallet Euro is new, but grows out of the owners' pallet business of more than twenty
+// years, started by its founders decades ago, which has supplied some of the largest pallet companies in India; the
+// owners saw a gap in the market for EPAL Euro pallets. Hard rule 1 still holds: no company name, no founding year, no
+// place. Customers are named only once they agree in writing (question asked 2026-12-15).
+const roots = 'Pallet Euro is a new company. The people behind it are not new to pallets: they have made them for more than twenty years, in a business its founders started decades ago and they have carried forward since. In that time they have worked with some of the largest pallet companies in India. They saw the demand for EPAL Euro pallets here, and the gap in who could supply it. Pallet Euro is the company they started to fill it.';
 const lede = 'Pallet Euro Packaging is a new Indian company built to make one thing properly: EPAL pallets, to the European Pallet Association’s drawings, for exporters in India and the companies that supply Europe.';
 const glance: [string, string][] = [
   ['Registered name', SITE.legalName], ['Founded', '{{year}}'], ['Factory', '{{city, state}}'], ['EPAL licence', '{{number, once issued}}'],
@@ -59,6 +66,18 @@ const schema = [{ '@type': 'AboutPage', name: 'About Pallet Euro Packaging', abo
       alt="An EPAL 1 pallet in a pale stone room, morning light through a jaali throwing a star pattern" fetchpriority="high" decoding="async" />
     <div class="b-copy"><span class="kick">About Pallet Euro</span><h1>Built around one standard.</h1><p>{lede}</p></div>
   </header>
+
+  <!-- our roots (2026-12-15): the owners' twenty years in pallets, told without naming the earlier business -->
+  <section class="roots" aria-labelledby="rt-h">
+    <p class="rt-num" aria-hidden="true">20<span>+</span></p>
+    <div class="rt-copy">
+      <span class="kick">Our roots</span>
+      <h2 id="rt-h">New name. Twenty years in pallets.</h2>
+      <ReadAlong text={roots} class="rt-text" />
+      <p class="rt-ph"><mark>{'{{the pallet companies we have supplied, named only once each one agrees in writing}}'}</mark></p>
+    </div>
+    <p class="rt-cap">Years in pallets, behind every Pallet Euro pallet</p>
+  </section>
 
   <!-- who we are -->
   <section class="who" aria-labelledby="who-h">
@@ -109,6 +128,7 @@ const schema = [{ '@type': 'AboutPage', name: 'About Pallet Euro Packaging', abo
       </svg>
       <ol class="flow-key">{stations.map((st, i) => <li><b class="tnum">{String(i + 1).padStart(2, '0')}</b><span><strong>{st.t}</strong> {st.d}</span></li>)}</ol>
     </figure>
+    <div class="fs-wrap"><FactorySteps stations={stations} /></div>
     <dl class="facts row4">{factory.map(([k, v]) => <div><dt>{k}</dt><dd>{ph(v) ? <mark>{v}</mark> : v}</dd></div>)}</dl>
   </section>
 
@@ -266,13 +286,40 @@ const schema = [{ '@type': 'AboutPage', name: 'About Pallet Euro Packaging', abo
     .st-t { font-size: 22px; }
     .st-n { font-size: 26px; }
   }
+  /* APC ideas on: the stations as drawn cards (FactorySteps) instead of the flat plan */
+  .fs-wrap { display: none; margin-bottom: 40px; }
+  :global(html[data-apc='1']) .fs-wrap { display: block; }
+  :global(html[data-apc='1']) .flow { display: none; }
+  /* our roots: one number, the story beside it (after apc-pallets.nl's big figure band) */
+  .roots { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 0 56px; align-items: end; padding: 110px var(--pad) 96px; background: var(--blue); color: #fff; overflow: hidden; }
+  .rt-num { grid-row: 1 / span 2; font-family: var(--cond); font-weight: 850; font-size: clamp(200px, 30vw, 520px); line-height: 0.78; letter-spacing: -0.03em; color: #9fb6ec; }
+  .rt-num span { font-size: 0.5em; vertical-align: 0.62em; margin-left: 0.04em; }
+  .rt-copy .kick { color: #fff; opacity: 0.75; }
+  .rt-copy h2 { margin-top: 16px; font-family: var(--cond); font-weight: 850; text-transform: uppercase; font-size: clamp(40px, 4.4vw, 76px); line-height: 0.9; text-wrap: balance; }
+  .rt-copy :global(.rt-text) { --ra-dim: rgba(255, 255, 255, 0.26); margin-top: 26px; max-width: 32em; font-size: clamp(18px, 1.45vw, 22px); line-height: 1.6; color: #fff; text-wrap: pretty; }
+  .rt-ph { margin-top: 18px; font-size: 15px; color: rgba(255, 255, 255, 0.75); }
+  .rt-ph mark { color: inherit; white-space: normal; }
+  .rt-cap { grid-column: 1; margin-top: 18px; font-size: 13px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255, 255, 255, 0.7); }
+  @media (max-width: 900px) {
+    .roots { grid-template-columns: minmax(0, 1fr); padding: 64px var(--pad); }
+    .rt-num { grid-row: auto; font-size: clamp(150px, 46vw, 260px); }
+    .rt-cap { grid-row: 2; margin: 10px 0 36px; }
+  }
   @media (max-width: 640px) {
+    .who, .people, .factory, .checks, .details { padding: 64px var(--pad); }
+    .hd2 h2 { font-size: clamp(40px, 12.4vw, 56px); }
+    .hd2 p { font-size: 17px; }
+    /* facts: two columns; a label that wraps keeps both values level (subgrid) */
+    .facts, .facts.row4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 18px; }
+    .facts > div { grid-row: span 2; grid-template-rows: subgrid; gap: 8px; padding: 14px 0 20px; }
+    .facts dd { font-size: 17px; }
+    /* the four checks: a row to swipe */
+    .checks ol { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad) 6px; scroll-padding: 0 var(--pad); scrollbar-width: none; }
+    .checks ol::-webkit-scrollbar { display: none; }
+    .checks li { flex: 0 0 82%; scroll-snap-align: start; padding: 20px 20px 24px; border-top: 0; background: #fff; }
+    .ck-more { margin-top: 24px; }
     .flow svg { display: none; }
     .flow-key { grid-template-columns: minmax(0, 1fr); margin-top: 0; padding-top: 0; border-top: 0; }
     .flow-key li { padding: 12px 0; border-top: 1px solid var(--line); font-size: 15.5px; }
-    .checks ol { grid-template-columns: minmax(0, 1fr); }
-  }
-  @media (max-width: 560px) {
-    .facts, .facts.row4 { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

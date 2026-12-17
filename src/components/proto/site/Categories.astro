@@ -185,9 +185,19 @@ const short: Record<string, string> = { epal: 'EPAL', used: 'Used EPAL', custom:
     .biglist .p { display: block; width: 100%; margin-top: 4px; }
     .biglist .p :global(img) { width: 100%; height: auto; }
     .float { display: none; }
-    .tiles { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-    .tiles li.lead { grid-column: auto; grid-row: auto; }
+    /* phones and tablets (2026-12-15): EPAL across the row, the other four two to a row (one to a row took three screens) */
+    .tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: none; }
+    .tiles li.lead { grid-column: 1 / -1; grid-row: auto; }
     .tiles a { height: auto; aspect-ratio: 4 / 3.2; }
+    .tiles li:not(.lead) a { aspect-ratio: 1 / 1.08; }
+    .tiles li:not(.lead) .p { inset: 0 0 32% 0; }
     .ft-head { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 640px) {
+    .tiles li:not(.lead) .t { left: 14px; right: 14px; bottom: 14px; }
+    .tiles li:not(.lead) .n { font-size: 22px; }
+    .tiles li:not(.lead) .nm { font-size: 13px; line-height: 1.3; }
+    .tiles li:not(.lead) .arr { right: 10px; top: 10px; width: 36px; height: 36px; }
+    .tiles li:not(.lead) .p { inset: 0 0 36% 0; }
   }
 </style>

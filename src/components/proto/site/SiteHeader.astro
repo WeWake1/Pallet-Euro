@@ -5,6 +5,7 @@
 import Logo from '../Logo.astro';
 import Icon from '../Icon.astro';
 import { CATEGORIES, OTHERS, categoryPath } from '../../../data/categories';
+import { SITE, isPlaceholder } from '../../../data/site';
 
 interface Props { base?: string; current?: string; overlay?: boolean }
 const { base = '/prototype', current = '', overlay = false } = Astro.props;
@@ -16,8 +17,14 @@ const NAV = [
   { href: '/contact/', label: 'Contact', key: 'contact' },
 ];
 const cur = (k: string) => (k === current ? 'page' : undefined);
-const cats = [...CATEGORIES.map((c) => ({ href: base + categoryPath(c), name: c.name, k: c.kicker })),
-  { href: `${base}/products/${OTHERS.slug}/`, name: OTHERS.name, k: 'Plastic pallets · strapping · film' }];
+const cats = [...CATEGORIES.map((c) => ({ href: base + categoryPath(c), name: c.name, k: c.kicker, img: c.img as string | undefined })),
+  { href: `${base}/products/${OTHERS.slug}/`, name: OTHERS.name, k: 'Plastic pallets · strapping · film', img: undefined }];
+// phones (2026-12-15): the menu also carries the three ways to reach us; placeholders lead to the contact page until the
+// owner sends the numbers (hard rule 4)
+const contactHref = base + '/contact/';
+const tel = isPlaceholder(SITE.phone) ? contactHref : 'tel:' + SITE.phone.replace(/[^\d+]/g, '');
+const wa = SITE.whatsapp ? `https://wa.me/${SITE.whatsapp}` : contactHref;
+const mail = isPlaceholder(SITE.email) ? contactHref : 'mailto:' + SITE.email;
 ---
 <header class:list={['sh', { overlay }]}>
   <Logo href={base + '/'} />
@@ -35,13 +42,28 @@ const cats = [...CATEGORIES.map((c) => ({ href: base + categoryPath(c), name: c.
   </nav>
   <a class="btn primary sm" href={base + '/contact/'}>Request a quote</a>
   <details class="mob">
-    <summary>Menu</summary>
-    <nav aria-label="Main (small screens)">
-      <a href={base + '/products/'}>Products</a>
-      <ul>{cats.map((c) => <li><a href={c.href}>{c.name}</a></li>)}</ul>
-      {NAV.slice(1).map((n) => <a href={base + n.href}>{n.label}</a>)}
-      <a class="btn primary" href={base + '/contact/'}>Request a quote</a>
-    </nav>
+    <summary><span class="s-o">Menu</span><span class="s-c">Close</span></summary>
+    <div class="sheet">
+      <nav aria-label="Main (small screens)">
+        <a class="s-lbl" href={base + '/products/'}>Products <Icon name="arrow-right" size={16} /></a>
+        <ul class="s-cats">
+          {cats.map((c) => (
+            <li><a href={c.href}>
+              {c.img ? <img src={`${c.img}-sm.webp`} width="400" height="300" alt="" loading="lazy" decoding="async" /> : <span class="s-more"><Icon name="arrow-up-right" size={28} /></span>}
+              <b>{c.name.replace(' and packaging materials', ' & packaging')}</b>
+            </a></li>
+          ))}
+        </ul>
+        <ul class="s-pages">{NAV.slice(1).map((n) => <li><a href={base + n.href} aria-current={cur(n.key)}>{n.label}</a></li>)}</ul>
+      </nav>
+      <div class="s-talk">
+        <p class="s-lbl">Talk to us</p>
+        <a href={tel}><Icon name="phone" size={22} /><span>Call</span><mark>{SITE.phone}</mark></a>
+        <a href={wa}><Icon name="whatsapp-logo" size={22} /><span>WhatsApp</span><mark>{'{{WhatsApp}}'}</mark></a>
+        <a href={mail}><Icon name="envelope-simple" size={22} /><span>Email</span><mark>{SITE.email}</mark></a>
+      </div>
+      <a class="btn primary s-quote" href={base + '/contact/'}>Request a quote</a>
+    </div>
   </details>
 </header>
 
@@ -72,15 +94,41 @@ const cats = [...CATEGORIES.map((c) => ({ href: base + categoryPath(c), name: c.
     .mob summary { display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--line); font-size: 15px; font-weight: 650; color: var(--ink); cursor: pointer; list-style: none; }
     .mob summary::-webkit-details-marker { display: none; }
     .mob[open] summary { box-shadow: inset 0 0 0 1.5px var(--blue); color: var(--blue); }
-    .mob nav { position: absolute; left: 0; right: 0; top: 100%; display: grid; max-height: calc(100dvh - var(--head-h)); overflow-y: auto; padding: 8px var(--pad) 24px; background: #fff; box-shadow: 0 1px 0 var(--line), 0 24px 40px -28px rgba(11, 19, 36, 0.35); }
-    .mob nav > a:not(.btn) { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 18px; font-weight: 600; color: var(--ink); text-decoration: none; }
-    .mob ul { padding: 4px 0 8px 14px; border-bottom: 1px solid var(--line); }
-    .mob ul a { display: block; padding: 9px 0; font-size: 16px; color: var(--ink-2); text-decoration: none; }
-    .mob nav .btn { margin-top: 20px; }
+    .mob .s-c { display: none; }
+    .mob[open] .s-o { display: none; }
+    .mob[open] .s-c { display: inline; }
+    /* the sheet: the whole screen under the header, scrolls on its own; the page behind does not move */
+    .sheet { position: fixed; left: 0; right: 0; top: var(--head-h); bottom: 0; z-index: 61; overflow-y: auto; overscroll-behavior: contain;
+      display: grid; align-content: start; gap: 26px; padding: 14px var(--pad) calc(28px + env(safe-area-inset-bottom)); background: #fff;
+      box-shadow: inset 0 1px 0 var(--line); }
+    .mob[open] .sheet { animation: sh-in 0.42s var(--ease) both; }
+    .mob[open] .sheet > * { animation: sh-up 0.5s var(--ease) both; }
+    .mob[open] .sheet > :nth-child(2) { animation-delay: 0.06s; }
+    .mob[open] .sheet > :nth-child(3) { animation-delay: 0.1s; }
+    .s-lbl { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 13px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); text-decoration: none; }
+    .s-cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 2px 0 0; padding: 0; }
+    .s-cats a { display: grid; align-content: end; gap: 4px; min-height: 100px; padding: 4px 12px 11px; border-radius: 4px; background: #f1f0ed; color: var(--ink); text-decoration: none; }
+    .s-cats img { justify-self: center; width: auto; height: 62px; aspect-ratio: 4 / 3; object-fit: contain; margin: 0 0 -2px; }
+    .s-cats b { font-size: 15px; font-weight: 650; line-height: 1.2; }
+    .s-cats li:first-child a { background: var(--blue); color: #fff; }
+    .s-more { display: grid; place-items: center; flex: 1; color: var(--blue); }
+    .s-pages { display: grid; list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--line); }
+    .s-pages a { display: flex; align-items: center; min-height: 54px; border-bottom: 1px solid var(--line); font-family: var(--cond); font-size: 30px; font-weight: 800; text-transform: uppercase; line-height: 1; color: var(--ink); text-decoration: none; }
+    .s-pages a[aria-current] { color: var(--blue); }
+    .s-talk { display: grid; }
+    .s-talk a { display: grid; grid-template-columns: 26px auto 1fr; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 650; text-decoration: none; }
+    .s-talk a :global(svg) { color: var(--blue); }
+    .s-talk mark { justify-self: end; font-weight: 500; color: var(--ink-3); }
+    .s-quote { width: 100%; }
+    :global(html:has(.mob[open])) { overflow: hidden; }
+    /* a backdrop-filter would make the header the sheet's containing block: drop it while the menu is open */
+    .sh:has(.mob[open]) { background: #fff; backdrop-filter: none; box-shadow: none; }
+    @keyframes sh-in { from { opacity: 0; } }
+    @keyframes sh-up { from { opacity: 0; transform: translateY(14px); } }
   }
   @media (max-width: 560px) {
     .sh > :global(.btn) { display: none; }
     .mob { margin-left: auto; }
   }
-  @media (min-width: 561px) { .mob nav .btn { display: none; } }
+  @media (min-width: 561px) and (max-width: 1100px) { .s-cats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>

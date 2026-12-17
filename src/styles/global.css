@@ -30,6 +30,13 @@
   --f-cond: 'Sofia Sans Condensed Variable', 'Arial Narrow', sans-serif;
   --f-label: var(--f-text);
 }
+/* ?ty=3 (2026-12-15): the owner's guideline: IBM Plex Sans for text and labels, its condensed width for the big
+   headings; Zalando Sans Expanded only in the logo */
+html[data-ty="3"] {
+  --f-text: 'IBM Plex Sans Variable', system-ui, sans-serif;
+  --f-cond: 'PE Plex Cond', 'Arial Narrow', sans-serif;
+  --f-label: var(--f-text);
+}
 html[data-ty="2"] {
   --f-text: 'Zalando Sans Variable', system-ui, sans-serif;
   --f-cond: 'PE Zalando Cond', 'Arial Narrow', sans-serif;

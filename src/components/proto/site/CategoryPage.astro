@@ -84,7 +84,7 @@ const cta = c.key === 'custom' ? { href: quote, title: 'Your own size.', text: '
   {c.key === 'epal' && (
     <section class="cmp" aria-labelledby="cmp-h">
       <h2 id="cmp-h">EPAL 1, 2 and 3, side by side.</h2>
-      <table>
+      <table style={`--n: ${epal.length}`}>
         <thead>
           <tr>
             <td></td>
@@ -161,5 +161,16 @@ const cta = c.key === 'custom' ? { href: quote, title: 'Your own size.', text: '
     .cmp thead span { font-size: 11.5px; }
     .cmp tbody th { padding: 13px 8px 13px 0; font-size: 10px; letter-spacing: 0.06em; }
     .cmp td { padding: 12px 6px 12px 0; font-size: 15.5px; }
+  }
+  /* phones (2026-12-15): each row's label over its values, at a size that reads (it was 10 px in a narrow first column) */
+  @media (max-width: 640px) {
+    .cmp table, .cmp thead, .cmp tbody { display: block; }
+    .cmp tr { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); column-gap: 10px; }
+    .cmp thead td { display: none; }
+    .cmp thead th { padding: 0 0 14px; }
+    .cmp thead b { font-size: 24px; }
+    .cmp thead span { font-size: 13px; line-height: 1.3; }
+    .cmp tbody th { grid-column: 1 / -1; padding: 14px 0 0; font-size: 12px; letter-spacing: 0.1em; }
+    .cmp td { padding: 4px 0 14px; font-size: 19px; }
   }
 </style>

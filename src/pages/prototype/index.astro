@@ -13,11 +13,13 @@
 import Proto from '../../layouts/Proto.astro';
 import Picker from '../../components/proto/Picker.astro';
 import '../../components/proto/home/home.css';
+import '../../components/proto/site/phone.css';
 import SiteHeader from '../../components/proto/site/SiteHeader.astro';
 import SiteFooter from '../../components/proto/site/SiteFooter.astro';
 import Entrance from '../../components/proto/site/Entrance.astro';
 import HeroLoop from '../../components/proto/r11/HeroLoop.astro';
 import MarkFilm from '../../components/proto/site/MarkFilm.astro';
+import HomeStatement from '../../components/proto/site/HomeStatement.astro';
 import Categories from '../../components/proto/site/Categories.astro';
 import HomeCerts from '../../components/proto/site/HomeCerts.astro';
 import HomeGuides from '../../components/proto/site/HomeGuides.astro';
@@ -34,6 +36,7 @@ import ContainerFilm from '../../components/proto/r5/ContainerFilm.astro';
     <main>
       <HeroLoop variant="B" name="fit" bg="#ECE8E1" fx={0.62} pfx={0.72} quoteHref="/prototype/contact/"
         alt="EPAL 1 Euro pallets coming one after another out of a plaster wall, through a hole cut to the pallet's exact end shape" />
+      <HomeStatement />
       <MarkFilm />
       <Categories />
       <HomeCerts />

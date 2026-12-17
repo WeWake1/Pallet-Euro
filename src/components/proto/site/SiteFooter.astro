@@ -2,16 +2,30 @@
 // PROTOTYPE (2026-11-30) · footer for the whole prototype site: every category and every main page as plain links (one
 // more internal link to each page for search engines), the company's details as visible placeholders until the owner
 // sends them (hard rule 4), and the EPAL trademark line.
+// 2026-12-15 (phones): the ways to reach us come first, as rows big enough to tap; products and company links side by
+// side; the contact bar (PhoneDock). With "APC ideas" on, the logo set large across the foot (after apc-pallets.nl).
 import Logo from '../Logo.astro';
+import Icon from '../Icon.astro';
+import PhoneDock from './PhoneDock.astro';
+import { LOGOS } from '../../../data/logo';
 import { CATEGORIES, OTHERS, categoryPath } from '../../../data/categories';
-import { SITE } from '../../../data/site';
+import { SITE, isPlaceholder } from '../../../data/site';
 
-interface Props { base?: string }
-const { base = '/prototype' } = Astro.props;
+interface Props { base?: string; quote?: string; quoteLabel?: string }
+const { base = '/prototype', quote, quoteLabel } = Astro.props;
 const year = 2026;
 const company = [
   { href: '/about/', label: 'About' }, { href: '/certifications/', label: 'Certifications' },
   { href: '/guides/', label: 'Guides' }, { href: '/contact/', label: 'Contact and quotes' }, { href: '/privacy/', label: 'Privacy' },
+];
+const contact = base + '/contact/';
+const tel = isPlaceholder(SITE.phone) ? contact : 'tel:' + SITE.phone.replace(/[^\d+]/g, '');
+const wa = SITE.whatsapp ? `https://wa.me/${SITE.whatsapp}` : contact;
+const mail = isPlaceholder(SITE.email) ? contact : 'mailto:' + SITE.email;
+const reach = [
+  { href: tel, icon: 'phone', k: 'Call', v: SITE.phone },
+  { href: wa, icon: 'whatsapp-logo', k: 'WhatsApp', v: '{{WhatsApp}}' },
+  { href: mail, icon: 'envelope-simple', k: 'Email', v: SITE.email },
 ];
 ---
 <footer class="sf">
@@ -20,40 +34,61 @@ const company = [
       <Logo href={base + '/'} />
       <p>EPAL Euro pallets, made in India. {SITE.legalName}.</p>
     </div>
-    <nav aria-label="Products">
+    <nav class="f-prod" aria-label="Products">
       <h2>Products</h2>
       <ul>
         {CATEGORIES.map((c) => <li><a href={base + categoryPath(c)}>{c.name}</a></li>)}
         <li><a href={`${base}/products/${OTHERS.slug}/`}>{OTHERS.short}</a></li>
       </ul>
     </nav>
-    <nav aria-label="Company">
+    <nav class="f-co" aria-label="Company">
       <h2>Company</h2>
       <ul>{company.map((n) => <li><a href={base + n.href}>{n.label}</a></li>)}</ul>
     </nav>
     <div class="contact">
-      <h2>Factory</h2>
-      <address>
-        <mark>{SITE.address}</mark>
-        <mark>{SITE.phone}</mark>
-        <mark>{SITE.email}</mark>
-        <mark>{'{{WhatsApp}}'}</mark>
-      </address>
+      <h2>Contact</h2>
+      <ul class="reach">
+        {reach.map((r) => <li><a href={r.href}><Icon name={r.icon} size={20} /><span class="k">{r.k}</span><mark>{r.v}</mark></a></li>)}
+        <li><span class="addr"><Icon name="map-pin" size={20} /><span class="k">Factory</span><mark>{SITE.address}</mark></span></li>
+      </ul>
     </div>
   </div>
   <p class="legal">© {year} {SITE.name}. EPAL® is a registered trademark of the European Pallet Association e.V.</p>
+  <svg class="bigmark" viewBox={LOGOS.C.viewBox} fill="currentColor" aria-hidden="true"><path d={LOGOS.C.d} /></svg>
 </footer>
+<PhoneDock base={base} quote={quote} label={quoteLabel} />
 
 <style>
   .sf { padding: 72px var(--pad) 100px; border-top: 1px solid var(--line); background: #fff; }
   .top { display: grid; grid-template-columns: minmax(0, 4fr) repeat(3, minmax(0, 2.6fr)); gap: 40px; }
   .brand p { margin-top: 18px; max-width: 22em; font-size: 15px; line-height: 1.6; color: var(--ink-3); }
   h2 { font-size: 13px; font-weight: 750; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
-  ul { display: grid; gap: 10px; margin-top: 18px; }
+  ul { display: grid; gap: 10px; margin-top: 18px; list-style: none; padding: 0; }
   a { color: var(--ink-2); text-decoration: none; font-weight: 550; transition: color 0.2s; }
   ul a:hover { color: var(--blue); }
-  address { display: grid; gap: 10px; margin-top: 18px; font-style: normal; color: var(--ink-2); justify-items: start; }
+  .reach a, .reach .addr { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
+  .reach :global(svg), .reach .k { display: none; }
   .legal { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
+  /* APC ideas: the logo across the whole foot of the page */
+  .bigmark { display: none; }
+  :global(html[data-apc='1']) .bigmark { display: block; width: min(56%, 820px); height: auto; margin: 64px 0 0 auto; color: var(--ink); }
+  :global(html[data-apc='1']) .sf { padding-bottom: 40px; }
   @media (max-width: 1100px) { .top { grid-template-columns: repeat(2, minmax(0, 1fr)); } .brand { grid-column: 1 / -1; } }
-  @media (max-width: 560px) { .top { grid-template-columns: minmax(0, 1fr); } }
+
+  /* phones: reach us first, in rows big enough to tap; the link lists side by side */
+  @media (max-width: 640px) {
+    .sf { padding-top: 48px; }
+    .top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px 20px; }
+    .contact { grid-column: 1 / -1; order: -1; }
+    .brand { order: -2; }
+    .reach { gap: 0; margin-top: 8px; border-top: 1px solid var(--line); }
+    .reach a, .reach .addr { display: grid; grid-template-columns: 22px auto minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; min-height: 58px; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 650; }
+    .reach :global(svg) { display: block; color: var(--blue); }
+    .reach .k { display: inline; }
+    .reach mark { justify-self: end; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: var(--ink-3); }
+    .f-prod ul, .f-co ul { gap: 0; margin-top: 8px; }
+    .f-prod a, .f-co a { display: flex; align-items: center; min-height: 44px; font-size: 15px; line-height: 1.25; }
+    .legal { margin-top: 32px; font-size: 12.5px; }
+    :global(html[data-apc='1']) .bigmark { width: 100%; margin-top: 32px; }
+  }
 </style>
