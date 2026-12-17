@@ -58,8 +58,9 @@ const checks = [
 type Detail = { k: string; v: string; wide?: boolean } | { k: string; tel: string[] } | { k: string; mail: string };
 const details: Detail[] = [
   { k: 'Registered name', v: SITE.legalName }, { k: 'LLPIN', v: '{{LLPIN}}' }, { k: 'GSTIN', v: '{{GSTIN}}' }, { k: 'Import Export Code', v: '{{IEC}}' },
-  { k: 'Udyam registration', v: '{{UDYAM-XX-00-0000000}}', wide: true }, { k: 'Registered office', v: '{{registered office address}}', wide: true },
-  { k: 'Factory', v: SITE.address, wide: true }, { k: 'Phone', tel: SITE.phones }, { k: 'Email', mail: SITE.emails.info },
+  { k: 'Udyam registration', v: '{{UDYAM-XX-00-0000000}}', wide: true },
+  // one address for both (owner, #212, 2026-12-17)
+  { k: 'Registered office and factory', v: SITE.address, wide: true }, { k: 'Phone', tel: SITE.phones }, { k: 'Email', mail: SITE.emails.info },
 ];
 const schema = [{ '@type': 'AboutPage', name: 'About Pallet Euro Packaging', about: { '@type': 'Organization', name: SITE.name, legalName: SITE.legalName } }];
 ---

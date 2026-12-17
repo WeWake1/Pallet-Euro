@@ -2,6 +2,57 @@
 
 Owner answers, newest first. Never re-ask anything answered here.
 
+## 2026-12-17, evening (domain owner, email records, redirects; answers to #218–#223)
+
+| # | Answer |
+|---|---|
+| 218 | **Yes**: move all four domains from Ambica Patterns to Pallet Euro, and "show me how you did it and where". |
+| 219 | **Pallet Euro already has its ISPM 15 code**; the owner will send the number later. |
+| 220 | **Not yet:** "many things aren't confirmed yet." Don't start the production pages. |
+| 221 | "No, you do it": Claude should set up the DataForSEO key. Not done: Chrome is not signed in to DataForSEO, and Claude may not sign in or open an account for the owner. Next: the owner signs in to app.dataforseo.com in Chrome (or creates the account), then Claude copies the "Base64" credential from API Access into `../open-seo/.env.local`. |
+| 222 | **Yes**, done the same day (below). The owner pointed Claude at Google Admin (Claude in Chrome) for DKIM. |
+| 223 | **Yes**, done the same day (below), plus "fix the second copy of the site". |
+
+**Done by Claude (2026-12-17, about 10:45–10:50 UTC):**
+- **Domain owner (#218):** a new Hostinger contact "Pallet-Euro Packaging LLP" (Vivek Patel, the owner's verified Gmail kept as the contact email, Sy. No. 18-1, Kasaba Hobli, K. Kempalinganahalli, Nelamangala, Karnataka 562123, +91 9845556286; Hostinger refuses "/" in addresses, hence 18-1), assigned to the owner, admin, billing and tech roles of all four domains. The Gmail stays because changing the email would need a second confirmation, and it is hidden in lookups anyway. ICANN rules hold the change until the registrant accepts: Hostinger sent four "Confirm registrant change for <domain>" emails to the Gmail. **The owner clicks Accept in each before 22 Dec 2026, 23:59**, or the change is cancelled. Accepting also locks each domain against transfer to another registrar for 60 days. In hPanel: Domains → the domain → Domain Ownership → Contact details (Edit; the pending change shows there, with "Resend email"). Before: a public WHOIS of palleteuro.in and europallet.in showed "Registrant Organization: Ambica Patterns India Pvt Ltd" and the state; the .com pair show nothing (privacy on). Check after acceptance: `whois palleteuro.in | grep Organization`.
+- **Email (#222):** added on palleteuro.com through the Hostinger API: SPF `v=spf1 include:_spf.google.com ~all`; DMARC at `_dmarc`: `v=DMARC1; p=none; adkim=r; aspf=r` (monitor only; raise to `p=quarantine` after a few weeks of passing mail); DKIM at `google._domainkey`: the 2048-bit key Google Admin had already generated (checked byte for byte against the published record). Then "Start authentication" in Google Admin (Apps → Google Workspace → Gmail → Authenticate email): status **"Authenticating email with DKIM."** When the quote form sends mail from the server, add Hostinger's sender to the SPF record.
+- **Redirects (#223):** Hostinger domain forwarding, 301 to `https://palleteuro.com/`, on palleteuro.in, europallet.in and epalpallet.com. Tested: http, https and www of each, and a deep path, all answer 301 to the home page with valid certificates. **www:** `public/.htaccess` (a 301 from www.palleteuro.com to palleteuro.com, path and query kept), also written straight into the live `public_html` (none was there before) and the cache cleared. Tested: https://www.palleteuro.com/… answers 301 to the same path on palleteuro.com; the apex still answers 200. `npx astro build` copies `.htaccess` into `dist`, so deploys keep it once it is committed.
+
+## 2026-12-17, later (answers to #207–#217; Hostinger checked)
+
+| # | Answer |
+|---|---|
+| 207 | **Yes** ("Hmm okay"): sales@ wherever a buyer acts, info@ for everything else, accounts@ only on Contact, enquiry@ forwards to sales@, finance@ off the site. As built. |
+| 208 | **Yes, all three to the home page:** palleteuro.in, europallet.in and epalpallet.com 301 to `https://palleteuro.com/`. The owner asked what "to the EPAL pallets page" meant (our own EPAL pallets page, never EPAL's site) and would rather all of them land on the main site. |
+| 209 | Palette **not confirmed yet**; keep the "Colours" switch. |
+| 210 | Re-render the studio backgrounds, but only once a palette is confirmed. |
+| 211 | **Keep** the FSC, PEFC and IIP placeholder logos: "they all will be approved soon." |
+| 212 | **Yes:** the Nelamangala address is both the registered office and the factory. Done: About's company details show one row, "Registered office and factory". |
+| 213 | Phone screenshots: later. |
+| 214 | **Yes:** portrait for WhatsApp, landscape for email. |
+| 215 | **Yes** ("okayy"): the brochure as built. |
+| 216 | Entrance **not confirmed yet**; P stays the default, the others stay. |
+| 217 (#186) | **Stay public; pushing is fine:** "no one knows anything about the company yet so IT DOESN'T MATTER!!" Pushes may go live. `noindex` and robots.txt stay until the licence (hard rule 2). |
+| — | The owner signed in to the Hostinger plugin. They pushed b58a58d themselves, and Hostinger built it (17 Dec, completed). |
+
+**Hostinger, checked read-only by Claude (2026-12-17):**
+- palleteuro.com is a Node.js website (Astro, `npm run build`, output `dist`, Node 24) that auto-deploys GitHub `main`. `dist` is copied into `public_html` and served by the web server, so a PHP file and an `.htaccess` in `public/` should run. Confirm this with the quote form.
+- All four domains are registered at Hostinger (31 Oct 2026 to 31 Oct 2029) and locked.
+- **Their registrant contact is Ambica Patterns India Pvt Ltd, at Ambica's address** (hard rule 1). Privacy protection hides it on the two .com domains. The .in registry allows no privacy, so a public lookup of palleteuro.in or europallet.in may show it (#218).
+- palleteuro.in, europallet.in and epalpallet.com show Hostinger's "Parked Domain" page; no forwarding is set up yet.
+- www.palleteuro.com serves a second copy of the site (200) instead of a 301 to palleteuro.com. Its canonical tag points to the apex.
+- Email: palleteuro.com's MX is Google (Workspace). There are no SPF, DKIM or DMARC records, so mail from sales@ and the other addresses can land in spam or be refused (Gmail has required SPF or DKIM since 2024).
+- The site shares a Hostinger account and server with other sites the owner runs. palleteuro.com itself sits behind Hostinger's CDN. The risk is low; noted for hard rule 1.
+
+**Open questions (asked 2026-12-17, later):**
+
+218. Domain owner: Claude creates a contact for Pallet-Euro Packaging LLP (the Nelamangala address, info@palleteuro.com, 9845556286) and moves all four domains to it, so no lookup shows Ambica? (Recommended: yes. The .in registry may email info@ to confirm.)
+219. Heat-treatment code: Pallet-Euro Packaging LLP applies now to the Directorate of PPQS for its own ISPM 15 registration, if it hasn't yet? (Recommended: yes. That code replaces `IN-XXX` on every pallet, render, stamp and the brochure, and export needs it. If it already exists, send the code.)
+220. Build the real pages now with today's defaults (palette 0, Plex, entrance P, the rich wood where it is rendered), and swap palette, typeface and entrance when you decide, since each is set in one place? (Recommended: yes.)
+221. Keyword volumes (#188 again, still open): you paste your DataForSEO key into `../open-seo/.env.local` on your machine (never in chat), and Claude pulls volumes for the shortlist before the page addresses and titles are fixed? (Recommended: yes, for a few cents of the free credit. An address changed after launch costs rankings.)
+222. Email authentication: Claude adds SPF (`v=spf1 include:_spf.google.com ~all`) and a DMARC record (`p=none` to start) to palleteuro.com. You create the DKIM key in Google Admin (Apps → Google Workspace → Gmail → Authenticate email) and send Claude the record to add? (Recommended: yes.)
+223. Redirects: Claude sets Hostinger domain forwarding (301 to `https://palleteuro.com/`) on the three spare domains, and adds an `.htaccess` rule that sends www.palleteuro.com to palleteuro.com, live on the next push? (Recommended: yes. Claude tests each domain over http and https afterwards.)
+
 ## 2026-12-17 (colours, entrance P, capitals, contact details, domains, certificate logos, brochure)
 
 The owner's message, with three palette PDFs ("Blue Palettes", "Colour Palettes", "Shortlist"; kept in `private/owner-files/palettes/`, git-ignored, with the earlier profile and Plex guideline moved beside them):

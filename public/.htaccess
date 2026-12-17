@@ -1,0 +1,7 @@
+# One address for the site (SEO): www.palleteuro.com answers with a 301 to palleteuro.com, path and query kept.
+# The three spare domains are forwarded by Hostinger's domain forwarding, not here (docs/decisions.md, #223).
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\.palleteuro\.com$ [NC]
+RewriteRule ^ https://palleteuro.com%{REQUEST_URI} [R=301,L]
+</IfModule>
